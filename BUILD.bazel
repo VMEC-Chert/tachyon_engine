@@ -1,0 +1,56 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+
+cc_library(
+    name = "tracy",
+    srcs = [
+        "external_/tracy/public/TracyClient.cpp",
+    ],
+    hdrs = glob([
+        "external_/tracy/public/**/*.h",
+        "external_/tracy/public/**/*.hpp",
+        "external_/tracy/public/**/*.cpp",
+        "external_/tracy/public/common/*.cpp",
+        "external_/tracy/public/common/TracySystem.cpp",
+    ]),
+    includes = [
+        "external_/tracy/public",
+        "external_/tracy/public/tracy",
+    ],
+    copts = [
+        "-w", # Disable warnings for external_ tracy library
+    ],
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "tachyon_engine",
+    srcs = [
+        "source/file.cpp",
+        "source/global.cpp",
+        "source/math.cpp",
+        "source/platform_sdl.cpp",
+        "source/platform_linux_x11.cpp",
+        "source/platform_vulkan.cpp",
+        "source/tachyon_ui.cpp",
+        "source/tachyon_render.cpp",
+        "source/time.cpp",
+    ],
+    hdrs = glob([
+        "source/**/*.h",
+        "source/**/*.hpp",
+    ]),
+    includes = [
+        "source",
+    ],
+    defines = [
+        "TYON_REFLECTION_BAZEL_BUILD",
+    ],
+    copts = [
+        "-std=c++20",
+        "-Wno-c++11-compat",
+    ],
+    linkopts = [],
+    deps = [
+        ":tracy",
+    ],
+)
