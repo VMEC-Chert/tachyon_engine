@@ -1,4 +1,6 @@
 
+#include "include_core.h"
+
 namespace tyon
 {
     sdl_context* g_sdl = nullptr;

@@ -6,22 +6,24 @@
 ###############################################################################
 
 module(
-    name = "tachyon_library",
+    name = "tachyon_engine",
     version = "0.1.0"
 )
 
 # General C++ Rules
 bazel_dep(name = "rules_cc", version = "0.2.22")
 
-# For catch2
-# No version, local repository
+# SECTION: Internal Dependencies
+bazel_dep(name = "tachyon_library", version = "0.0.0")
+local_path_override(
+    module_name = "tachyon_library",
+    path = "../../external_/tachyon_library",
+)
+
+# SECTION: External Dependencies
+
+bazel_dep(name = "sdl3", version = "3.4.18")
 bazel_dep(name = "catch2", version = "3.15.1")
-# local_path_override(
-#     module_name = "catch2",
-#     path = "ext/catch2",
-# )
-# bazel_dep(name = "bazel_skylib", version = "1.7.1")
-# bazel_dep(name = "rules_license", version = "1.0.0")
 
 # System dependencies
 bazel_dep(name = "libuuid", version = "2.41.2")

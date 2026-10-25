@@ -1,8 +1,16 @@
 
 # Ignore Root
 /
+/*
 
 # Whitelist
+!source
+!data
+
+# Root Whitelist
+!*.bazel
+!README
+!.gitignore
 
 # -- Blacklist --
 

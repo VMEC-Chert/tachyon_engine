@@ -1,21 +1,7 @@
 
 #pragma once
 
-#ifndef TYON_LIB_MERGED_UNITY
-    #define TYON_LIB_MERGED_UNITY 1
-#endif
-
-#ifndef TYON_ENGINE_MAIN_STANDALONE
-    #define TYON_ENGINE_MAIN_STANDALONE 1
-#endif
-
-#ifndef TYON_X11_ON 
-    #define TYON_X11_ON REFLECTION_PLATFORM_LINUX
-#endif // TYON_X11_ON
-
-#ifndef TYON_WAYLAND_ON
-    #define TYON_WAYLAND_ON REFLECTION_PLATFORM_LINUX
-#endif // TYON_WAYLAND_ON
+# include "tachyon_config.h"
 
 // Platform Dependencies
 #if (TYON_X11_ON)
@@ -35,9 +21,6 @@
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wkeyword-macro"
-
-// Dumb fix for C++ conflict
-#define VK_VMEC_APPLY_MODULE_FIX 1
 
 /* #define module vk_module */
 // Enable Assistance with loading function pointers from hpp
@@ -70,13 +53,6 @@
 
 /** --Vendored Dependencies-- */
 #include "include_tracy.h"
-
-/* NOTE: Sometimes you may want to manage certain dependencies seperately from
-   this repository.  If this is the case you can set this to 1 and the
-   dependencies will use standard search paths instead. */
-#ifndef TYON_COMPILER_MANAGED_INCLUDES
-    #define TYON_COMPILER_MANAGED_INCLUDES 0
-#endif
 
 #if (TYON_COMPILER_MANAGED_INCLUDES)
     #include <include_tachyon_lib_core.h>
