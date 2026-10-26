@@ -1,7 +1,8 @@
 
 #pragma once
 
-# include "tachyon_config.h"
+/* NOTE: Needs to be at the top to control all preprocessor checks */
+#include "build_control/config_tachyon_engine.h"
 
 // Platform Dependencies
 #if (TYON_X11_ON)

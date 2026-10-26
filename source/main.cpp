@@ -1,7 +1,7 @@
 
-#if ( TYON_ENGINE_MAIN_STANDALONE
+#if ( TYON_ENGINE_MAIN_STANDALONE )
 
-#include) "main_include.h"
+#include "main_include.h"
 
 int main( int argc, char** argv )
 {
