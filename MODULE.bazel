@@ -10,6 +10,8 @@ module(
     version = "0.1.0"
 )
 
+git_repository = use_repo_rule("@bazel_tools//tools/build_defs/repo:git.bzl", "git_repository")
+
 # General C++ Rules
 bazel_dep(name = "rules_cc", version = "0.2.22")
 
@@ -23,6 +25,16 @@ local_path_override(
 # SECTION: External Dependencies
 
 bazel_dep(name = "sdl3", version = "3.4.18")
+
+git_repository(
+    name = "sdl_ttf",
+    build_file = "//:source/bazel/sdl_ttf.bazel",
+    commit = "e4a6ec8528b39789d78d980766dd8a3fa5e2addd",
+    remote = "https://github.com/libsdl-org/SDL_ttf.git",
+    # Fetch dependencies per submodules
+    init_submodules = True
+)
+
 bazel_dep(name = "catch2", version = "3.15.1")
 
 # System dependencies

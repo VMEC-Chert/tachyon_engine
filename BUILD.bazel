@@ -33,6 +33,7 @@ cc_library(
         "@tachyon_library",
         # external dependencies
         "@sdl3",
+        "@sdl_ttf//:sdl_ttf",
         ":tracy",
     ],
 )
@@ -46,8 +47,6 @@ cc_library(
         "external_/tracy/public/**/*.h",
         "external_/tracy/public/**/*.hpp",
         "external_/tracy/public/**/*.cpp",
-        "external_/tracy/public/common/*.cpp",
-        "external_/tracy/public/common/TracySystem.cpp",
     ]),
     includes = [
         "external_/tracy/public",

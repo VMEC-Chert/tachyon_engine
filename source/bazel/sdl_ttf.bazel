@@ -1,0 +1,38 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+
+cc_library(
+    name = "sdl_ttf",
+    # Main soruces
+    srcs = glob([
+        "src/**/*.c",
+                 # Internal Headers
+        "src/**/*.h",
+        "external/freetype/src/**/*.c",
+        "external/freetype/src/**/*.h",
+        "external/freetype/include/**/*.h",
+
+        "external/plutosvg/source/*.c",
+        "external/plutosvg/source/*.h",
+
+        "external/plutovg/source/*.c",
+        "external/plutovg/source/*.h",
+        "external/plutovg/include/plutovg.h",
+                 ]),
+    # Public Headers
+    #NOTE: hdrs is public headers
+    hdrs = glob([
+        "include/**/*.h"]),
+    includes = [
+        "include",
+        "src",
+        "external/freetype/include",
+        "external/plutovg/include/",
+        # "external/freetype/src/smooth",
+        # "external/freetype/src/autofit",
+    ],
+    visibility = ["//visibility:public"],
+    deps = ["@sdl3//:sdl3"],
+    defines = [
+        "FT2_BUILD_LIBRARY"
+    ],
+)
