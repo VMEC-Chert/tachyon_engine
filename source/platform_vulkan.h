@@ -712,8 +712,14 @@ PROC vulkan_memory_coalesce( vulkan_memory* arg ) -> void;
 PROC vulkan_memory_deallocate( vulkan_memory* arg, vulkan_memory_entry* allocation )
     -> pointer<vulkan_memory_node>;
 
+/* Go through all blocks and find a memory node matching the allocation specification */
 PROC vulkan_memory_search_suitible_node(
-    pointer<vulkan_memory> memory, pointer<vulkan_memory> block, vulkan_allocate_args args )
+    pointer<vulkan_memory> memory, vulkan_allocate_args args )
+-> pointer<vulkan_memory_node>;
+
+/* Go through a single block and find a memory node matching the allocation specification */
+PROC vulkan_memory_search_suitible_node_from_block(
+    pointer<vulkan_memory> memory, pointer<vulkan_memory_block> block, vulkan_allocate_args args )
 -> pointer<vulkan_memory_node>;
 
 /** Uniform interface to help set up extra validation and tracking metadata that might be forgotten.
@@ -737,14 +743,6 @@ PROC vulkan_memory_join_entry(
     pointer<vulkan_memory_node> right_node
 )
     -> pointer< vulkan_memory_node >;
-
-/** Find a suitible entry that fits the given memory entry
-    NOTE: We have to receive the allocate_args due to inimum size and alignment requirements
-*/
-PROC vulkan_memory_search_suitible_node(
-    pointer<vulkan_memory> memory, pointer<vulkan_memory_block> block, vulkan_allocate_args args )
--> pointer<vulkan_memory_node>;
-
 
 PROC vulkan_memory_allocate_buffer( vulkan_memory* arg, vulkan_buffer* buffer ) -> fresult;
 

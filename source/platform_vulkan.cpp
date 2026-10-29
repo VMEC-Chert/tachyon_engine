@@ -1634,19 +1634,10 @@ PROC vulkan_memory_allocate_untyped( vulkan_memory* context, vulkan_allocate_arg
         }
         // NOTE: We need extra bytes for internal things like alignment and redzone so we use this
         i64 target_size = (args.size + context->redzone_bytes);
-        // File suitible block
-        search_result<vulkan_memory_block> block_search = context->blocks.linear_search(
-            [args, target_size] ( vulkan_memory_block& block ) {
-                bool enough_space = (block.largest_entry >= target_size);
-                bool suitible_memory_type = (block.memory_type_index == args.memory_type_index);
-                return (enough_space && suitible_memory_type);
-            });
-        vulkan_memory_block* target_block = block_search.match;
-
         // Find free entry in list
 
         pointer<vulkan_memory_node> memory_node = vulkan_memory_search_suitible_node(
-            context, target_block, args );
+            context, args );
 
         bool space_found = memory_node;
         if (space_found == false)
@@ -1769,7 +1760,7 @@ PROC vulkan_memory_entry_mark_free(
 
     pointer<vulkan_memory_block> block = &memory->blocks[ node->value.block ];
     if (! block) { return false; }
-    // Just add a deep copy oto the free list for now
+    // Just add it onto the free list for now
     memory->free_entries.push_tail( &node->value );
     return true;
 }
@@ -1899,34 +1890,49 @@ PROC vulkan_memory_deallocate( vulkan_memory* context, const vulkan_memory_entry
 }
 
 PROC vulkan_memory_search_suitible_node(
+    pointer<vulkan_memory> memory, vulkan_allocate_args args )
+-> pointer<vulkan_memory_node>
+{
+    pointer<vulkan_memory_node> result;
+    // NOTE: Don't need to search for blocks here we'll just fetch it from each
+    // entry in the free list
+
+    // Take the tail node and start walking backwards, we start at the tail to
+    // take advantage of recent values being added to the end
+    pointer<vulkan_memory_free_node> x_node = memory->free_entries.tail();
+    i64 list_size = memory->free_entries.size();
+    pointer<vulkan_memory_entry> x_entry;
+    pointer<vulkan_memory_block> x_block = nullptr;
+    bool space_found = false;
+    for (i64 i=0; i < list_size; ++i)
+    {
+        x_entry = x_node->value;
+        x_block = &memory->blocks[ x_entry->block ];
+        bool enough_space = (x_entry->reserved_size >= args.size);
+        bool suitible_memory_type = (x_block->memory_type_index == args.memory_type_index);
+        bool space_found = (enough_space && suitible_memory_type);
+        if (space_found)
+        {   break;
+        }
+        // Iterate to next entry
+        x_node = &memory->free_entries.nodes[ x_node->prev ];
+    }
+
+    if (space_found)
+    {   auto space_entry = x_entry;
+        result = &x_block->entries.nodes[ space_entry->index ];
+    }
+    else
+    {   VULKAN_ERROR( "Failed to find suitible node" );
+    }
+    return result;
+}
+
+/* */
+PROC vulkan_memory_search_suitible_node_from_block(
     pointer<vulkan_memory> memory, pointer<vulkan_memory_block> block, vulkan_allocate_args args )
 -> pointer<vulkan_memory_node>
 {
-    // TODO: Wtf is this code. I must've been sleep drunk
-    // pointer<vulkan_memory_node> result;
-    // vulkan_memory_node* x_entry = nullptr;
-
-    // // NOTE: We're going to walk the free list for a suitible size in the block
-    // i64 list_size = (target_block ? target_block->free_entries.size() : 0);
-    // bool space_found = false;
-    // for (i64 i=0; i < list_size; ++i)
-    // {
-    //     // Walk in backwards order to take advantage of free entries being added to the end
-    //     const i64 i_inverse = (list_size - 1 - i);
-    //     const i64 entry_index = target_block->free_entries[ i_inverse ];
-    //     x_entry = target_block->entries.nodes.address( entry_index );
-    //     if (x_entry->value.reserved_size >= target_size)
-    //     {   ERROR_GUARD( x_entry->value.type == e_vulkan_memory_object::none,
-    //                      "A filled type implies we're trying to used an already used entry" );
-    //         space_found = true;
-    //         break;
-    //     }
-    // }
-    // i64 entry_id = block->free_entries.pop_tail().copy_default(-1);
-    // if (entry_id >= 0)
-    // {   result = block->entries.nodes[ entry_id ];
-    // }
-    // return result;
     return {};
 }
 
