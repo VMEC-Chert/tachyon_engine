@@ -21,13 +21,11 @@ cc_library(
     visibility = ["//visibility:public"],
     deps = [
         "@sdl3//:sdl3",
-        "@freetype//:freetpye",
+        "@freetype//:freetype",
         "@plutosvg//:plutosvg",
         "@plutovg//:plutovg"
     ],
-    defines = [
-        "FT2_BUILD_LIBRARY"
-    ],
+
 )
 
 print( "include/**/*.h")
