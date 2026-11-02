@@ -25,7 +25,20 @@ cc_library(
         "@plutosvg//:plutosvg",
         "@plutovg//:plutovg"
     ],
+    defines = [
+        "FT2_BUILD_LIBRARY"
+    ],
 
+    copts = select({
+        # Select clang arguments
+        "@rules_cc//cc/compiler:clang": [
+            "-Wno-error=implicit-function-declaration",
+            # Default arguments
+            # NOTE: Produces an error if you leave it out
+
+        ],
+        "//conditions:default": []}
+    )
 )
 
 print( "include/**/*.h")

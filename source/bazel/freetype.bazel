@@ -10,7 +10,6 @@ cc_library(
         # src/dlg/dlgwrap.c
         # src/truetype/truetype.c
         # src/type1/type1.c
-        # src/lzw/ftlzw.c
         # src/svg/svg.c
         # src/pcf/pcf.c
         # src/bdf/bdf.c
@@ -31,6 +30,8 @@ cc_library(
         # src/base/ftobjs.c
         # src/tools/apinames.c
         # src/cff/cff.c
+        # "src/lzw/ftlzw.c",
+
 
     srcs = [
         "src/autofit/afblue.c",
@@ -104,36 +105,13 @@ cc_library(
         "src/cid/cidobjs.c",
         "src/cid/cidparse.c",
         "src/cid/cidriver.c",
-        "src/gxvalid/gxvbsln.c",
-        "src/gxvalid/gxvcommn.c",
-        "src/gxvalid/gxvfeat.c",
-        "src/gxvalid/gxvfgen.c",
-        "src/gxvalid/gxvjust.c",
-        "src/gxvalid/gxvkern.c",
-        "src/gxvalid/gxvlcar.c",
-        "src/gxvalid/gxvmod.c",
-        "src/gxvalid/gxvmort.c",
-        "src/gxvalid/gxvmort0.c",
-        "src/gxvalid/gxvmort1.c",
-        "src/gxvalid/gxvmort2.c",
-        "src/gxvalid/gxvmort4.c",
-        "src/gxvalid/gxvmort5.c",
-        "src/gxvalid/gxvmorx.c",
-        "src/gxvalid/gxvmorx0.c",
-        "src/gxvalid/gxvmorx1.c",
-        "src/gxvalid/gxvmorx2.c",
-        "src/gxvalid/gxvmorx4.c",
-        "src/gxvalid/gxvmorx5.c",
-        "src/gxvalid/gxvopbd.c",
-        "src/gxvalid/gxvprop.c",
-        "src/gxvalid/gxvtrak.c",
+
         "src/gzip/adler32.c",
         "src/gzip/crc32.c",
         "src/gzip/inffast.c",
         "src/gzip/inflate.c",
         "src/gzip/inftrees.c",
         "src/gzip/zutil.c",
-        "src/lzw/ftzopen.c",
         "src/otvalid/otvbase.c",
         "src/otvalid/otvcommn.c",
         "src/otvalid/otvgdef.c",
@@ -389,6 +367,10 @@ cc_library(
         "src/winfonts/fnterrs.h",
         "src/winfonts/winfnt.h",
 
+        # Optional Modules
+        "src/lzw/ftzopen.c",
+
+
     ] + glob([
         # Internal Headers
 
@@ -401,6 +383,10 @@ cc_library(
         "include",
     ],
     defines = [
-        "FT2_BUILD_LIBRARY"
+        # Needed to build freetype correctly
+        "FT2_BUILD_LIBRARY",
+        "FT_CONFIG_CONFIG_H=<freetype/ftconfig.h>",
+        "FT_CONFIG_OPTIONS_H=<freetype/ftoption.h>",
     ],
+    deps = [ "@tachyon_engine//:freetype_config" ]
 )

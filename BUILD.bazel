@@ -57,3 +57,15 @@ cc_library(
     ],
     visibility = ["//visibility:public"],
 )
+
+# For freetype configuration
+cc_library(
+    name = "freetype_config",
+    visibility = [ "//visibility:public" ],
+    hdrs = [
+        "source/config/freetype/ftconfig.h",
+        "source/config/freetype/ftoption.h"
+    ],
+    # Expose source/config/freetype/*
+    includes = [ "source/config" ]
+)

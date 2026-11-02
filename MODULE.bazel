@@ -43,7 +43,7 @@ git_repository(
     commit = "529c6f77a60c7ac290d376a4fe7b63443a581775",
     remote = "https://gitlab.freedesktop.org/freetype/freetype.git",
     # Fetch dependencies per submodules
-    init_submodules = True
+    init_submodules = False
 )
 
 git_repository(
@@ -53,7 +53,7 @@ git_repository(
     # commit = "",
     remote = "https://github.com/sammycage/plutovg.git",
     # Fetch dependencies per submodules
-    init_submodules = True
+    init_submodules = False
 )
 
 git_repository(
@@ -62,7 +62,7 @@ git_repository(
     commit = "fd8a080b3d0bccc41f1ae708d3785e7f08398a58",
     remote = "https://github.com/sammycage/plutosvg.git",
     # Fetch dependencies per submodules
-    init_submodules = True
+    init_submodules = False
 )
 
 bazel_dep(name = "catch2", version = "3.15.1")
