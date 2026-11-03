@@ -24,7 +24,7 @@ local_path_override(
 
 git_repository(
     name = "vulkan_headers",
-    commit = "b161bb30f4edf2ea47213dc11ce82fc7fd868451",
+    commit = "2d67b571a1afb4d1d54be59245cb17c901974bcc",
     remote = "https://github.com/VMEC-Chert/Vulkan-Headers.git"
 )
 
