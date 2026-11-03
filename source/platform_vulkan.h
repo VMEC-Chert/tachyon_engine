@@ -487,6 +487,8 @@ struct vulkan_config
     // NOTE: 1.0 is the correct stand far clip plane for depth buffers
     VkClearValue clear_depth { .depthStencil { 1.0f, 0} };
     time_monotonic_ns image_acquire_timeout = 20'666'666'666;
+
+    i64 memory_redzone_bytes = 64;
 };
 
 using vulkan_result_stats = std::unordered_map<VkResult, i32>;

@@ -1766,13 +1766,25 @@ PROC vulkan_memory_entry_mark_free(
 }
 
 PROC vulkan_memory_split_entry(
-    pointer<vulkan_memory> memory, pointer<vulkan_memory_node> memory_node )
+    pointer<vulkan_memory> memory,
+    pointer<vulkan_memory_node> memory_node,
+    vulkan_allocate_args args
+)
     -> pointer< vulkan_memory_node >
 {
     pointer< vulkan_memory_node > result;
 
     pointer<vulkan_memory_entry> entry = &memory_node->value;
     pointer<vulkan_memory_block> target_block = &memory->blocks[ entry->block ];
+
+    // NOTE: Use assignment add/subtract to facilitate moved quantities
+
+    // TODO: Slightly greedy on usage, could save memory here
+    i64 min_reservation = args.size + args.alignment + g_vulkan->config.memory_redzone_bytes;
+    vulkan_memory_entry new_entry;
+
+    transfer_quantity( &entry->reserved_size, &new_entry.reserved_size, args.size );
+    target_block->entries.insert_after( memory_node, new_entry );
 
     /// SECTION: Old code
     // i32 attempts_limit = 3;
