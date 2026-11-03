@@ -1783,66 +1783,16 @@ PROC vulkan_memory_split_entry(
     i64 min_reservation = args.size + args.alignment + g_vulkan->config.memory_redzone_bytes;
     vulkan_memory_entry new_entry;
 
+    // Setup new entry
     transfer_quantity( &entry->reserved_size, &new_entry.reserved_size, args.size );
-    target_block->entries.insert_after( memory_node, new_entry );
-
-    /// SECTION: Old code
-    // i32 attempts_limit = 3;
-    // for (i32 i = 0; i < attempts_limit; ++i)
-    // {
-    //     // 1. Find a block that has enough total space
-    //     search_result<vulkan_memory_block> block_search = memory->blocks.linear_search(
-    //         [args] (vulkan_memory_block& block) {
-    //             return (block.largest_entry >= args.size &&
-    //                     block.memory_type_index == args.memory_type_index);
-    //         });
-
-    //     if (!block_search.match_found) continue;
-
-    //     vulkan_memory_block* target_block = block_search.match;
-
-    //     // 2. Find a specific entry in that block that fits our size + alignment
-    //     // (In a real allocator, you'd search the free list for a node where:
-    //     //  node.position % alignment == 0 AND node.reserved_size >= args.size + alignment_padding)
-    //     pointer<vulkan_memory_node> memory_node = vulkan_memory_search_suitible_node(
-    //         memory, target_block, args
-    //     );
-
-    //     if (memory_node)
-    //     {
-    //         // 3. Calculate the actual offset considering alignment
-    //         i64 aligned_position = memory_align(memory_node->value.position, args.alignment);
-    //         i64 alignment_padding = aligned_position - memory_node->value.position;
-    //         i64 total_needed = args.size + alignment_padding;
-
-    //         // Check if we have enough room for the padding too
-    //         if (memory_node->value.reserved_size < total_needed) continue;
-
-    //         // 4. Update the node to reflect our actual allocation
-    //         // We move the position to the aligned start and update the size
-    //         memory_node->value.position = aligned_position;
-    //         memory_node->value.size = args.size;
-    //         memory_node->value.reserved_size += alignment_padding; // Increase reserved to account for padding
-
-    //         // 5. Split the node to create a new free node for the remainder
-    //         vulkan_memory_split_entry(memory, memory_node);
-
-    //         // 6. Return the successful allocation
-    //         vulkan_memory_entry success_entry = memory_node->value;
-    //         // Important: Set type here so it's no longer considered "free"
-    //         // (This should ideally be set by the caller, but we do it for safety)
-    //         // success_entry.type = ...
-
-    //         result.value = success_entry;
-    //         result.error = false;
-    //         return result;
-    //     }
-    //     else
-    //     {
-    //         // No suitable node in this block, try to allocate a new block (handled by loop/logic)
-    //         // In a real engine, you'd likely trigger a new block allocation here.
-    //     }
-    // }
+    new_entry.block = entry.block;
+    // Calculate reserved end position of entry + 1 to get new entry position
+    new_entry.position = (entry->reserved_position + entry->reserved_size);
+    new_entry.alignment = args.alignment;
+    pointer<vulkan_memory_node> new_node = target_block->entries.insert_after( memory_node, new_entry );
+    // Not important, cache node index
+    new_node->value.index = new_node->index;
+    return new_node;
 
     return result;
 }
