@@ -46,6 +46,8 @@ git_repository(
     init_submodules = False
 )
 
+bazel_dep(name = "libpng", version = "1.6.58.bcr.1")
+
 git_repository(
     name = "plutovg",
     build_file = "//:source/bazel/plutovg.bazel",

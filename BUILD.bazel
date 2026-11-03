@@ -63,8 +63,10 @@ cc_library(
     name = "freetype_config",
     visibility = [ "//visibility:public" ],
     hdrs = [
+        # NOTE: Update this with any other config files you want to change
         "source/config/freetype/ftconfig.h",
-        "source/config/freetype/ftoption.h"
+        "source/config/freetype/ftoption.h",
+        "source/config/freetype/ftmodule.h"
     ],
     # Expose source/config/freetype/*
     includes = [ "source/config" ]
