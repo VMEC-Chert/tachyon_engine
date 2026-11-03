@@ -1654,7 +1654,7 @@ PROC vulkan_memory_allocate_untyped( vulkan_memory* context, vulkan_allocate_arg
             continue;
         }
 
-        vulkan_memory_split_entry( context, memory_node );
+        vulkan_memory_split_entry( context, memory_node, args );
         // /* Space found, split the entry into 2, one unallocated and one allocated entry
         //    NOTE: Keep the original allocation in it's original index for free list convenient
         //    and insert the new entry before it*/
@@ -1785,7 +1785,7 @@ PROC vulkan_memory_split_entry(
 
     // Setup new entry
     transfer_quantity( &entry->reserved_size, &new_entry.reserved_size, args.size );
-    new_entry.block = entry.block;
+    new_entry.block = entry->block;
     // Calculate reserved end position of entry + 1 to get new entry position
     new_entry.position = (entry->reserved_position + entry->reserved_size);
     new_entry.alignment = args.alignment;

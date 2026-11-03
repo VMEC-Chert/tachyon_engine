@@ -736,8 +736,10 @@ PROC vulkan_memory_entry_mark_free(
 
 /* Create 2 free entries which redistributed memory allocations */
 PROC vulkan_memory_split_entry(
-    pointer<vulkan_memory> memory, pointer<vulkan_memory_node> memory_node )
-    -> pointer< vulkan_memory_node >;
+    pointer<vulkan_memory> memory,
+    pointer<vulkan_memory_node> memory_node,
+    vulkan_allocate_args args
+)    -> pointer< vulkan_memory_node >;
 
 PROC vulkan_memory_join_entry(
     pointer<vulkan_memory> memory,
