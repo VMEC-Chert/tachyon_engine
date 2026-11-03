@@ -31,6 +31,7 @@ cc_library(
     deps = [
         # internal dependencies
         "@tachyon_library",
+        "@vulkan_headers",
         # external dependencies
         "@sdl3",
         "@sdl_ttf//:sdl_ttf",

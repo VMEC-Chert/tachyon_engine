@@ -22,6 +22,13 @@ local_path_override(
     path = "../../external_/tachyon_library",
 )
 
+git_repository(
+    name = "vulkan_headers",
+    commit = "b161bb30f4edf2ea47213dc11ce82fc7fd868451",
+    remote = "https://github.com/VMEC-Chert/Vulkan-Headers.git"
+)
+
+
 # SECTION: External Dependencies
 
 bazel_dep(name = "sdl3", version = "3.4.18")
