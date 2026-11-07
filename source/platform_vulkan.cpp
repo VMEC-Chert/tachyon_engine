@@ -1376,7 +1376,7 @@ PROC vulkan_memory_find_best_type_index(
         // Print heap statistics
         if (first_run)
         {
-            VULKAN_LOGF( "{:<40}Memory Type Index: {} Property Flags: {:b}",
+            VULKAN_LOGF( "Heap: {:<40}Memory Type Index: {} Property Flags: {:b}",
                          "", i, x_memory_type.propertyFlags );
             VULKAN_LOGF(
                 "Heap Stats: Heap Index: [{}] Heap Size : [{}] Heap Flags: [{:b}]",
@@ -1604,9 +1604,13 @@ PROC vulkan_memory_init( vulkan_memory* arg ) -> fresult
             .memory_flags = staging_flags
         };
 
+        // Make sure free_entries is resized
+        arg->free_entries.resize( 1000 );
         vulkan_memory_allocate_block( arg, &block_args );
         vulkan_memory_allocate_block( arg, &staging_block_args );
     }
+    else
+    { return false; }
 
     return true;
 }
@@ -1756,7 +1760,10 @@ PROC vulkan_memory_entry_mark_free(
     pointer<vulkan_memory> memory, pointer<vulkan_memory_node> node ) -> fresult
 {
     if (! node) { return false; }
-    if (node->value.type == e_vulkan_memory_object::none)  { return false; }
+    // NOTE: I tried to add this here to add error checking but it makes me have
+    // to use a more complicated interface that has to check for invalid usage.
+
+    // if (node->value.type == e_vulkan_memory_object::none)  { return false; }
 
     pointer<vulkan_memory_block> block = &memory->blocks[ node->value.block ];
     if (! block) { return false; }
@@ -1856,6 +1863,8 @@ PROC vulkan_memory_search_suitible_node(
 -> pointer<vulkan_memory_node>
 {
     pointer<vulkan_memory_node> result;
+    if (memory->free_entries.size() <= 0)
+    {   return result; }
     // NOTE: Don't need to search for blocks here we'll just fetch it from each
     // entry in the free list
 
@@ -1872,7 +1881,7 @@ PROC vulkan_memory_search_suitible_node(
         x_block = &memory->blocks[ x_entry->block ];
         bool enough_space = (x_entry->reserved_size >= args.size);
         bool suitible_memory_type = (x_block->memory_type_index == args.memory_type_index);
-        bool space_found = (enough_space && suitible_memory_type);
+        space_found = (enough_space && suitible_memory_type);
         if (space_found)
         {   break;
         }
@@ -1885,7 +1894,11 @@ PROC vulkan_memory_search_suitible_node(
         result = &x_block->entries.nodes[ space_entry->index ];
     }
     else
-    {   VULKAN_ERROR( "Failed to find suitible node" );
+    {   VULKAN_ERRORF(
+            "Failed to find suitible node.\n"
+            "Size: {} Alignment: {} Memory Type Index: {} Transfer Buffer: {} memory_flags {:b}",
+            args.size, args.alignment, args.memory_type_index, args.transfer_buffer , args.memory_flags
+        );
     }
     return result;
 }

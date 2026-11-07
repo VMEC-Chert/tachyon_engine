@@ -150,7 +150,7 @@ extern platform_subsystem* sdl;
 /** Threaded entry point */
 PROC render_thread( render_args* args ) -> void;
 
-PROC render_init( render_args* args ) -> void;
+PROC render_init( render_args* args ) -> bool;
 
 PROC render_destroy() -> void;
 

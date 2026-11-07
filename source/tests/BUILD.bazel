@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+
+cc_test(
+    name = "vulkan_basic_init",
+    visibility = [ "//visibility:public" ],
+    srcs = [ "vulkan_basic_init.cpp" ],
+    deps = [ "//:tachyon_engine", '@catch2//:catch2_main' ],
+    linkopts = [ "-lvulkan", "-lX11" ]
+)

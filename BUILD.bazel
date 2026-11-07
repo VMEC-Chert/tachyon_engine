@@ -24,7 +24,7 @@ cc_library(
     defines = [
         "TYON_REFLECTION_BAZEL_BUILD",
     ],
-    copts = [
+    cxxopts = [
         # TODO Need to make this clang only options
         "-std=c++20",
         "-Wno-c++11-compat",
@@ -43,6 +43,12 @@ cc_library(
         # "-E",
 
         # -- Set Warnings as Errors --
+        # SECTION: Warning Groups
+        "-Weverything",
+        "-Wpedantic",
+        "-Wall",
+
+
         # Horrible and surprising cause of bugs with single line if statements.
         "-Werror=misleading-indentation",
 
@@ -79,10 +85,6 @@ cc_library(
         # "-Werror=double-promotion"
 
         # -- Enable Warnings --
-        "-Weverything",
-        "-Wpedantic",
-        "-Wall",
-
         # Disable warnings
 
         # Extremely annoying, highlights ever element access use in the whole program

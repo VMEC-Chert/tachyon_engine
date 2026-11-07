@@ -31,7 +31,7 @@ PROC render_thread( render_args* args ) -> void
     render_destroy();
 }
 
-PROC render_init( render_args* args ) -> void
+PROC render_init( render_args* args ) -> fresult
 {
     PROFILE_SCOPE_FUNCTION();
     TYON_LOG( "Starting render initialization" );
@@ -125,6 +125,7 @@ PROC render_init( render_args* args ) -> void
     }
     // Should be good to start the UI now
     ui_init();
+    return true;
 }
 
 PROC render_destroy() -> void
