@@ -2,6 +2,7 @@ load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
 
 cc_library(
     name = "tachyon_engine",
+    visibility = ["//visibility:public"],
     srcs = [
         "source/file.cpp",
         "source/global.cpp",
@@ -24,8 +25,115 @@ cc_library(
         "TYON_REFLECTION_BAZEL_BUILD",
     ],
     copts = [
+        # TODO Need to make this clang only options
         "-std=c++20",
         "-Wno-c++11-compat",
+        "-g",
+        "-std=c++20",
+        # It's fine to load dynamic libraries from the same path
+        # "-frtlib-add-rpath" "/local/repos/vmec_artifacts"
+        # "-Wl,-rpath=/local/repos/vmec_artifacts/"
+
+        # Color the output
+        "-fcolor-diagnostics",
+        "-fno-strict-aliasing",
+        # Performance Tuning
+
+        # Pre-Process Only
+        # "-E",
+
+        # -- Set Warnings as Errors --
+        # Horrible and surprising cause of bugs with single line if statements.
+        "-Werror=misleading-indentation",
+
+        # Missing return type is UB/crash, don't do it
+        "-Werror=return-type",
+
+        "-Werror=inconsistent-missing-override",
+        "-Werror=shadow",
+        # Always bad unless intentional, data loss
+        # "-Werror=float-conversion",
+
+        # Always bad, can cause condition misfires.
+        # "-Werror=sign-compare",
+
+        # Always bad, reading uninitialized corrupts data
+        "-Werror=uninitialized",
+
+        # Missing breaks can cause really nasty bugs, try to annotate all intentional fallthroughs
+        "-Werror=implicit-fallthrough",
+
+        # Copy asignment in statement often is indicative of a logic error.
+        "-Werror=parentheses",
+
+        # MSVC errors on this so we need parity and be very careful and use these 2 errors
+        "-Werror=designated-initializers",
+        "-Werror=reorder-init-list",
+
+
+        # -- Temporary Debug Errors --
+        # Useful for cleaning up dead code or finding accidentilly unused stuff
+        # "-Werror=unused-parameter"
+
+        # Safe cast, but may generate indicate coherency issue or generate extra instructions
+        # "-Werror=double-promotion"
+
+        # -- Enable Warnings --
+        "-Weverything",
+        "-Wpedantic",
+        "-Wall",
+
+        # Disable warnings
+
+        # Extremely annoying, highlights ever element access use in the whole program
+        "-Wno-unsafe-buffer-usage",
+
+        "-Wno-implicit-int-float-conversion",
+        "-Wno-sign-conversion",
+
+        # Nagging, let the user program in peace
+        "-Wno-unused-value",
+        "-Wno-unused-variable",
+        "-Wno-unused-parameter",
+
+        "-Wno-padded",
+        "-Wno-c++98-compat",
+        "-Wno-c++98-compat-pedantic",
+        "-Wno-documentation-unknown-command",
+        "-Wno-unreachable-code-break",
+        # Doesn't warn of anything meaningful, valid code, minor performance impact.
+        "-Wno-global-constructors",
+        # Doesn't warn of anything meaningful, valid code, minor performance impact.
+        "-Wno-exit-time-destructors",
+
+        # USEFUL: , turn on if you want to debug templates
+        "-Wno-ctad-maybe-unsupported",
+
+        # USEFUL: This limits enum expansion in an awkward way if you use it and prevents
+        # ::none and ::any usage. This should be re-enabled when debugging
+        "-Wno-switch-enum",
+
+        # Literally just compiler internal warnings. Not relevant.
+        # Has no downside to have extra semi-colons, very big problems if you miss one
+        "-Wno-extra-semi",
+        "-Wno-extra-semi-stmt",
+        # Complains about unset defines being '0' with #if conditions but it's honestly fine.
+        "-Wno-undef",
+
+        # Safe cast, may cause performance penalty though
+        "-Wno-double-promotion",
+
+        # Uncovered cases will cause a bug, its good to have a default case in 100% switch coverage
+        "-Wno-covered-switch-default",
+
+        # -- Depreceated or Bugged -
+        # https://bugs.llvm.org/show_bug.cgi?id=21629
+        "-Wno-missing-braces",
+        # I have no idea. It doesn't seem to recognize fixed size data types
+        "-Wno-tautological-constant-out-of-range-compare",
+
+        # Newer clang error, is an issue in a 3rd party library
+        "-Wno-error=character-conversion",
     ],
     linkopts = [],
     deps = [

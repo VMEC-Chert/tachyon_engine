@@ -4,11 +4,6 @@
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 
 FREETYPE_PUBLIC_DEFINES = [
-    "FT_CONFIG_OPTION_SVG",
-    # FT_CONFIG_OPTION_USE_BROTLI TODO(kjlubick)
-    "FT_CONFIG_OPTION_USE_ZLIB",
-    #FT_CONFIG_OPTION_SYSTEM_ZLIB TODO(bungeman)
-
     # NOTE: Update this with any other config files you want to change
     "FT_CONFIG_CONFIG_H=<freetype/ftconfig.h>",
     "FT_CONFIG_OPTIONS_H=<freetype/ftoption.h>",

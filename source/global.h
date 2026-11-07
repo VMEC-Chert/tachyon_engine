@@ -3,8 +3,8 @@
 
 namespace tyon
 {
-#ifndef TRIANGULATE_PROJECT_ROOT
-    static_assert( false, "TRIANGULATE_PROJECT_ROOT not defined" );
+#ifndef TYON_ENGINE_PROJECT_ROOT
+    static_assert( false, "TYON_ENGINE_PROJECT_ROOT not defined" );
 #endif
 
 struct window_properties
@@ -32,7 +32,7 @@ public:
 
     /// Search paths which serve as a root for a file reference
     std::vector<fstring> search_paths;
-    fpath project_root = TRIANGULATE_PROJECT_ROOT;
+    fpath project_root = TYON_ENGINE_PROJECT_ROOT;
 
     // Backend service to use for fulfilling rendering duties
     e_render_backend render_backend = e_render_backend::vulkan;

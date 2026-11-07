@@ -4,7 +4,7 @@
  */
 
 // WARNING: Define this to your actual root before compiling!!!
-#define TRIANGULATE_PROJECT_ROOT "/local/repos/vmec_repo/external/tachyon_engine"
+#define TYON_ENGINE_PROJECT_ROOT "/local/repos/vmec_repo/vmec/external/tachyon_engine"
 
 /* NOTE: You may want dependencies managed seperately from this repository.  If
    this is the case you can set this to 1 and the dependencies will use standard

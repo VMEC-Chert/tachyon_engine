@@ -53,3 +53,6 @@ else:
         "--copt=-E"
     ])
     sys.exit( error_code )
+
+# Test
+tyon.execute( "CC=clang CXX=clang++ bazel test --compilation_mode=dbg "@tachyon_engine//source/tests:vulkan_basic_init" --test_output=all" )
