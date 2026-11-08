@@ -1444,8 +1444,11 @@ PROC vulkan_memory_allocate_block( vulkan_memory* context, vulkan_memory_block_a
         vkFreeMemory( g_vulkan->logical_device, memory, g_vulkan->vk_allocator ); });
 
     /* SECTION: Successful allocation, we can fill in the block data, null
-       handle or 0 size is an invalid block */
-    new_block->index = context->blocks.size() - 1;
+       handle or 0 size is an invalid block
+
+       NOTE: I tried to use index `context->blocks.size() - 1` but this breaks
+       with the linked list. This should be using node->index for the correct index.
+    */
     new_block->size = arg->size;
     new_block->memory_type_index = arg->memory_type_index;
     new_block->memory_flags = arg->memory_flags;
@@ -1471,6 +1474,8 @@ PROC vulkan_memory_allocate_block( vulkan_memory* context, vulkan_memory_block_a
      NOTE: Remembering to get everything right is a bit tricky so a small helper function was made to register operations made. Most things still need to done manually which is why this we're using a post-registering instead of allocate-and-use schema */
     ERROR_GUARD( new_block->entries.list_size == 0, "Likely accidentilly reused an old block struct" );
     pointer< vulkan_memory_node > start_node = new_block->entries.push_tail( start_entry );
+    // WARNING: Make sure to update the index
+    start_node->value.index = start_node->index;
     vulkan_memory_entry_mark_free( context, start_node );
 
     vulkan_label_object( (u64)new_block->memory, VK_OBJECT_TYPE_DEVICE_MEMORY, "device_memory_block" );
@@ -1790,6 +1795,10 @@ PROC vulkan_memory_split_entry(
     i64 min_reservation = args.size + args.alignment + g_vulkan->config.memory_redzone_bytes;
     vulkan_memory_entry new_entry;
 
+    if (entry->reserved_size <= 0)
+    {   VULKAN_ERRORF( "Invalid reserved_size entry detected {}", entry->reserved_size );
+        return result;
+    }
     // Setup new entry
     transfer_quantity( &entry->reserved_size, &new_entry.reserved_size, args.size );
     new_entry.block = entry->block;
@@ -1799,8 +1808,8 @@ PROC vulkan_memory_split_entry(
     pointer<vulkan_memory_node> new_node = target_block->entries.insert_after( memory_node, new_entry );
     // Not important, cache node index
     new_node->value.index = new_node->index;
-    return new_node;
 
+    result = new_node;
     return result;
 }
 

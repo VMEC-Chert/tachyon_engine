@@ -138,7 +138,7 @@ struct vulkan_memory_entry
     /** What type of object we are storing in this memory entry
 
      No object tpye means a free entry with no associated datae. */
-    e_vulkan_memory_object type;
+    e_vulkan_memory_object type = e_vulkan_memory_object::none;
     i64 block {};
     /* Where in the list the entry belongs to
        NOTE: This is a performance optimization index */
