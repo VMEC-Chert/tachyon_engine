@@ -1801,12 +1801,17 @@ PROC vulkan_memory_split_entry(
     {   VULKAN_ERRORF( "Invalid reserved_size entry detected {}", entry->reserved_size );
         return result;
     }
-    // Setup new entry
+    // SECTION: Setup new entry
     transfer_quantity( &entry->reserved_size, &new_entry.reserved_size, args.size );
     new_entry.block = entry->block;
-    // Calculate reserved end position of entry + 1 to get new entry position
-    new_entry.position = (entry->reserved_position + entry->reserved_size);
+    // Calculate reserved end position of entry to get new entry position
+    i64 unaligned_position = (entry->reserved_position + entry->reserved_size);
+    i64 aligned_position = memory_align( unaligned_position, args.alignment );
+    new_entry.position = aligned_position;
+    new_entry.reserved_position = unaligned_position;
+
     new_entry.alignment = args.alignment;
+    new_entry.size = args.size;
     pointer<vulkan_memory_node> new_node = target_block->entries.insert_after( memory_node, new_entry );
     // Not important, cache node index
     new_node->value.index = new_node->index;
