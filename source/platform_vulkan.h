@@ -735,18 +735,17 @@ PROC vulkan_memory_entry_mark_free(
     pointer<vulkan_memory> memory, pointer<vulkan_memory_node> args ) -> fresult;
 
 /* Create 2 free entries which redistributed memory allocations */
-PROC vulkan_memory_split_entry(
+PROC vulkan_memory_split_entry [[nodiscard]](
     pointer<vulkan_memory> memory,
     pointer<vulkan_memory_node> memory_node,
     vulkan_allocate_args args
 )    -> pointer< vulkan_memory_node >;
 
-PROC vulkan_memory_join_entry(
+PROC vulkan_memory_join_entry [[nodiscard]](
     pointer<vulkan_memory> memory,
     pointer<vulkan_memory_node> left_node,
     pointer<vulkan_memory_node> right_node
-)
-    -> pointer< vulkan_memory_node >;
+)   -> pointer< vulkan_memory_node >;
 
 PROC vulkan_memory_allocate_buffer( vulkan_memory* arg, vulkan_buffer* buffer ) -> fresult;
 

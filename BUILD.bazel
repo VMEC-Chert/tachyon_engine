@@ -42,12 +42,15 @@ cc_library(
         # Pre-Process Only
         # "-E",
 
-        # -- Set Warnings as Errors --
         # SECTION: Warning Groups
         "-Weverything",
         "-Wpedantic",
         "-Wall",
 
+        # SECTION: -- Set Warnings as Errors --
+
+        # NOTE: No-discard should be a hard error
+        "-Werror=unused-value",
 
         # Horrible and surprising cause of bugs with single line if statements.
         "-Werror=misleading-indentation",

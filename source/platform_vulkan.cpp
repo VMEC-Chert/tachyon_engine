@@ -1663,7 +1663,9 @@ PROC vulkan_memory_allocate_untyped( vulkan_memory* context, vulkan_allocate_arg
             continue;
         }
 
-        vulkan_memory_split_entry( context, memory_node, args );
+        result.value = vulkan_memory_split_entry( context, memory_node, args )->value;
+        result.error = false;
+        break;
         // /* Space found, split the entry into 2, one unallocated and one allocated entry
         //    NOTE: Keep the original allocation in it's original index for free list convenient
         //    and insert the new entry before it*/
