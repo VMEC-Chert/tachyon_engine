@@ -42,6 +42,12 @@ PROC render_init( render_args* args ) -> fresult
 
     g_render->args = *args;
 
+    bool invalid_window = (args->default_window.size.x == 0);
+    if (invalid_window)
+    {   TYON_ERROR( "Invalid window args passed to render_init, setting default window" );
+        g_render->args = g_render->config.default_args;
+    }
+
     /* If nsight or renderdoc is attached it will break with wayland, so we
        should try to disable pre-emptively that if possible. */
     if (REFLECTION_PLATFORM_LINUX)

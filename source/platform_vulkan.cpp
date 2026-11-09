@@ -2256,12 +2256,20 @@ PROC vulkan_image_depth_allocate() -> monad<vulkan_image*>
     };
      bool extent_zero = ((image_args.extent.width == 0) ||
                          (image_args.extent.height == 0));
+
      if (extent_zero)
-     {  VULKAN_LOGF( "image extent x and y are the same [{} {}], Vulkan on nVIDIA doesn't like this",
+     {  VULKAN_ERROR( "image extent is zero, cannot proceed, Vulkan on nVIDIA doesn't like this",
          image_args.extent.width, image_args.extent.height  );
          result.error = true;
          return result;
      }
+     // bool extent_square = (image_args.extent.width == image_args.extent.height);
+     // if (extent_square)
+     // {  VULKAN_ERROF( "image extent x and y are the same [{} {}], Vulkan on nVIDIA doesn't like this",
+     //     image_args.extent.width, image_args.extent.height  );
+     //     result.error = true;
+     //     return result;
+     // }
 
     vulkan_image* image = &g_vulkan->images.push_tail({});
     // NOTE: Stencil's don't typically have an associated image so we won't reference once

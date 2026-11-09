@@ -68,4 +68,6 @@ TEST_CASE()
     bool init_result = vulkan_init();
     REQUIRE( init_result );
     printf( "Test ended!\n" );
+
+    render_destroy();
 }

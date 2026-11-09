@@ -119,6 +119,24 @@ struct render_args
     window default_window;
 };
 
+struct render_config
+{
+    render_args default_args = {
+        .default_window = {
+            .id = 0,
+            .name = "tachyon_engine",
+            .title = "Tachyon Engine",
+            .icon = {
+                .data = nullptr,
+                .size = 0
+            },
+            .size = tyon::v2 { 1920.0f, 1000.f },
+            .position = tyon::v2 { 0.0f, 0.0f },
+            .maximized = true
+        }
+    };
+};
+
 // NOTE: Context structs should always be as near the bottom of the decleration order as possible.
 struct render_context
 {
@@ -142,6 +160,8 @@ struct render_context
     array< render_image* > permanent_draw_queue_image;
 
     bool display_ready = false;
+
+    render_config config;
 };
 
 extern render_context* g_render;
