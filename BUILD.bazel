@@ -214,10 +214,7 @@ cc_library(
 # NOTE: filegroup is a first-class build target in bazel
 filegroup(
     name = "tachyon_shaders",
-    srcs = [
-        "shaders/" + shader.removeprefix("source/shaders/") + ".spv"
-        for shader in shader_files
-    ],
+    srcs = shader_files,
     visibility = ["//visibility:public"],
 )
 
@@ -233,11 +230,13 @@ pkg_files(
     visibility = ["//visibility:public" ]
 )
 
+# NOTE: Don't try to nest pkg_files unless you want everything dropped in the
+# same direction it doesn not make it easy to control the subdirectory things
+# land in without hacky path transformation.
 pkg_files(
-    name = "package_data",
+    name = "package_shaders",
     srcs = [ ":tachyon_shaders" ],
-    # What directory to put the output in
-    prefix = "data",
+    prefix = "data/shaders",
     visibility = ["//visibility:public" ]
 )
 
@@ -275,7 +274,7 @@ pkg_install(
     destdir = "transient/package/shipping",
     srcs = [
         ":package_runtime",
-        ":package_data",
+        ":package_shaders",
         ":package_development_sidecar",
         ":package_headers_public",
         ":package_headers_private"
@@ -289,7 +288,7 @@ pkg_install(
     destdir = "transient/package/development",
     srcs = [
         ":package_runtime",
-        ":package_data",
+        ":package_shaders",
         ":package_development_sidecar",
         ":package_headers_public",
         ":package_headers_private",
@@ -304,7 +303,7 @@ pkg_install(
     destdir = "transient/package/tests",
     srcs = [
         ":package_runtime",
-        ":package_data",
+        ":package_shaders",
         ":package_development_sidecar",
         ":package_headers_public",
         ":package_headers_private",
