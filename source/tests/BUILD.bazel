@@ -20,8 +20,10 @@ cc_test(
 
 pkg_files(
     name = "package_tests",
-    testonly = True,
     prefix = "runtime",
+    # All runtime code objects should be executable
+    attributes = pkg_attributes(mode = "0755"),
+    testonly = True,
     srcs = [ ":vulkan_basic_init" ],
     visibility = ["//visibility:public" ]
 )

@@ -36,6 +36,14 @@ PROC render_init( render_args* args ) -> fresult
     PROFILE_SCOPE_FUNCTION();
     TYON_LOG( "Starting render initialization" );
 
+    // TODO: Much of this logic should be moved into a seperate "engine" initialization
+
+    /** NOTE: Set working directory to 1 above binary to allow access to directories like so
+        data/ data/shaders runtime/
+        This is a standardized file system I used and requires packaging to use correctly
+     */
+    tyon::file_set_working_directory( tyon::file_self_directory().string() + "/.." );
+
     g_render = memory_allocate<render_context>( 1 );
     sdl = memory_allocate<platform_subsystem>(1);
     *sdl = sdl_create_platform_subsystem();

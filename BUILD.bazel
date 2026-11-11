@@ -211,10 +211,16 @@ cc_library(
     cmd = "glslc $< -o $@ -g",
 ) for s in shader_files]
 
+
+tachyon_shader_binaries = [
+    ":spv_" + s.removeprefix("source/shaders/").replace(".", "_")
+    for s in shader_files
+]
+
 # NOTE: filegroup is a first-class build target in bazel
 filegroup(
     name = "tachyon_shaders",
-    srcs = shader_files,
+    srcs = tachyon_shader_binaries,
     visibility = ["//visibility:public"],
 )
 
@@ -222,11 +228,14 @@ filegroup(
 # SECTION: Package Descriptions
 pkg_files(
     name = "package_runtime",
+    # What directory to put the output in
+    prefix = "runtime",
+    # All runtime code objects should be executable
+    attributes = pkg_attributes(mode = "0755"),
     # TODO: Add any runtime binary / library C++ C ABI dependencies we need
     # tachyon_engine target is itself not a runtime dependency, shared libraries / binaries would be
     srcs = [ ":tachyon_engine_shared" ],
-    # What directory to put the output in
-    prefix = "runtime",
+
     visibility = ["//visibility:public" ]
 )
 
