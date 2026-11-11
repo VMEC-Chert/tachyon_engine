@@ -1,8 +1,17 @@
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test", "cc_shared_library")
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_attributes", "pkg_files", "strip_prefix")
 
+# TODO Bring in Vulkan SDK as bazel dependency at some point
+# load("@rules_vulkan//vulkan:defs.bzl", "glsl_shader", "shader_group")
+
+shader_files = glob(["source/shaders/*"])
+
+# SECTION: targets
 cc_library(
     name = "tachyon_engine",
     visibility = ["//visibility:public"],
+    linkstatic = True,
     srcs = [
         "source/file.cpp",
         "source/global.cpp",
@@ -152,6 +161,15 @@ cc_library(
     ],
 )
 
+# NOTE: Shared library may be faster for incremental builds
+# NOTE: Shared libraries are more convenient for some uses like sharing data across executables
+cc_shared_library(
+    name = "tachyon_engine_shared",
+    shared_lib_name = "libtachyon_engine.so",
+    deps = [":tachyon_engine"],
+    visibility = ["//visibility:public"],
+)
+
 cc_library(
     name = "tracy",
     srcs = [
@@ -184,4 +202,112 @@ cc_library(
     ],
     # Expose source/config/freetype/*
     includes = [ "source/config" ]
+)
+
+[genrule(
+    name = "spv_" + s.removeprefix("source/shaders/").replace(".", "_"),
+    srcs = [s],
+    outs = ["shaders/" + s.removeprefix("source/shaders/") + ".spv"],
+    cmd = "glslc $< -o $@ -g",
+) for s in shader_files]
+
+# NOTE: filegroup is a first-class build target in bazel
+filegroup(
+    name = "tachyon_shaders",
+    srcs = [
+        "shaders/" + shader.removeprefix("source/shaders/") + ".spv"
+        for shader in shader_files
+    ],
+    visibility = ["//visibility:public"],
+)
+
+
+# SECTION: Package Descriptions
+pkg_files(
+    name = "package_runtime",
+    # TODO: Add any runtime binary / library C++ C ABI dependencies we need
+    # tachyon_engine target is itself not a runtime dependency, shared libraries / binaries would be
+    srcs = [ ":tachyon_engine_shared" ],
+    # What directory to put the output in
+    prefix = "runtime",
+    visibility = ["//visibility:public" ]
+)
+
+pkg_files(
+    name = "package_data",
+    srcs = [ ":tachyon_shaders" ],
+    # What directory to put the output in
+    prefix = "data",
+    visibility = ["//visibility:public" ]
+)
+
+# Optional development package
+pkg_files(
+    name = "package_development_sidecar",
+    srcs = [ ],
+    # What directory to put the output in
+    prefix = "development_sidecar",
+    visibility = ["//visibility:public" ]
+)
+
+pkg_files(
+    name = "package_headers_private",
+    srcs = [  ],
+    # What directory to put the output in
+    prefix = "development_sidecar/headers_private",
+    visibility = ["//visibility:public" ]
+)
+
+pkg_files(
+    name = "package_headers_public",
+    srcs = [  ],
+
+    prefix = "development_sidecar",
+    visibility = ["//visibility:public" ]
+)
+
+# NOTE: This doesn't run as a standard build but is instead a script. You should run it like this
+# CC=clang CXX=clang++ bazel run "//:package_install"
+pkg_install(
+    name = "package_install",
+    # Default Install Directory
+    # destdir = "ephemeral/package",
+    destdir = "transient/package/shipping",
+    srcs = [
+        ":package_runtime",
+        ":package_data",
+        ":package_development_sidecar",
+        ":package_headers_public",
+        ":package_headers_private"
+    ]
+)
+
+pkg_install(
+    name = "package_install_development",
+    # Default Install Directory
+    # destdir = "ephemeral/package",
+    destdir = "transient/package/development",
+    srcs = [
+        ":package_runtime",
+        ":package_data",
+        ":package_development_sidecar",
+        ":package_headers_public",
+        ":package_headers_private",
+    ]
+)
+
+pkg_install(
+    name = "package_install_tests",
+    testonly = True,
+    # Default Install Directory
+    # destdir = "ephemeral/package",
+    destdir = "transient/package/tests",
+    srcs = [
+        ":package_runtime",
+        ":package_data",
+        ":package_development_sidecar",
+        ":package_headers_public",
+        ":package_headers_private",
+        "@tachyon_engine//source/tests:package_tests"
+    ]
 )

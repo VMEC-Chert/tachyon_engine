@@ -34,7 +34,16 @@ if not tool_options[ "prototype_mode" ]:
         "--compilation_mode=dbg",
         "--sandbox_debug",
         "--verbose_failures",
-        "--experimental_sibling_repository_layout"
+        "--experimental_sibling_repository_layout",
+        "--repo_env=CC=clang",
+        "--repo_env=CXX=clang++",
+    ])
+    tyon.execute_list( [
+        "bazel",
+        "run",
+        "//:package_install",
+        "--repo_env=CC=clang",
+        "--repo_env=CXX=clang++"
     ])
     tyon.execute( "notify-send 'Shell Finished' --hint string:sound-file:/usr/share/sounds/ocean/stereo/power-plug.oga" )
     sys.exit( error_code )
@@ -55,4 +64,17 @@ else:
     sys.exit( error_code )
 
 # Test
-tyon.execute( "CC=clang CXX=clang++ bazel test --compilation_mode=dbg "@tachyon_engine//source/tests:vulkan_basic_init" --test_output=all" )
+tyon.execute( "CC=clang CXX=clang++ bazel test --compilation_mode=dbg '@tachyon_engine//source/tests:vulkan_basic_init' --test_output=all" )
+
+tyon.execute_list( [
+        "bazel",
+        "run",
+        "//:package_install_tests",
+        "--compilation_mode=dbg",
+        "--repo_env=CC=clang",
+        "--repo_env=CXX=clang++"
+    ])
+
+tyon.execute_list([[
+    " transient/package/tests/runtime/vulkan_basic_init"
+]])

@@ -14,6 +14,7 @@ git_repository = use_repo_rule("@bazel_tools//tools/build_defs/repo:git.bzl", "g
 
 # General C++ Rules
 bazel_dep(name = "rules_cc", version = "0.2.22")
+bazel_dep(name = "rules_pkg", version = "1.1.0")
 
 # SECTION: Internal Dependencies
 bazel_dep(name = "tachyon_library", version = "0.0.0")
@@ -30,6 +31,14 @@ git_repository(
 
 
 # SECTION: External Dependencies
+
+# TODO Bring in Vulkan SDK as bazel dependency at some point
+# bazel_dep(name = "rules_vulkan", version = "0.9.0")
+
+# vulkan_sdk = use_extension("@rules_vulkan//vulkan:extensions.bzl", "vulkan_sdk")
+# vulkan_sdk.toolchain(version = "1.4.313")
+# use_repo(vulkan_sdk, "vulkan_sdk_1.4.313")
+# register_toolchains("@vulkan_sdk_1.4.313//:all")
 
 bazel_dep(name = "sdl3", version = "3.4.18")
 
