@@ -18,12 +18,27 @@ cc_test(
     # cxxopts = [  "-Wl,-rpath=/local/repos/vmec_artifacts/" ]
 )
 
+cc_test(
+    name = "vulkan_tick",
+    visibility = [ "//visibility:public" ],
+    srcs = [ "tachyon_vulkan_tick.cpp" ],
+    # Use dynamic linkage to speed up compilation time for many test units
+    dynamic_deps = [  "//:tachyon_engine_shared" ],
+    deps = [ "//:tachyon_engine", '@catch2//:catch2_main' ],
+    linkopts = [ "-lvulkan", "-lX11", "-Wl,-rpath=$$ORIGIN"
+    ],
+    # cxxopts = [  "-Wl,-rpath=/local/repos/vmec_artifacts/" ]
+)
+
 pkg_files(
     name = "package_tests",
     prefix = "runtime",
     # All runtime code objects should be executable
     attributes = pkg_attributes(mode = "0755"),
     testonly = True,
-    srcs = [ ":vulkan_basic_init" ],
+    srcs = [
+        ":vulkan_basic_init",
+        ":vulkan_tick",
+    ],
     visibility = ["//visibility:public" ]
 )
