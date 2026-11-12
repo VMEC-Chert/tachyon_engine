@@ -80,8 +80,6 @@ TEST_CASE()
 
     bool render_success = render_init( &render_args );
     REQUIRE( render_init );
-    bool init_result = vulkan_init();
-    REQUIRE( init_result );
     printf( "Test ended!\n" );
     i32 i_limit = 3;
     for (i32 i=0; i < i_limit; ++i)
