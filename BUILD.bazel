@@ -284,9 +284,7 @@ pkg_install(
     srcs = [
         ":package_runtime",
         ":package_shaders",
-        ":package_development_sidecar",
-        ":package_headers_public",
-        ":package_headers_private"
+c        ":package_headers_public",
     ]
 )
 
