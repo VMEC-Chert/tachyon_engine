@@ -1049,6 +1049,9 @@ PROC vulkan_swapchain_init( vulkan_swapchain* arg, VkSwapchainKHR reuse_swapchai
 
     if  (g_vulkan->surface)
     {
+        // TODO: Move this above depth allocate so we can use the information to
+        // create an appropriate depth image
+
         /* We need to know the capabilities of the surface associated with the physical device
            So we retreive those capabilities */
         VkSurfaceCapabilitiesKHR surface_capabilities {};
@@ -2207,6 +2210,10 @@ PROC vulkan_render_target_init( vulkan_render_target* arg ) -> fresult
     i32 i_limit_frames = arg->frames_inflight;
     // Allocate and size arrays
     arg->queue_submit_semaphores.resize( i_limit_frames );
+
+    if (arg->swapchain == nullptr)
+    {   arg->swapchain = &g_vulkan->swapchain;
+    }
 
     VkResult semaphore_bad = VK_SUCCESS;
     bool semaphore_all_bad = false;
@@ -4416,8 +4423,11 @@ PROC vulkan_ui_blit_command_update_data(
         uniform_data.size = draw_image->size;
         uniform_data.draw_size = (custom_draw_size ? draw_size : draw_image->size);
         uniform_data.position = draw_image->position;
-        uniform_data.surface_size = { g_render->ui_camera.sensor_size.x,
-                                      g_render->ui_camera.sensor_size.y };
+        /** NOTE: I tried to use camera sensor_size before but on some windows
+            the depth image needs to be exactly the window resolution or larger
+            so we need to use that instead */
+        VkExtent2D vk_present_size = g_vulkan->render_target->swapchain->vk_present_size;
+        uniform_data.surface_size = { vk_present_size.width, vk_present_size.height };
         uniform_data.depth = -draw_image->depth;
     }
 }
