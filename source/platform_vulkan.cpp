@@ -1644,8 +1644,10 @@ PROC vulkan_memory_allocate_untyped( vulkan_memory* context, vulkan_allocate_arg
         {   TYON_BREAK();
             // TODO: temporary code
         }
-        // NOTE: We need extra bytes for internal things like alignment and redzone so we use this
-        i64 target_size = (args.size + context->redzone_bytes);
+        // NOTE: We need extra bytes for internal things like alignment and
+        // redzone so we calculate extra needed bytes here
+        vulkan_allocate_args allocate_args_modified = args;
+        args.size = (args.size + context->redzone_bytes);
         // Find free entry in list
 
         pointer<vulkan_memory_node> memory_node = vulkan_memory_search_suitible_node(
@@ -1898,7 +1900,14 @@ PROC vulkan_memory_search_suitible_node(
     {
         x_entry = x_node->value;
         x_block = &memory->blocks[ x_entry->block ];
-        bool enough_space = (x_entry->reserved_size >= args.size);
+        /** NOTE: I potentially had an off by one error, using >= instead of >
+            args.size?  But I'm exactly sure if it was from here or somewhere
+            else.
+
+        Either way I also had a bug with redzones not being added on so that
+        fixes it reguardless. We will always have a redzone of atleast 1 byte to
+        get around issues like this */
+        bool enough_space = (x_entry->reserved_size > args.size);
         bool suitible_memory_type = (x_block->memory_type_index == args.memory_type_index);
         space_found = (enough_space && suitible_memory_type);
         if (space_found)
