@@ -436,6 +436,7 @@ struct vulkan_frame
     /** Synchronized wait to ensure we don't continue working before the relevant image is ready */
     VkFence image_acquire_fence {};
     VkFence end_fence {};
+    VkResult end_timeout {};
 
     /** NOTE: Once an image acquired it cannot be left and must be finished or
      * it will stall the GPU and break the pipeline state without deliberate

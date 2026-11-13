@@ -952,6 +952,8 @@ PROC vulkan_swapchain_init( vulkan_swapchain* arg, VkSwapchainKHR reuse_swapchai
     VkAllocationCallbacks allocator = vulkan_allocator_create_callbacks(
         g_vulkan->allocator );
 
+    sdl_window_size_refresh();
+
     /** NOTE: X11 doesn't allow dynamic surface presentation so we have to *
         re-create the swapchain every time it's resized
 
@@ -1287,6 +1289,8 @@ PROC vulkan_swapchain_destroy( vulkan_swapchain* arg ) -> void
     {
         vkDestroySemaphore(
             g_vulkan->logical_device, arg->image_acquire_semaphores[i], g_vulkan->vk_allocator );
+        vkDestroyFence(
+            g_vulkan->logical_device, arg->end_fences[i], g_vulkan->vk_allocator );
     }
     VULKAN_LOG( "Destroyed swapchain {} {}", arg->name, arg->name );
     // Nullify it so we don't double delte
@@ -3754,9 +3758,11 @@ PROC vulkan_start_frame() -> void
     vulkan_frame* frame = g_vulkan->frames_inflight.address( inflight_frame_i );
     // NOTE: We should wait on fence of the previous set of frames before trying to acquire a new one
 
+    auto& window_size = g_sdl->main_window->size;
+    auto& vk_present_size = g_vulkan->swapchain.vk_present_size;
     bool window_sized_changed = (
-        (g_sdl->main_window->size.x != g_vulkan->swapchain.vk_present_size.width) ||
-        (g_sdl->main_window->size.y != g_vulkan->swapchain.vk_present_size.height)
+        absolute(window_size.x - f32(vk_present_size.width)) > 1.0 ||
+        absolute(window_size.y - f32(vk_present_size.height)) > 1.0
     );
 
     bool swapchain_invalidated = (
@@ -3770,7 +3776,7 @@ PROC vulkan_start_frame() -> void
 
     // Wait on 'frame_acquire_fence' before proceeding to reset the fence
     // NOTE: Allow the renderer to recycle through render loop and do other work if there is a timeout
-    VkResult frame_end_timeout = vkWaitForFences(
+    VkResult frame_end_timeout = frame->end_timeout = vkWaitForFences(
         g_vulkan->logical_device, 1, &frame->end_fence, true, 16'000'000 );
     if (frame_end_timeout == VK_TIMEOUT)
     {   VULKAN_ERRORF( "Huge hitch waiting on frame index {}", inflight_frame_i );
@@ -3781,8 +3787,6 @@ PROC vulkan_start_frame() -> void
                        string_VkResult( frame_end_timeout) );
     }
 
-    // NOTE: We passed the fence successfully, we can reset the fence and continue
-    vulkan_fence_wait_reset( frame->end_fence, frame_end_timeout );
     // NOTE: We can reasonably assume the frame no longer is waiting on an acquired image also
     frame->image_acquired_tag = false;
 
@@ -4246,7 +4250,10 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
     // if (sync_ok != VK_SUCCESS)
     // { TYON_ERROR( "Failed to wait on frame start fence for some reason" ); }
     // TODO: This doesn't wait for memory transfers to finish, this is actually kind of an issue
-    // Need to wait on the frame end fence
+    /** NOTE: It is suggested to reset the fence just before you define the
+        command to signal it to minimize the chance of leaving it permanantly
+        unsignalled */
+    vulkan_fence_wait_reset( frame->end_fence, frame->end_timeout );
     VkResult submit_bad = vkQueueSubmit( g_vulkan->graphics_queue, 1, &submit_args, frame->end_fence );
     // VULKAN_LOGF( "Submitted frame, return result {}", string_VkResult( submit_bad ) );
     g_vulkan->stats.queue_submit[ submit_bad ] += 1;

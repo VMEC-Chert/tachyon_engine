@@ -31,6 +31,7 @@ namespace tyon
     struct sdl_context
     {
         window* main_window = nullptr;
+        sdl_window* main_window_sdl = nullptr;
         /** This is a text rendering subsystem that does font atlas
          * caching. This is required for performant text rendering. */
         sdl::TTF_TextEngine* text_engine;
@@ -52,6 +53,8 @@ namespace tyon
     PROC sdl_create_platform_subsystem() -> platform_subsystem;
 
     PROC sdl_render_text( ui_drawable* arg ) -> fresult;
+
+    PROC sdl_window_size_refresh() -> fresult;
 
     extern sdl_context* g_sdl;
 

@@ -448,4 +448,15 @@ namespace tyon
         return result;
     }
 
+    PROC sdl_window_size_refresh() -> fresult
+    {
+        window* main_window = g_sdl->main_window;
+        sdl_window* sdl_main_window  = &g_sdl->windows[0];
+        i32 window_width = 0;
+        i32 window_height = 0;
+        SDL_GetWindowSize( sdl_main_window->handle, &window_width, &window_height );
+        main_window->size = { f32(window_width), f32(window_height) };
+        return false;
+    }
+
 }
