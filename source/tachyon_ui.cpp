@@ -29,6 +29,7 @@ namespace tyon
         command_console_open.action_layer = g_ui->layer_text_input;
         g_ui->command_console_open = ui_action_create( &command_console_open );
 
+        ui_test_init_routine();
         // Create a test widget
         ui_drawable* test_status_bar = entity_allocate<ui_drawable>( &g_ui->drawables );
         ui_widget* test_status_widget = entity_allocate<ui_widget>( &g_ui->widgets );
@@ -36,7 +37,8 @@ namespace tyon
             .name = "test_status_bar",
             .vertexes = geometry_rectangle( vec2 {1920.0, 24.0} )
         };
-        test_status_bar->inactive = true;
+        // TODO temporary false
+        test_status_bar->inactive = false;
         test_status_bar->type = e_ui_drawable::mesh;
         test_status_bar->widget = test_status_widget->id;
         test_status_widget->transform.translation.z = 528 - 12;
@@ -212,6 +214,7 @@ namespace tyon
 
                 // Queue the drawable for drawing
                 g_render->draw_queue_mesh.push_tail( &arg->geometry );
+                break;
             }
             case e_ui_drawable::text:
             {
@@ -222,8 +225,12 @@ namespace tyon
                 sdl_render_text( arg );
                 // NOTE: We're kind of just borrowing usage of the image here, dual purpose
                 g_render->draw_queue_image.push_tail( &arg->image_ );
+                break;
             }
-            default: break;
+            default:
+                TYON_BREAK();
+                TYON_LOG( "WTF" );
+                break;
         }
     }
 
@@ -393,6 +400,7 @@ namespace tyon
 
         box_drawable->name = name;
         box_widget->name = name;
+        box_widget->parent = parent;
         box_drawable->geometry = {
             .name = name,
             .vertexes = geometry_rectangle( vec2 {size.x, size.y} )
@@ -405,5 +413,11 @@ namespace tyon
 
         result = box_drawable;
         return result;
+    }
+
+    PROC ui_test_init_routine() -> void
+    {
+        ui_drawable_create_box(
+            "test_square_box", uid(), {200.0f, 200.0f}, 0, 10 );
     }
 }

@@ -178,8 +178,22 @@ namespace tyon
             switch (x_event.type)
             {
                 case SDL_EVENT_QUIT:
+                {
                     global->kill_program = true;
+
+                    /** NOTE: Hide all windows to make closing the application
+                     * feel more responsive, even though platform-specific
+                     * features and data integrity means it takes a lot longer
+                     * to close the application than we'd prefer */
+                    SDL_Window* x_window = g_sdl->windows[0].handle;
+                    i32 i_limit = g_sdl->windows.size();
+                    for (i32 i=0; i < i_limit; ++i)
+                    {
+                        SDL_Window* x_window = g_sdl->windows[i].handle;
+                        SDL_HideWindow( x_window );
+                    }
                     break;
+                }
                 case SDL_EVENT_WINDOW_RESIZED:
                     // NOTE: UI Camera sensor must always match the viewport,
                     // you can clip it however you like after
