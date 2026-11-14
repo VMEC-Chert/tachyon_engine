@@ -2,6 +2,7 @@
 
 import argparse
 import sys
+import typing
 
 # (cd /local/repos/vmec_repo/vmec ; clear; CC=clang CXX=clang++ bazelisk build "@sdl3" )
 
@@ -9,24 +10,76 @@ import sys
 
 import source.python.tachyon_library as tyon
 
-_tool_options = [
+# SECTION: Argument parsing
+
+# Temporary lazy option adding
+_tool_flags = [
     "dry_run",
     "prototype_mode"
 ]
-tool_options = {}
+
+config_option: typing.TypeAlias = tyon.config_option
+tool_config_define: list[config_option] = [
+    config_option( name= "action", description = "Mode of operation for this command",
+                   bool_option_yes = False,
+                   value_choices = [
+                       "build", "test", "prototype"
+                   ] ),
+    config_option( name= "dry_run", description = "Simulate modifying or destructive actions" ),
+    config_option( name= "prototype_mode", description = "Run temporary prototyping only script" ),
+]
+tool_config: dict[str, config_option] = {
+}
+
+# Add all options to an easy to lookup dictionary
+for x_option in tool_config_define:
+    tool_config[ x_option.name ] = x_option
+    tyon.tyon_log( tool_config[ x_option.name ] )
+
 options = argparse.ArgumentParser()
 
-for v_option in _tool_options:
-    tool_options[ v_option ] = None
-    option_flag = "--" + v_option
-    options.add_argument( option_flag, action="store_true" )
+# Add all config options as command line arguments
+for k_option, v_option in tool_config.items():
+    option_flag = "--" + v_option.name
+    if v_option.bool_option_yes:
+        options.add_argument(
+            option_flag, action="store_true",
+            help = v_option.description
+        )
+    else:
+        if v_option.value_choices:
+            options.add_argument(
+                option_flag,
+                action="store",
+                help = v_option.description,
+                choices = v_option.value_choices
+            )
+        else:
+            options.add_argument(
+                option_flag,
+                action="store",
+                help = v_option.description,
+            )
+
 
 # args, unknown_args = options.parse_known_args()
 args = options.parse_args()
-tool_options.update( vars(args) )
-tyon.tyon_log( "Build Tool Config State:", tool_options )
+parsed_args = vars(args)
+# Update internal config
+for k_arg, v_arg in parsed_args.items():
+    arg_exists: bool = (k_arg in tool_config)
+    if arg_exists:
+        is_bool = tool_config[ k_arg ].bool_option_yes
+        if is_bool:
+            tool_config[ k_arg ].on = v_arg
+        else:
+            tool_config[ k_arg ].value = v_arg
 
-if not tool_options[ "prototype_mode" ]:
+tyon.tyon_log( "Build Tool Config State:", tool_config )
+
+# Main Program
+def build_library():
+    tyon.tyon_log( "Action: Building in library mode" )
     error_code = tyon.execute_list([
         "bazel",
         "build",
@@ -48,7 +101,36 @@ if not tool_options[ "prototype_mode" ]:
     tyon.execute( "notify-send 'Shell Finished' --hint string:sound-file:/usr/share/sounds/ocean/stereo/power-plug.oga" )
     sys.exit( error_code )
 
-else:
+def run_tests():
+    tyon.tyon_log( "Action: Building and running tests" )
+    # Redundant currently
+    # tyon.execute( "CC=clang CXX=clang++ bazel test --compilation_mode=dbg '@tachyon_engine//source/tests:vulkan_basic_init' --test_output=all" )
+
+    tyon.log( "Building and packaging tests" )
+    tyon.execute_list( [
+            "bazel",
+            "run",
+            "//:package_install_tests",
+            "--compilation_mode=dbg",
+            "--repo_env=CC=clang",
+            "--repo_env=CXX=clang++"
+        ])
+
+    tyon.log( "Executing tests" )
+    tyon.execute_list([ "transient/package/tests/runtime/vulkan_basic_init" ])
+    tyon.execute_list([ "transient/package/tests/runtime/vulkan_tick" ])
+
+tyon.tyon_log( "value", type(tool_config[ "action" ].value), tool_config[ "action" ].value )
+if tool_config[ "action" ].value == None:
+    tyon.tyon_error( "'action' arugment was not provided" )
+    sys.exit( 1 )
+elif tool_config[ "action" ].value == "build":
+    build_library()
+
+elif tool_config[ "action" ].value == "test":
+    run_tests()
+
+elif  tool_config[ "action" ].value == "prototype":
     # Prototyping Commands
     error_code = tyon.execute_list([
         "bazel",
@@ -63,18 +145,7 @@ else:
     ])
     sys.exit( error_code )
 
-# Test
-tyon.execute( "CC=clang CXX=clang++ bazel test --compilation_mode=dbg '@tachyon_engine//source/tests:vulkan_basic_init' --test_output=all" )
-
-tyon.execute_list( [
-        "bazel",
-        "run",
-        "//:package_install_tests",
-        "--compilation_mode=dbg",
-        "--repo_env=CC=clang",
-        "--repo_env=CXX=clang++"
-    ])
-
-tyon.execute_list([[
-    " transient/package/tests/runtime/vulkan_basic_init"
-]])
+else:
+    tyon.tyon_error( "\n\naction arugment was not provided a valid value, provided value: ",
+                    tool_config[ "action" ].value)
+    sys.exit( 1 )

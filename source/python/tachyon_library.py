@@ -4,6 +4,9 @@ import os
 import subprocess
 import sys
 import time
+# For static class declerations with semi-static memory layouts
+from dataclasses import dataclass
+import typing
 
 dry_run: bool = False
 
@@ -20,17 +23,33 @@ script_name = os.path.basename(sys.argv[0])
 script_dir_relative = os.path.dirname(sys.argv[0])
 script_dir_absolute = os.path.realpath(script_dir_relative)
 
-def tyon_log(*vargs: object) -> None:
+# slots used to freeze class members
+@dataclass(slots=True)
+class config_option():
+    name: str = "error"
+    description: str = ""
+    bool_option_yes: bool = True
+    value: typing.Any = None
+    value_constrained: bool = True
+    value_choices: list[typing.Any] = None
+    on: bool = False
+
+def log(*vargs: object) -> None:
     # Convert to nanoseconds
     current_time = int(time.time() * 1e9)
     display_time = str( current_time )
     print( f"[{display_time}][Tachyon Build Py]", *vargs)
 
-def tyon_error(*vargs: object) -> None:
+def log_error(*vargs: object) -> None:
 	print("[Tachyon Build Py][ERROR]", *vargs)
 
-def tyon_debug(*vargs) -> None:
+def log_debug(*vargs) -> None:
 	print("[DEBUG]", *vargs)
+
+# Old compat functions
+tyon_log = log
+tyon_error = log_error
+tyon_debug = log_debug
 
 # Always start from project root location
 os.chdir(script_dir_absolute)
