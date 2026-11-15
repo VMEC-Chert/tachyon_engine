@@ -3560,8 +3560,6 @@ PROC vulkan_init() -> fresult
      * images, but input attachments are completely optional. */
     sub_pass.pColorAttachments = color_attachment_refs.data;
     sub_pass.colorAttachmentCount = clamp_u32( color_attachment_refs.size() );
-    sub_pass.pColorAttachments = nullptr;
-    sub_pass.colorAttachmentCount = 0;
     sub_pass.pDepthStencilAttachment = &depth_attachment_refs;
 
     VkRenderPass& render_pass = g_vulkan->render_pass;
