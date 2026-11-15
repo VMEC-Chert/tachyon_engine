@@ -204,6 +204,21 @@ cc_library(
     includes = [ "source/config" ]
 )
 
+cc_binary(
+    name = "prototyping_main",
+    linkstatic = False,
+    visibility = [ "//visibility:public" ],
+    srcs = [ "source/prototyping/tachyon_prototyping_main.cpp" ],
+    # Use dynamic linkage to speed up compilation time for many test units
+    dynamic_deps = [  "//:tachyon_engine_shared" ],
+    deps = [ "//:tachyon_engine", '@catch2//:catch2_main' ],
+    linkopts = [
+        "-lvulkan",
+        "-lX11",
+        "-Wl,-rpath=$$ORIGIN"
+    ],
+)
+
 [genrule(
     name = "spv_" + s.removeprefix("source/shaders/").replace(".", "_"),
     srcs = [s],
@@ -246,6 +261,14 @@ pkg_files(
     name = "package_shaders",
     srcs = [ ":tachyon_shaders" ],
     prefix = "data/shaders",
+    visibility = ["//visibility:public" ]
+)
+
+pkg_files(
+    name = "package_development_runtime",
+    srcs = [  ":prototyping_main" ],
+    prefix = "runtime",
+    attributes = pkg_attributes(mode = "0755"),
     visibility = ["//visibility:public" ]
 )
 
@@ -294,6 +317,7 @@ pkg_install(
     # destdir = "ephemeral/package",
     destdir = "transient/package/development",
     srcs = [
+        ":package_development_runtime",
         ":package_runtime",
         ":package_shaders",
         ":package_development_sidecar",
