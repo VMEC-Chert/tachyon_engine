@@ -6,14 +6,15 @@ using namespace tyon;
 struct config_option
 {
     fstring name = "";
-    fstring value = ""
+    fstring value = "";
+    e_primitive type = e_primitive::none;
 };
 
 struct config_pair
 {
     fstring name;
     fstring value;
-}
+};
 
 int main()
 {
@@ -54,8 +55,7 @@ int main()
 
     // Search through newlines
     array<config_pair> config_options;
-    config_.reserve( 100 );
-    config_keys.reserve( 100 );
+    config_options.reserve( 100 );
     array<i32> i_newlines;
     raw_pointer data = config_file.memory.data;
 
@@ -64,27 +64,39 @@ int main()
     config_pair x_option;
     // assignment operator detected, a key will be provided
     bool assignment_flag = false;
+    bool line_ignored_flag = false;
     i64 i_limit = config_file.memory.size;
     for (i64 i = 0; i < i_limit; ++i)
     {
         x_char = data[i];
-        if (x_char == '\n')
+        bool end_of_line = (x_char == '\n');
+        bool end_of_file = (i == i_limit -1);
+        if (end_of_line || end_of_file)
         {
-            TYON_LOG( "Found config string: ", x_string );
             x_option.value = x_string;
             config_options.push_tail( x_option );
             x_string = "";
             assignment_flag = false;
+            line_ignored_flag = false;
             i_newlines.push_tail( i );
+            TYON_LOGF( "Config File Parsed: Name: '{}' Value: '{}'", x_option.name, x_option.value );
+            continue;
         }
-        bool ignored_char = (x_char == ' ');
+        bool ignored_char = (line_ignored_flag || x_char == ' ' || x_char == '\r');
         bool assignment_operator = (x_char == '=');
         if (ignored_char)
         {   continue; }
         if (assignment_operator)
         {
+            if (assignment_flag)
+            {   TYON_LOG( "Parse Error: On character {} of file {}", i, config_filename );
+                TYON_LOG( "Error: two assignment operators '=' in the same line, skipping line" );
+                line_ignored_flag = true;
+                continue;
+            }
+            // Everything left of assignment must be a name, so save it into 'x_option'
             assignment_flag = true;
-            x_option.x_value = x_string;
+            x_option.name = x_string;
             x_string = "";
             continue;
         }
