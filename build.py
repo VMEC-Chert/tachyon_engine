@@ -84,9 +84,9 @@ def config_save_to_file( config: dict, config_filename: str ) -> bool:
     import dataclasses
     for k_option, v_option in tool_config.items():
         if not v_option.bool_option_yes:
-            json_config[ "k_option" ] = v_option.value
+            json_config[ k_option ] = v_option.value
         else:
-            json_config[ "k_option" ] = v_option.on
+            json_config[ k_option ] = v_option.on
 
     try:
         with open( config_filename, "w" ) as config_file:
