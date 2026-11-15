@@ -3,6 +3,7 @@
 import argparse
 import sys
 import typing
+import json
 
 # (cd /local/repos/vmec_repo/vmec ; clear; CC=clang CXX=clang++ bazelisk build "@sdl3" )
 
@@ -76,6 +77,30 @@ for k_arg, v_arg in parsed_args.items():
             tool_config[ k_arg ].value = v_arg
 
 tyon.tyon_log( "Build Tool Config State:", tool_config )
+# Write out config state for debugging
+config_file_size_limit = 10000
+def config_save_to_file( config: dict, config_filename: str ) -> bool:
+    json_config = {}
+    import dataclasses
+    for k_option, v_option in tool_config.items():
+        if not v_option.bool_option_yes:
+            json_config[ "k_option" ] = v_option.value
+        else:
+            json_config[ "k_option" ] = v_option.on
+
+    try:
+        with open( config_filename, "w" ) as config_file:
+            json_serial = json.dumps(json_config, indent = 1 )
+            config_file.write( json_serial )
+            # Null terminate the file before closing
+            config_file.write( "\n" )
+            tyon.log( "Write config file to '{config_file}'" )
+    except Exception as e:
+        tyon.log_error( f"Failed to write config file to: '{config_filename}'" )
+        tyon.log_error( f"{e}" )
+        return False
+    return True
+config_save_to_file( tool_config, "transient/config/build.json" )
 
 # Main Program
 def build_library():
