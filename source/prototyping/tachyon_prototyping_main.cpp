@@ -2,6 +2,19 @@
 #include "include_core.h"
 
 using namespace tyon;
+
+struct config_option
+{
+    fstring name = "";
+    fstring value = ""
+};
+
+struct config_pair
+{
+    fstring name;
+    fstring value;
+}
+
 int main()
 {
     tyon::library_context _library = {};
@@ -34,5 +47,47 @@ int main()
     // WARNING: Don't forget to init this either!
     tyon::command_init();
     // tyon::library_process_cmdline_args( argc, argv );
-    TYON_LOG( "Finished initializing for catch2 test" );
+
+    // SECTION: Start prototyping code
+    fstring config_filename = fmt::format( "{}/config/vulkan_debug_ids.txt",  TYON_ENGINE_PROJECT_ROOT );
+    file config_file = file_load_binary( config_filename );
+
+    // Search through newlines
+    array<config_pair> config_options;
+    config_.reserve( 100 );
+    config_keys.reserve( 100 );
+    array<i32> i_newlines;
+    raw_pointer data = config_file.memory.data;
+
+    char x_char = 0;
+    fstring x_string;
+    config_pair x_option;
+    // assignment operator detected, a key will be provided
+    bool assignment_flag = false;
+    i64 i_limit = config_file.memory.size;
+    for (i64 i = 0; i < i_limit; ++i)
+    {
+        x_char = data[i];
+        if (x_char == '\n')
+        {
+            TYON_LOG( "Found config string: ", x_string );
+            x_option.value = x_string;
+            config_options.push_tail( x_option );
+            x_string = "";
+            assignment_flag = false;
+            i_newlines.push_tail( i );
+        }
+        bool ignored_char = (x_char == ' ');
+        bool assignment_operator = (x_char == '=');
+        if (ignored_char)
+        {   continue; }
+        if (assignment_operator)
+        {
+            assignment_flag = true;
+            x_option.x_value = x_string;
+            x_string = "";
+            continue;
+        }
+        x_string.push_back( x_char );
+    }
 }
