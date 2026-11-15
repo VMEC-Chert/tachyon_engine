@@ -68,7 +68,8 @@ namespace tyon
             TYON_LOGF( "    {}", video_drivers.push_tail( x_driver ) );
         }
 
-        fstring video_driver = SDL_GetCurrentVideoDriver();
+        const char* video_driver_sdl = SDL_GetCurrentVideoDriver();
+        fstring video_driver = (video_driver_sdl ? video_driver_sdl : "");
         if (video_driver == "x11")
         {   g_render->window_platform = e_window_platform::x11;
         }
