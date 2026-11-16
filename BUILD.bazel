@@ -149,10 +149,11 @@ cc_library(
         # Newer clang error, is an issue in a 3rd party library
         "-Wno-error=character-conversion",
     ],
-    linkopts = [],
+        linkopts = [
+    ],
     deps = [
         # internal dependencies
-        "@tachyon_library",
+        "@tachyon_library//:tachyon_library",
         "@vulkan_headers",
         # external dependencies
         "@sdl3",
@@ -166,6 +167,7 @@ cc_library(
 cc_shared_library(
     name = "tachyon_engine_shared",
     shared_lib_name = "libtachyon_engine.so",
+    dynamic_deps = ["@tachyon_library//:tachyon_library_shared"],
     deps = [":tachyon_engine"],
     visibility = ["//visibility:public"],
 )
@@ -210,7 +212,7 @@ cc_binary(
     visibility = [ "//visibility:public" ],
     srcs = [ "source/prototyping/tachyon_prototyping_main.cpp" ],
     # Use dynamic linkage to speed up compilation time for many test units
-    dynamic_deps = [  "//:tachyon_engine_shared" ],
+    dynamic_deps = [  "//:tachyon_engine_shared", "@tachyon_library//:tachyon_library_shared", ],
     deps = [ "//:tachyon_engine", '@catch2//:catch2_main' ],
     linkopts = [
         "-lvulkan",
@@ -249,7 +251,7 @@ pkg_files(
     attributes = pkg_attributes(mode = "0755"),
     # TODO: Add any runtime binary / library C++ C ABI dependencies we need
     # tachyon_engine target is itself not a runtime dependency, shared libraries / binaries would be
-    srcs = [ ":tachyon_engine_shared" ],
+    srcs = [ ":tachyon_engine_shared", "@tachyon_library//:tachyon_library_shared", ],
 
     visibility = ["//visibility:public" ]
 )

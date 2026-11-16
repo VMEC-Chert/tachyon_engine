@@ -30,6 +30,10 @@ namespace tyon
         g_ui->command_console_open = ui_action_create( &command_console_open );
 
         ui_test_init_routine();
+
+        // Initialize graphical command console stuff
+        ui_console_init( &g_ui->console );
+
         // Create a test widget
         ui_drawable* test_status_bar = entity_allocate<ui_drawable>( &g_ui->drawables );
         ui_widget* test_status_widget = entity_allocate<ui_widget>( &g_ui->widgets );
@@ -402,9 +406,6 @@ namespace tyon
         // ui_drawable_init( test_text );
         // sdl_render_text( test_text );
         // test_text->image_.id = uuid_generate();
-
-        // Initialize graphical command console stuff
-        ui_console_init( &g_ui->console );
 
         // command command_2 = {
         //     .type = e_command::property,
