@@ -490,6 +490,9 @@ struct vulkan_config
     time_monotonic_ns image_acquire_timeout = 20'666'666'666;
 
     i64 memory_redzone_bytes = 64;
+
+    /** Tells Vulkan debug callback when which IDs to enter the debugger on */
+    array<config_pair> break_ids;
 };
 
 using vulkan_result_stats = std::unordered_map<VkResult, i32>;
@@ -808,6 +811,8 @@ PROC vulkan_ui_blit_command_update_data(
 
 PROC vulkan_command_execute_transfers( vulkan_transfer_context* transfer, vulkan_frame* frame )
     -> fresult;
+
+PROC vulkan_config_reload() -> fresult;
 
 extern vulkan_context* g_vulkan;
 

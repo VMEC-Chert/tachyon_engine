@@ -68,6 +68,14 @@ auto  VKAPI_CALL vulkan_debug_callback(
             string_VkObjectType( object.objectType ), object.objectHandle, name
         );
     }
+
+    // debug break if its an ID found in the 'break_ids' config entry
+    fstring vuid_string = callback_data->pMessageIdName;
+    g_vulkan->config.break_ids.map_procedure( [vuid_string, &debug_break]( config_pair& arg ){
+        bool vuid_match = (arg.value == vuid_string);
+        if (vuid_match) { debug_break = true; return true; }
+        return false;
+        } );
     if (debug_break) { TYON_BREAK(); }
     return VK_FALSE;
 }
@@ -2926,6 +2934,9 @@ PROC vulkan_init() -> fresult
     g_vulkan->allocator = &g_vulkan->default_allocator;
     g_vulkan->render_target = entity_allocate( &g_vulkan->render_targets );
 
+    // Early load any config option so we can use it for initialization
+    vulkan_config_reload();
+
     auto self = g_vulkan;
     auto& instance = g_vulkan->instance;
     VkInstanceCreateInfo instance_args = {};
@@ -3696,6 +3707,11 @@ PROC vulkan_tick() -> void
         vulkan_destroy();
         vulkan_init();
     }
+
+    static time_periodic config_timer( 1000ms );
+    // TODO: Give time_periodic a less shitty name. like time_timer
+    if (config_timer)
+    {   vulkan_config_reload(); }
 
     // New tick setup
     vulkan_start_frame();
@@ -4607,6 +4623,12 @@ PROC vulkan_command_execute_transfers( vulkan_transfer_context* transfer, vulkan
     }
 
     return false;
+}
+
+PROC vulkan_config_reload() -> fresult
+{
+    g_vulkan->config.break_ids = config_file_load_strings( "config/vulkan_debug_ids.txt" );
+    return true;
 }
 
 }

@@ -267,6 +267,13 @@ pkg_files(
 )
 
 pkg_files(
+    name = "package_config",
+    srcs =  [ "config/vulkan_debug_ids.txt" ],
+    prefix = "data/shaders",
+    visibility = ["//visibility:public" ]
+)
+
+pkg_files(
     name = "package_development_runtime",
     srcs = [  ":prototyping_main" ],
     prefix = "runtime",
