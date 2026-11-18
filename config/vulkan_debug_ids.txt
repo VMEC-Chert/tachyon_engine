@@ -1,2 +1,0 @@
-VUID-VkFramebufferCreateInfo-flags-04534
-VUID-VkGraphicsPipelineCreateInfo-Input-07904

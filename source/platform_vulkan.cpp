@@ -4637,7 +4637,7 @@ PROC vulkan_command_execute_transfers( vulkan_transfer_context* transfer, vulkan
 
 PROC vulkan_config_reload() -> fresult
 {
-    g_vulkan->config.break_ids = config_file_load_strings( "config/vulkan_debug_ids.txt" );
+    g_vulkan->config.break_ids = config_file_load_strings( "config/vulkan_debug_ids.ini" );
     return true;
 }
 
