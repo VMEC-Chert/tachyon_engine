@@ -1,6 +1,6 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test", "cc_shared_library")
-load("@rules_pkg//pkg:install.bzl", "pkg_install")
-load("@rules_pkg//pkg:mappings.bzl", "pkg_attributes", "pkg_files", "strip_prefix")
+load("@rules_pkg//pkg:install.bzl", "pkg_install" )
+load("@rules_pkg//pkg:mappings.bzl", "pkg_attributes", "pkg_files", "pkg_filegroup", "strip_prefix")
 
 # TODO Bring in Vulkan SDK as bazel dependency at some point
 # load("@rules_vulkan//vulkan:defs.bzl", "glsl_shader", "shader_group")
@@ -269,7 +269,7 @@ pkg_files(
 pkg_files(
     name = "package_config",
     srcs =  [ "config/vulkan_debug_ids.txt" ],
-    prefix = "data/shaders",
+    prefix = "config",
     visibility = ["//visibility:public" ]
 )
 
@@ -277,6 +277,7 @@ pkg_files(
     name = "package_development_runtime",
     srcs = [  ":prototyping_main" ],
     prefix = "runtime",
+    # Give executable files executable permission
     attributes = pkg_attributes(mode = "0755"),
     visibility = ["//visibility:public" ]
 )
@@ -320,19 +321,26 @@ pkg_install(
     ]
 )
 
+pkg_filegroup(
+    name = "package_tachyon_engine_development",
+    visibility = ["//visibility:public" ],
+    srcs = [
+        ":package_development_runtime",
+        ":package_runtime",
+        ":package_config",
+        ":package_shaders",
+        ":package_development_sidecar",
+        ":package_headers_public",
+        ":package_headers_private",
+    ],
+)
+
 pkg_install(
     name = "package_install_development",
     # Default Install Directory
     # destdir = "ephemeral/package",
     destdir = "transient/package/development",
-    srcs = [
-        ":package_development_runtime",
-        ":package_runtime",
-        ":package_shaders",
-        ":package_development_sidecar",
-        ":package_headers_public",
-        ":package_headers_private",
-    ]
+    srcs = [ "package_tachyon_engine_development" ]
 )
 
 pkg_install(
