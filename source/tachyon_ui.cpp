@@ -42,7 +42,7 @@ namespace tyon
             .vertexes = geometry_rectangle( vec2 {1920.0, 24.0} )
         };
         // TODO temporary false
-        test_status_bar->inactive = false;
+        test_status_bar->inactive = true;
         test_status_bar->type = e_ui_drawable::mesh;
         test_status_bar->widget = test_status_widget->id;
         test_status_widget->transform.translation.z = 528 - 12;
@@ -391,34 +391,34 @@ namespace tyon
             "test_square_box", uid(), {200.0f, 200.0f}, 0, 10 );
 
         // SECTION: Create some text test
-        // fstring quick_brown_fox = "The quick brown fox jumped over the lazy dog.";
-        // fstring quick_brown_fox_lower = "the quick brown fox jumped over the lazy dog";
-        // fstring quick_brown_fox_upper = "THE QUICK BROWN FOX JUMPED OVER THE LAZY DOG";
-        // ui_drawable* test_text = entity_allocate<ui_drawable>( &g_ui->drawables);
-        // auto text_widget = entity_allocate<ui_widget>( &g_ui->widgets );
-        // test_text->text.text = quick_brown_fox;
-        // test_text->widget = text_widget->id;
-        // test_text->type = e_ui_drawable::text;
-        // test_text->image_.name = "quick_brown_fox";
-        // test_text->text.bounding_box = { 1920.0, 50.0 };
-        // test_text->image_.draw_box.position = { 500.0, 0.0 };
+        fstring quick_brown_fox = "The quick brown fox jumped over the lazy dog.";
+        fstring quick_brown_fox_lower = "the quick brown fox jumped over the lazy dog";
+        fstring quick_brown_fox_upper = "THE QUICK BROWN FOX JUMPED OVER THE LAZY DOG";
+        ui_drawable* test_text = entity_allocate<ui_drawable>( &g_ui->drawables);
+        auto text_widget = entity_allocate<ui_widget>( &g_ui->widgets );
+        test_text->text.text = quick_brown_fox;
+        test_text->widget = text_widget->id;
+        test_text->type = e_ui_drawable::text;
+        test_text->image_.name = "quick_brown_fox";
+        test_text->text.bounding_box = { 1920.0, 50.0 };
+        test_text->image_.draw_box.position = { 500.0, 0.0 };
 
-        // ui_drawable_init( test_text );
-        // sdl_render_text( test_text );
-        // test_text->image_.id = uuid_generate();
+        ui_drawable_init( test_text );
+        sdl_render_text( test_text );
+        test_text->image_.id = uuid_generate();
 
-        // command command_2 = {
-        //     .type = e_command::property,
-        //     .name = "debug_test_text",
-        //     .description = "",
-        //     .aliases = { "help" },
-        //     .on_trigger = [test_text](command* arg) {
-        //         test_text->text.text = arg->property.value.get_string().value;
-        //         TYON_LOG( "Set test test" );
-        //     },
-        //     .property { .value_type = e_primitive::string_ },
-        // ;
-        // g_command->c_log_debug_break = command_add( &command_2 );
+        command command_2 = {
+            .type = e_command::property,
+            .name = "debug_test_text",
+            .description = "",
+            .aliases = { "help" },
+            .on_trigger = [test_text](command* arg) {
+                test_text->text.text = arg->property.value.get_string().value;
+                TYON_LOG( "Set test test" );
+            },
+            .property { .value_type = e_primitive::string_ },
+        };
+        g_command->c_log_debug_break = command_add( &command_2 );
 
         // ui_drawable_init( test_text );
         // ui_widget_init( text_widget );

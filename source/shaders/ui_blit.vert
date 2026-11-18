@@ -79,8 +79,8 @@ void main()
     float y_translated = y_scaled + (y_ratio * global.position.y);
     vert.x = x_translated;
     vert.y = y_translated;
-    // Rescale depth into 1.0
-    vert.z = (global.depth / 1000000.0);
+    // Rescale depth -1e6 to +1e6 into 0.0 to 1.0
+    vert.z = (global.depth / 2e6) + 1e6;
 
     gl_Position = vert;
     uv_coord = uv;

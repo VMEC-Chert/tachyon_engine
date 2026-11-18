@@ -4229,6 +4229,8 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
                              "We're supposed to have 1 valid mesh by now" );
                 VkDeviceSize offsets[] = { u64(0) };
                 u32 n_buffers = 1;
+                /* NOTE: Bind stub test_ui_triangle buffer to apease vkCmdDraw needing a vertex buffer
+                   on vertex free draws */
                 VkBuffer& stub_buffer = g_vulkan->meshes[0].vertex_buffer.buffer;
                 vkCmdBindVertexBuffers( frame->command, 0, n_buffers, &stub_buffer, offsets );
 
