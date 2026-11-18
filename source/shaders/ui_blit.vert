@@ -80,7 +80,7 @@ void main()
     vert.x = x_translated;
     vert.y = y_translated;
     // Rescale depth -1e6 to +1e6 into 0.0 to 1.0
-    vert.z = (global.depth / 2e6) + 1e6;
+    vert.z = (global.depth / 2e6 / 2) + 0.5;
 
     gl_Position = vert;
     uv_coord = uv;

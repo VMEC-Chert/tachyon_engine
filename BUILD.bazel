@@ -269,6 +269,15 @@ pkg_files(
 )
 
 pkg_files(
+    name = "package_data",
+    srcs =  glob([ "data/**/**" ]),
+    prefix = "",
+    # strip_prefix.from_pkg is required to maintain data hierarchy and not flatten the file tree
+    strip_prefix = strip_prefix.from_pkg(),
+    visibility = ["//visibility:public" ]
+)
+
+pkg_files(
     name = "package_config",
     srcs =  [ "config/vulkan_debug_ids.ini" ],
     prefix = "config",
@@ -329,6 +338,7 @@ pkg_filegroup(
     srcs = [
         ":package_development_runtime",
         ":package_runtime",
+        ":package_data",
         ":package_config",
         ":package_shaders",
         ":package_development_sidecar",

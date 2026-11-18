@@ -438,7 +438,6 @@ namespace tyon
             surface_view.stride_bytes_ = props.surface->pitch;
             surface_view.format = color_format::bgra8;
 
-            push_allocator _al1 { g_thread->scratch };
             arg->image_.image = image_packed_from_simd( surface_view );
             arg->image_.write_timestamp = time_now_ns();
             // NOTE: We're going to move the image into the correct format

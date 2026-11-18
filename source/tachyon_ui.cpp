@@ -1,6 +1,12 @@
 
 #include "include_core.h"
 
+/**
+   TODO: A way to add elements, like a slider, button or spinner
+   TODO: A global state for these variables.
+   TODO: A way to define an "On action" function.
+*/
+
 namespace tyon
 {
     ui_context* g_ui = nullptr;
@@ -406,6 +412,7 @@ namespace tyon
         ui_drawable_init( test_text );
         sdl_render_text( test_text );
         test_text->image_.id = uuid_generate();
+        asset_image_save_bmp( &test_text->image_.image );
 
         command command_2 = {
             .type = e_command::property,
