@@ -181,6 +181,7 @@ namespace tyon
             case e_ui_drawable::mesh:
             {
                 widget->bounding_box = mesh_bounding_box_2d( &arg->geometry );
+                arg->geometry.base_color = arg->color;
 
                 // TODO: Construct transform from widget hierarchy
                 arg->geometry.transform = widget->transform;
@@ -348,6 +349,7 @@ namespace tyon
         auto* background_drawable = ui_drawable_create_box(
             "console_background", arg->root_widget, {960.0f, 720.0f}, 0, 10 );
         background_drawable->widget = arg->root_widget;
+        background_drawable->geometry.base_color.hex = 0x00000033;
         arg->background_drawable = background_drawable->id;
         ui_drawable_init( input );
         ui_drawable_init( background_drawable );

@@ -2861,6 +2861,7 @@ PROC vulkan_mesh_prepare( mesh* draw_mesh, vulkan_frame* frame ) -> fresult
 
     // SECTION: Update any transient data from mesh
     vk_draw_mesh->transform = draw_mesh->transform;
+    vk_draw_mesh->base_color = draw_mesh->base_color;
 
     // SECTION: Update any cached data from mesh
 
@@ -4174,6 +4175,11 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
                 vulkan_mesh_shader_push mesh_push;
                 mesh_push.local_space = matrix_create_transform( vk_draw_mesh->transform );
                 mesh_push.debug_mode = g_vulkan->mesh_debug_mode;
+                // Convert from u8 rgba to v4_f32
+                rgba x = vk_draw_mesh->base_color;
+                mesh_push.base_color = {
+                    f32(x.r * 255), f32(x.b * 255), f32(x.g * 255), f32(x.a * 255)
+                };
                 vkCmdPushConstants(
                     frame->command,
                     pipeline->platform_layout,

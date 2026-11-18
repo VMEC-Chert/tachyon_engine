@@ -306,6 +306,7 @@ struct vulkan_mesh
 {
     uid id;
     ftransform transform;
+    rgba base_color;
     // Number of faces
     i32 faces_n = 0;
     // Number of vertecies

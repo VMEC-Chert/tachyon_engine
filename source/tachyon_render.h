@@ -56,6 +56,7 @@ struct mesh
     uid id;
     fstring name;
     ftransform transform;
+    rgba base_color;
     array<v3> vertexes;
     array<v3> vertex_normals;
     array<i32> vertex_indexes;

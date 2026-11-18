@@ -325,7 +325,7 @@ struct ui_drawable
     // vector_image vector;
     text_drawable text;
     // Base colour for untextured meshes, text, or tint
-    rgba color;
+    rgba color = {.hex = 0x666666FF };
     /// All drawables must be backed by a mesh unless using raw image copies.
     mesh geometry;
     i32 depth = 0;
