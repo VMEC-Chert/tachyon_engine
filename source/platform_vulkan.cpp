@@ -4180,6 +4180,7 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
                 mesh_push.base_color = {
                     f32(x.r * 255), f32(x.b * 255), f32(x.g * 255), f32(x.a * 255)
                 };
+                // VULKAN_LOG( "Mesh draw command. Base Color: {} {} {} {}", x.r, x.g, x.b, x.a );
                 vkCmdPushConstants(
                     frame->command,
                     pipeline->platform_layout,
