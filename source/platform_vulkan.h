@@ -745,6 +745,13 @@ PROC vulkan_memory_split_entry [[nodiscard]](
     vulkan_allocate_args args
 )    -> pointer< vulkan_memory_node >;
 
+PROC vulkan_memory_join_entry(
+    pointer<vulkan_memory> memory,
+    pointer<vulkan_memory_node> node_left,
+    pointer<vulkan_memory_node> node_right,
+    vulkan_allocate_args args
+) -> fresult;
+
 PROC vulkan_memory_join_entry [[nodiscard]](
     pointer<vulkan_memory> memory,
     pointer<vulkan_memory_node> left_node,

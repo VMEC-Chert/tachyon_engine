@@ -1837,6 +1837,16 @@ PROC vulkan_memory_split_entry(
     return result;
 }
 
+PROC vulkan_memory_join_entry(
+    pointer<vulkan_memory> memory,
+    pointer<vulkan_memory_node> node_left,
+    pointer<vulkan_memory_node> node_right,
+    vulkan_allocate_args args
+) -> fresult
+{
+    return false;
+}
+
 PROC vulkan_memory_deallocate( vulkan_memory* context, const vulkan_memory_entry entry ) -> void
 {
 //     vulkan_memory_block* block = &context->blocks[ entry.block ];
