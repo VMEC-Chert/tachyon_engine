@@ -38,22 +38,23 @@ auto  VKAPI_CALL vulkan_debug_callback(
     bool debug_break = (global->debugger_mode || g_vulkan->config.break_on_validation);
     fstring _category = fmt::format( "Vulkan {}", type_name );
     cstring category = _category.c_str();
+    fstring callback_message = (callback_data->pMessage ? callback_data->pMessage : "");
     switch (message_severity)
     {
         case VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT:
-            TYON_BASE_LOGF( category, "[Verbose] {}", callback_data->pMessage );
+            TYON_BASE_LOGF( category, "[Verbose] {}", callback_message );
             break;
         case VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT:
-            TYON_BASE_LOGF( category, "[Info] {}", callback_data->pMessage );
+            TYON_BASE_LOGF( category, "[Info] {}", callback_message );
             break;
         case VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT:
-            TYON_BASE_LOGF( category, "[Warning] {}", callback_data->pMessage );
+            TYON_BASE_LOGF( category, "[Warning] {}", callback_message );
             break;
         case VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT:
-            TYON_BASE_ERRORF( category, "[Error] {}", callback_data->pMessage );
+            TYON_BASE_ERRORF( category, "[Error] {}", callback_message );
             break;
         default:
-            TYON_BASE_LOGF( "Vulkan unknown_debug_category", "{}", callback_data->pMessage );
+            TYON_BASE_LOGF( "Vulkan unknown_debug_category", "{}", callback_message );
     }
 
     i32 i_limit = callback_data->objectCount;
@@ -70,12 +71,16 @@ auto  VKAPI_CALL vulkan_debug_callback(
     }
 
     // debug break if its an ID found in the 'break_ids' config entry
-    fstring vuid_string = callback_data->pMessageIdName;
-    g_vulkan->config.break_ids.map_procedure( [vuid_string, &debug_break]( config_pair& arg ){
-        bool vuid_match = (arg.value == vuid_string);
-        if (vuid_match) { debug_break = true; return true; }
-        return false;
+    // might raise an exception if pMessageIdName is null
+    if (callback_data->pMessageIdName)
+    {
+        fstring vuid_string = callback_data->pMessageIdName;
+        g_vulkan->config.break_ids.map_procedure( [vuid_string, &debug_break]( config_pair& arg ){
+            bool vuid_match = (arg.value == vuid_string);
+            if (vuid_match) { debug_break = true; return true; }
+            return false;
         } );
+    }
     if (debug_break) { TYON_BREAK(); }
     return VK_FALSE;
 }
