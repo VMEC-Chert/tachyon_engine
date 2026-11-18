@@ -150,7 +150,9 @@ cc_library(
         "-Wno-error=character-conversion",
     ],
         linkopts = [
-    ],
+            "-lvulkan",
+            "-lX11",
+        ],
     deps = [
         # internal dependencies
         "@tachyon_library//:tachyon_library",
