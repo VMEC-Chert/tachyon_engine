@@ -565,7 +565,9 @@ PROC vulkan_pipeline_mesh_init( vulkan_pipeline* arg ) -> fresult
         .flags = 0x0,
         .depthTestEnable = true,
         .depthWriteEnable = true,
-        .depthCompareOp = VK_COMPARE_OP_LESS,
+        // NOTE: If depthCompareOp is not "equal" then it will discard
+        // overlapping alpha blended meshes
+        .depthCompareOp = VK_COMPARE_OP_LESS_OR_EQUAL,
         .depthBoundsTestEnable = false,
         // Stencil Config
         .stencilTestEnable = false,
@@ -894,7 +896,9 @@ PROC vulkan_pipeline_blit_init( vulkan_pipeline* arg ) -> fresult
         .flags = 0x0,
         .depthTestEnable = true,
         .depthWriteEnable = true,
-        .depthCompareOp = VK_COMPARE_OP_LESS,
+        // NOTE: If depthCompareOp is not "equal" then it will discard
+        // overlapping alpha blended meshes
+        .depthCompareOp = VK_COMPARE_OP_LESS_OR_EQUAL,
         .depthBoundsTestEnable = false,
         // Stencil Config
         .stencilTestEnable = false,
@@ -4178,7 +4182,7 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
                 // Convert from u8 rgba to v4_f32
                 rgba x = vk_draw_mesh->base_color;
                 mesh_push.base_color = {
-                    f32(x.r * 255), f32(x.b * 255), f32(x.g * 255), f32(x.a * 255)
+                    f32(x.r) / 255, f32(x.g) / 255, f32(x.b) / 255, f32(x.a) / 255
                 };
                 // VULKAN_LOG( "Mesh draw command. Base Color: {} {} {} {}", x.r, x.g, x.b, x.a );
                 vkCmdPushConstants(
