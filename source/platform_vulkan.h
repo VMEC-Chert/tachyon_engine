@@ -356,6 +356,7 @@ struct vulkan_image
     /** Pixel Channel Layout */
     VkFormat platform_format;
     VkImageView platform_view;
+    VkExtent3D extent {};
     i64 last_frame_used = 0;
     bool destroyed = false;
 };

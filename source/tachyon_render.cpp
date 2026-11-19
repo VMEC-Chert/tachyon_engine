@@ -126,8 +126,8 @@ PROC render_init( render_args* args ) -> fresult
     switch (global->render_backend)
     {
         case e_render_backend::vulkan:
-            x11_init();
-            x11_window_open();
+            // x11_init();
+            // x11_window_open();
             vulkan_ok = vulkan_init();
             break;
         case e_render_backend::opengl:

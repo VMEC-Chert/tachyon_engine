@@ -982,14 +982,40 @@ PROC vulkan_swapchain_init( vulkan_swapchain* arg, VkSwapchainKHR reuse_swapchai
         or doing t his is nonsense and vulkan throws error
         https://docs.vulkan.org/spec/latest/chapters/renderpass.html#VUID-VkFramebufferCreateInfo-flags-04534*/
     bool requires_exact_surface_size = (g_render->window_platform == e_window_platform::x11);
-    if (requires_exact_surface_size)
+    // Get the current window size
+    if (g_vulkan->surface)
     {   VkSurfaceCapabilitiesKHR surface_capabilities {};
         vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
             g_vulkan->device, g_vulkan->surface, &surface_capabilities );
-        // Update the internal present size we're using
-        arg->vk_present_size = VkExtent2D{ surface_capabilities.currentExtent };
+
+        VkExtent2D min = surface_capabilities.minImageExtent;
+        VkExtent2D max = surface_capabilities.maxImageExtent;
+        VkExtent2D current = surface_capabilities.currentExtent;
         VULKAN_LOGF( "Surface Height {} Present Height {}",
                      surface_capabilities.currentExtent.height, arg->vk_present_size.height );
+        VULKAN_LOG(
+            "Window Surface size constraints min [{} {}] current [{} {}] max [{} {}]",
+            min.width, min.height, current.width, current.height, max.width, max.height
+        );
+
+        // Update the internal present size we're using
+        arg->vk_present_size = VkExtent2D{ surface_capabilities.currentExtent };
+        auto sensor = g_render->ui_camera.sensor_size;
+        bool sensor_size_viable = ((min.width <= sensor.x) && (max.width >= sensor.x) &&
+                                   (min.height <= sensor.y) && (max.height >= sensor.y));
+        if (sensor_size_viable)
+        {   arg->vk_present_size = { u32(sensor.x), u32(sensor.y) }; }
+
+
+        // Also diagnostics for device formats
+        // TODO: Currently unused
+        array<VkSurfaceFormatKHR> surface_formats;
+        u32 n_surfaces {};
+        vkGetPhysicalDeviceSurfaceFormatsKHR(
+            g_vulkan->device, g_vulkan->surface, &n_surfaces, nullptr );
+        surface_formats.resize( n_surfaces );
+        vkGetPhysicalDeviceSurfaceFormatsKHR(
+            g_vulkan->device, g_vulkan->surface, &n_surfaces, surface_formats.data );
     }
 
     arg->image_acquire_semaphores.resize( 3 );
@@ -1034,7 +1060,6 @@ PROC vulkan_swapchain_init( vulkan_swapchain* arg, VkSwapchainKHR reuse_swapchai
         {   VULKAN_ERROR( "Failed to create depth buffer, bailing" );
             return false;
         }
-        // VkImage depth_buffer = depth_buffer_image->platform_image; TODO delete?
         arg->depth_images[i] = depth_buffer_image;
 
         VkImageView depth_buffer_view {};
@@ -1064,46 +1089,6 @@ PROC vulkan_swapchain_init( vulkan_swapchain* arg, VkSwapchainKHR reuse_swapchai
         // Only label it after the object exists
         vulkan_label_object( (u64)depth_buffer_view, VK_OBJECT_TYPE_IMAGE_VIEW, debug_name );
         arg->depth_image_views[i] = depth_buffer_view;
-    }
-
-    if  (g_vulkan->surface)
-    {
-        // TODO: Move this above depth allocate so we can use the information to
-        // create an appropriate depth image
-
-        /* We need to know the capabilities of the surface associated with the physical device
-           So we retreive those capabilities */
-        VkSurfaceCapabilitiesKHR surface_capabilities {};
-        vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
-            g_vulkan->device, g_vulkan->surface, &surface_capabilities );
-        arg->vk_present_size = surface_capabilities.currentExtent;
-        VkExtent2D min = surface_capabilities.minImageExtent;
-        VkExtent2D max = surface_capabilities.maxImageExtent;
-        VkExtent2D current = surface_capabilities.currentExtent;
-
-        // VULKAN_LOGF(
-        //     "Present surface/image extent min: {} {} max: {} {} current {} {}",
-        //     min.width, min.height, max.width, max.height, current.width, current.height
-        // );
-
-        if (current.width == u32(-1) || current.height == u32(-1) )
-        {   VULKAN_LOG( "Found weird current surface size, we will try to request an appropriate size" );
-            arg->vk_present_size.width = std::clamp( arg->present_size.width, min.width, max.width );
-            arg->vk_present_size.height = std::clamp( arg->present_size.height, min.height, max.height );
-        }
-
-        TracyCZoneEnd( zone_1 );
-        TracyCZoneN( zone_2, "Zone 2", true );
-        // Also diagnostics for device formats
-        array<VkSurfaceFormatKHR> surface_formats;
-        u32 n_surfaces {};
-        vkGetPhysicalDeviceSurfaceFormatsKHR(
-            g_vulkan->device, g_vulkan->surface, &n_surfaces, nullptr );
-        surface_formats.resize( n_surfaces );
-        vkGetPhysicalDeviceSurfaceFormatsKHR(
-            g_vulkan->device, g_vulkan->surface, &n_surfaces, surface_formats.data );
-
-        TracyCZoneEnd( zone_2 );
     }
 
     TracyCZoneNC( zone_3, "Zone 3", 0xA04040, true );
@@ -1156,10 +1141,6 @@ PROC vulkan_swapchain_init( vulkan_swapchain* arg, VkSwapchainKHR reuse_swapchai
 
     TracyCZoneEnd( zone_3 );
     TracyCZoneNC( zone_4, "Zone 4", 0xA040A0, true );
-
-    VkSurfaceCapabilitiesKHR surface_capabilities_2 {};
-    vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
-        g_vulkan->device, g_vulkan->surface, &surface_capabilities_2 );
 
     array<VkImage>& swapchain_images = arg->images;
     u32 n_swapchain_images_ = 0;
@@ -2288,8 +2269,8 @@ PROC vulkan_image_depth_allocate() -> monad<vulkan_image*>
 
         NOTE: This is a depth specific 32-bit float layout */
         .format = VK_FORMAT_D32_SFLOAT,
-        .extent = VkExtent3D { u32(g_render->ui_camera.sensor_size.x),
-                               u32(g_render->ui_camera.sensor_size.y),
+        .extent = VkExtent3D { g_vulkan->swapchain.vk_present_size.width,
+                               g_vulkan->swapchain.vk_present_size.height,
                                1 },
         .mipLevels = 1,
         .arrayLayers = 1,
@@ -2329,6 +2310,7 @@ PROC vulkan_image_depth_allocate() -> monad<vulkan_image*>
     // NOTE: Update image data to follow requested image that is going to be created
     image->platform_layout = image_args.initialLayout;
     image->platform_format = image_args.format;
+    image->extent = image_args.extent;
 
     VkResult image_bad = vkCreateImage(
         g_vulkan->logical_device, &image_args, g_vulkan->vk_allocator, &image->platform_image );
@@ -2337,7 +2319,9 @@ PROC vulkan_image_depth_allocate() -> monad<vulkan_image*>
         VULKAN_ERROR( "Failed to create stencil image: {}",string_VkResult(image_bad) );
         return monad<vulkan_image*> { nullptr, true };
     }
-    VULKAN_LOG( "Created depth/stencil image" );
+    auto extent = image_args.extent;
+    VULKAN_LOGF( "Created depth/stencil image {} {} {}",
+                 extent.width, extent.height, extent.depth );
 
     bool suballocate_ok = vulkan_memory_allocate_image( &g_vulkan->device_memory, image );
 
@@ -2935,7 +2919,8 @@ PROC vulkan_swapchain_invalid_reset( vulkan_swapchain* arg, vulkan_render_target
     vulkan_swapchain_destroy( arg );
     *arg = {};
     g_vulkan->swapchain.name = fmt::format( "version_{}", g_vulkan->frames_started );
-    g_vulkan->swapchain.vk_present_size = as<VkExtent2D>( g_render->ui_camera.sensor_size );
+    // NOTE: Don't try to set vk_present_size to sensor size anymore, it breaks
+    // things, the sensor size is completely unrelated to the window size.
 
     /** NOTE: I tried to reset fences here before. This is WRONG. The fence must
      * be in a SIGNALLED state to allow progression thorugh the fence, not
@@ -3616,7 +3601,6 @@ PROC vulkan_init() -> fresult
     /* Create swapchain before pipeline so we can pass present surface current extent
        But after render pass... because it gets passed in the swapchain */
     g_vulkan->swapchain.name = "version_0";
-    g_vulkan->swapchain.present_size = as<VkExtent2D>( g_render->ui_camera.sensor_size );
     vulkan_swapchain_init( &g_vulkan->swapchain, VK_NULL_HANDLE );
 
     /* NOTE Descriptor pools are fixed size, so they need to be created on
