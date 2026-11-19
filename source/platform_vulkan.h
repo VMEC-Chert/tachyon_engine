@@ -67,6 +67,7 @@ struct alignas(16) vulkan_mesh_shader_push
     v4_f32 base_color = v4_f32 { 0.4, 0.4, 0.4, 1.0 };
     e_vulkan_shader_debug debug_mode = e_vulkan_shader_debug::triangle_mosaic;
     i32 uniform_index = 0;
+    i32 aspect_ratio;
 };
 
 struct vulkan_shader

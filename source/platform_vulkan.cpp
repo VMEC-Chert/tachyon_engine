@@ -4175,6 +4175,7 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
                 vkCmdBindDescriptorSets(
                     frame->command, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline->platform_layout,
                     set_offset, set_n, sets, dynamic_offsets_n, dynamic_offsets );
+
                 // Pass push constants with basic mesh data
                 vulkan_mesh_shader_push mesh_push;
                 mesh_push.local_space = matrix_create_transform( vk_draw_mesh->transform );
@@ -4184,6 +4185,8 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
                 mesh_push.base_color = {
                     f32(x.r) / 255, f32(x.g) / 255, f32(x.b) / 255, f32(x.a) / 255
                 };
+                auto present_size = swapchain->vk_present_size;
+                mesh_push.aspect_ratio = (present_size.width / present_size.height);
                 // VULKAN_LOG( "Mesh draw command. Base Color: {} {} {} {}", x.r, x.g, x.b, x.a );
                 vkCmdPushConstants(
                     frame->command,

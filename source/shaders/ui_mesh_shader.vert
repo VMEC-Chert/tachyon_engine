@@ -7,6 +7,7 @@ layout(std140, push_constant) uniform mesh {
     vec4 base_color;
     int debug_mode;
     int uniform_index;
+    int aspect_ratio;
 } push;
 
 layout( location = 0 ) in vec3 normal;

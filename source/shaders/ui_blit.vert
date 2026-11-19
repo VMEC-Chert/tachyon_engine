@@ -75,12 +75,12 @@ void main()
     float x_scaled = vert.x * (x_ratio * global.draw_size.x);
     float y_scaled = vert.y * (y_ratio * global.draw_size.y);
 
-    float x_translated = x_scaled + (x_ratio * global.position.x);
-    float y_translated = y_scaled + (y_ratio * global.position.y);
+    float x_translated = x_scaled + (global.position.x * 2.0 * x_ratio);
+    float y_translated = y_scaled + (global.position.y * 2.0 * y_ratio);
     vert.x = x_translated;
     vert.y = y_translated;
     // Rescale depth -1e6 to +1e6 into 0.0 to 1.0
-    vert.z = (global.depth / 2e6 / 2) + 0.5;
+    vert.z = (global.depth / 2e6) + 0.5;
 
     gl_Position = vert;
     uv_coord = uv;
