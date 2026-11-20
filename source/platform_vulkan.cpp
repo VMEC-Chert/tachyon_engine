@@ -256,12 +256,33 @@ PROC vulkan_extent_2d_cast( v2 arg ) -> VkExtent2D
     return VkExtent2D { static_cast<u32>(arg.x), u32(arg.y) };
 }
 
-PROC vulkan_surface_capabilities( VkSurfaceKHR surface ) -> VkSurfaceCapabilitiesKHR
+PROC vulkan_surface_capabilities( VkSurfaceKHR surface ) -> monad<VkSurfaceCapabilitiesKHR>
 {
-    VkSurfaceCapabilitiesKHR result {};
-        vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
-            g_vulkan->device, surface, &result );
-        return result;
+    monad<VkSurfaceCapabilitiesKHR> result {};
+    VkResult call_bad = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
+        g_vulkan->device, surface, &result.value );
+    result.error = call_bad;
+    return result;
+}
+
+PROC vulkan_surface_capabilities_2( VkSurfaceKHR surface ) -> monad<VkSurfaceCapabilities2KHR>
+{
+    monad<VkSurfaceCapabilities2KHR> result {};
+
+    VkPresentModeKHR present_mode = g_vulkan->config.present_mode;
+    VkSurfacePresentModeEXT present_mode_args {
+        .sType = VK_STRUCTURE_TYPE_SURFACE_PRESENT_MODE_EXT,
+        .presentMode = present_mode
+    };
+    VkPhysicalDeviceSurfaceInfo2KHR surface_args {
+        .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SURFACE_INFO_2_KHR,
+        .pNext = &present_mode_args,
+        .surface = surface
+    };
+    VkResult call_bad = vkGetPhysicalDeviceSurfaceCapabilities2KHR(
+        g_vulkan->device, &surface_args, &result.value );
+    result.error = call_bad;
+    return result;
 }
 
 PROC vulkan_shader_init( vulkan_shader* arg ) -> fresult
@@ -984,9 +1005,10 @@ PROC vulkan_swapchain_init( vulkan_swapchain* arg, VkSwapchainKHR reuse_swapchai
     bool requires_exact_surface_size = (g_render->window_platform == e_window_platform::x11);
     // Get the current window size
     if (g_vulkan->surface)
-    {   VkSurfaceCapabilitiesKHR surface_capabilities {};
-        vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
-            g_vulkan->device, g_vulkan->surface, &surface_capabilities );
+    {
+        auto surface_capabilities_result = vulkan_surface_capabilities( g_vulkan->surface );
+        VkSurfaceCapabilitiesKHR surface_capabilities = surface_capabilities_result.value;
+        vulkan_surface_capabilities_2( g_vulkan->surface );
 
         VkExtent2D min = surface_capabilities.minImageExtent;
         VkExtent2D max = surface_capabilities.maxImageExtent;
@@ -1116,7 +1138,7 @@ PROC vulkan_swapchain_init( vulkan_swapchain* arg, VkSwapchainKHR reuse_swapchai
                                  VK_IMAGE_USAGE_SAMPLED_BIT |
                                  VK_IMAGE_USAGE_TRANSFER_DST_BIT);
     swapchain_args.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
-    swapchain_args.presentMode = VK_PRESENT_MODE_IMMEDIATE_KHR;
+    swapchain_args.presentMode = g_vulkan->config.present_mode;
     // Queue family indices is only for VK_SHARING_MODE_CONCURRENT
     swapchain_args.queueFamilyIndexCount = 0;
     u32 family_indexes[] = { u32(self->graphics_queue_family), u32(self->present_queue_family) };
@@ -3021,9 +3043,12 @@ PROC vulkan_init() -> fresult
         // message callback and debug stuff
         VK_EXT_DEBUG_UTILS_EXTENSION_NAME,
         // Dependency for 'vkDebugMarkerSetObjectNameEXT'
-        VK_EXT_DEBUG_REPORT_EXTENSION_NAME
+        VK_EXT_DEBUG_REPORT_EXTENSION_NAME,
         // Promoted to debug_utils, might still required for older versions, but not modern nvidia
         // VK_EXT_DEBUG_MARKER_EXTENSION_NAME,
+
+        // Improve surface resizing behaviour on X11 and Wayland
+        VK_EXT_SURFACE_MAINTENANCE_1_EXTENSION_NAME,
     };
     if (ext_budget) { enabled_extensions.push_tail( VK_EXT_MEMORY_BUDGET_EXTENSION_NAME ); }
     /* NOTE: The instance will refuse to load if it doesn't support the enabled extensions
@@ -3337,7 +3362,8 @@ PROC vulkan_init() -> fresult
         // VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME, // Multiple pixels per fragment
         // Allows empty shader inputs/outputs
         // NOTE: Doesn't work under LLVM
-         VK_EXT_VERTEX_ATTRIBUTE_ROBUSTNESS_EXTENSION_NAME
+         VK_EXT_VERTEX_ATTRIBUTE_ROBUSTNESS_EXTENSION_NAME,
+         VK_EXT_SWAPCHAIN_MAINTENANCE_1_EXTENSION_NAME,
     };
     device_args.ppEnabledLayerNames = enabled_layers.data;
     device_args.enabledLayerCount = clamp_u32( enabled_layers.size() );
@@ -3763,7 +3789,8 @@ PROC vulkan_start_frame() -> void
 
         NOTE: We test this before acquiring a frame because I suspect the
         surface change blocks starting a new frame properly */
-    VkSurfaceCapabilitiesKHR surface_capabilities = vulkan_surface_capabilities( g_vulkan->surface );
+    VkSurfaceCapabilitiesKHR surface_capabilities = vulkan_surface_capabilities(
+        g_vulkan->surface ).value;
      // VULKAN_LOGF(
      //     "Surface Extent - Current/Min/Max [{} {}] [{} {}] [{} {}]",
      //     surface_capabilities.currentExtent.width, surface_capabilities.currentExtent.height,

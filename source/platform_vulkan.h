@@ -496,6 +496,13 @@ struct vulkan_config
 
     /** Tells Vulkan debug callback when which IDs to enter the debugger on */
     array<config_pair> break_ids;
+    /** NOTE: Aparently VK_PRESENT_MODE_IMMEDIATE_KHR and
+     * VK_PRESENT_MODE_MAILBOX_KHR may cause issues withe window resizing too
+     * fast and recreating the swapchain constantly, which wastes performance
+     * and causes timing conditions and race conditions, especially on
+     * Windows/X11 window managers where the swapchain subsystem is really
+     * ancient and is brittle */
+    VkPresentModeKHR present_mode = VK_PRESENT_MODE_FIFO_KHR;
 };
 
 using vulkan_result_stats = std::unordered_map<VkResult, i32>;
