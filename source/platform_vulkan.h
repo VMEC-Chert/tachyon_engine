@@ -479,6 +479,19 @@ struct vulkan_render_target
     array<VkSemaphore> queue_submit_semaphores;
 };
 
+struct vulkan_surface_capabilities_2_result {
+    VkSurfaceCapabilities2KHR surface {};
+    bool surface_ok = false;
+    VkSurfacePresentScalingCapabilitiesKHR present_scaling {};
+    bool present_scaling_ok = false;
+    VkSurfacePresentModeCompatibilityKHR present_mode_compatability {};
+    bool present_mode_compatability_ok = false;
+    /** NOTE: Not supported on X11 and Wayland (Linux), use VK_KHR_display and
+        VK_EXT_acquire_drm_display instead */
+    // VkSurfaceCapabilitiesFullScreenExclusiveEXT exclusive_fullscreen {};
+    // bool exclusive_fullscreen_present;
+};
+
 struct vulkan_config
 {
     /** Break on validation message */

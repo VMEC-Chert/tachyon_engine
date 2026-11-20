@@ -265,13 +265,34 @@ PROC vulkan_surface_capabilities( VkSurfaceKHR surface ) -> monad<VkSurfaceCapab
     return result;
 }
 
-PROC vulkan_surface_capabilities_2( VkSurfaceKHR surface ) -> monad<VkSurfaceCapabilities2KHR>
+PROC vulkan_surface_capabilities_2( VkSurfaceKHR surface )
+    -> monad<vulkan_surface_capabilities_2_result>
 {
-    monad<VkSurfaceCapabilities2KHR> result {};
+    monad<vulkan_surface_capabilities_2_result> result {};
+    push_allocator _al1( g_thread->scratch );
+    // NOTE
+    // NOTE: Vulkan doesn't allocate pNext output entries for you, you have to chain them yourself
+    // SECTION: Setup call result
+    vulkan_surface_capabilities_2_result& out = result.value;
+    out.surface = {
+        .sType = VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_2_KHR,
+        .pNext = &out.present_scaling
+    };
+    out.present_scaling = {
+        .sType = VK_STRUCTURE_TYPE_SURFACE_PRESENT_SCALING_CAPABILITIES_KHR,
+        .pNext = &out.present_mode_compatability
+    };
 
+    out.present_mode_compatability = {
+        .sType = VK_STRUCTURE_TYPE_SURFACE_PRESENT_MODE_COMPATIBILITY_KHR,
+        .pNext = nullptr,
+    };
+
+    // SECTION: Setup Args
     VkPresentModeKHR present_mode = g_vulkan->config.present_mode;
-    VkSurfacePresentModeEXT present_mode_args {
-        .sType = VK_STRUCTURE_TYPE_SURFACE_PRESENT_MODE_EXT,
+    VkSurfacePresentModeKHR present_mode_args {
+        .sType = VK_STRUCTURE_TYPE_SURFACE_PRESENT_MODE_KHR,
+        .pNext = nullptr,
         .presentMode = present_mode
     };
     VkPhysicalDeviceSurfaceInfo2KHR surface_args {
@@ -280,7 +301,7 @@ PROC vulkan_surface_capabilities_2( VkSurfaceKHR surface ) -> monad<VkSurfaceCap
         .surface = surface
     };
     VkResult call_bad = vkGetPhysicalDeviceSurfaceCapabilities2KHR(
-        g_vulkan->device, &surface_args, &result.value );
+        g_vulkan->device, &surface_args, &result.value.surface );
     result.error = call_bad;
     return result;
 }
@@ -1008,7 +1029,7 @@ PROC vulkan_swapchain_init( vulkan_swapchain* arg, VkSwapchainKHR reuse_swapchai
     {
         auto surface_capabilities_result = vulkan_surface_capabilities( g_vulkan->surface );
         VkSurfaceCapabilitiesKHR surface_capabilities = surface_capabilities_result.value;
-        vulkan_surface_capabilities_2( g_vulkan->surface );
+        auto _result = vulkan_surface_capabilities_2( g_vulkan->surface );
 
         VkExtent2D min = surface_capabilities.minImageExtent;
         VkExtent2D max = surface_capabilities.maxImageExtent;
@@ -3047,8 +3068,16 @@ PROC vulkan_init() -> fresult
         // Promoted to debug_utils, might still required for older versions, but not modern nvidia
         // VK_EXT_DEBUG_MARKER_EXTENSION_NAME,
 
-        // Improve surface resizing behaviour on X11 and Wayland
+        /** Improve surface resizing behaviour on X11 and Wayland
+
+         NOTE: This looks optional but it kinda maybe isn't because swapchain
+         issues leads to a really bad user experience with resizing, display and
+         stuttering. So we need to exhaust all possible options before disabling it.
+
+         NOTE: Not currently totally mandatory */
         VK_EXT_SURFACE_MAINTENANCE_1_EXTENSION_NAME,
+        VK_KHR_GET_SURFACE_CAPABILITIES_2_EXTENSION_NAME
+
     };
     if (ext_budget) { enabled_extensions.push_tail( VK_EXT_MEMORY_BUDGET_EXTENSION_NAME ); }
     /* NOTE: The instance will refuse to load if it doesn't support the enabled extensions
