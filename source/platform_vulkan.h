@@ -485,6 +485,7 @@ struct vulkan_surface_capabilities_2_result {
     VkSurfacePresentScalingCapabilitiesKHR present_scaling {};
     bool present_scaling_ok = false;
     VkSurfacePresentModeCompatibilityKHR present_mode_compatability {};
+    VkPresentModeKHR present_mode_data[16];
     bool present_mode_compatability_ok = false;
     /** NOTE: Not supported on X11 and Wayland (Linux), use VK_KHR_display and
         VK_EXT_acquire_drm_display instead */

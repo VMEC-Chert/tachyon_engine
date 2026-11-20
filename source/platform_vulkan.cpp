@@ -286,6 +286,8 @@ PROC vulkan_surface_capabilities_2( VkSurfaceKHR surface )
     out.present_mode_compatability = {
         .sType = VK_STRUCTURE_TYPE_SURFACE_PRESENT_MODE_COMPATIBILITY_KHR,
         .pNext = nullptr,
+        .presentModeCount = 16,
+        .pPresentModes = out.present_mode_data
     };
 
     // SECTION: Setup Args
