@@ -188,7 +188,7 @@ cc_library(
         "external_/tracy/public",
         "external_/tracy/public/tracy",
     ],
-    copts = [
+    cxxopts = [
         "-w", # Disable warnings for external_ tracy library
     ],
     visibility = ["//visibility:public"],
@@ -216,6 +216,9 @@ cc_binary(
     # Use dynamic linkage to speed up compilation time for many test units
     dynamic_deps = [  "//:tachyon_engine_shared", "@tachyon_library//:tachyon_library_shared", ],
     deps = [ "//:tachyon_engine", '@catch2//:catch2_main' ],
+    cxxopts = [
+        "-std=c++20"
+    ],
     linkopts = [
         "-lvulkan",
         "-lX11",

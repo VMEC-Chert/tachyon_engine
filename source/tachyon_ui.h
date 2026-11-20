@@ -168,7 +168,7 @@ struct text_drawable
     sdl::TTF_Font* font = nullptr;
     sdl::TTF_Text* sdl_text {};
     SDL_Surface* surface;
-    rgba color = rgba{.hex = 0xFFFFFF };
+    rgba color = { 0xFFFFFF };
     rgba background_color;
     /** The maximum region the drawable must fit into */
     v2_f32 bounding_box;
@@ -325,7 +325,7 @@ struct ui_drawable
     // vector_image vector;
     text_drawable text;
     // Base colour for untextured meshes, text, or tint
-    rgba color = {.hex = 0x666666FF };
+    rgba color = 0x666666FF;
     /// All drawables must be backed by a mesh unless using raw image copies.
     mesh geometry;
     i32 depth = 0;
@@ -351,6 +351,12 @@ struct ui_input_state
     time_date_ns mouse_update_time;
     v2_f32 mouse_delta = 0;
     v2_f32 mouse_window = 0;
+    /** Where the mouse is on the logical monitor
+        NOTE: Has no meaning in Wayland, global portal is not widely supported
+        NOTE: Has skewed meaning in Wayland where the "screen" spans multiple monitors */
+    v2_f32 mouse_screen = 0;
+    /** Where the mouse is on the physical monitor */
+    v2_f32 mouse_monitor = 0;
     /** NOTE: This has 2 axis because horizontal scroll is a thing. Particularly true of touchpads */
     v2_f32 mouse_scroll = 0;
 };
@@ -439,6 +445,8 @@ PROC ui_tick_end() -> void;
 PROC ui_drawable_init( ui_drawable* arg ) -> fresult;
 PROC ui_drawable_destroy( ui_drawable* arg ) -> void;
 PROC ui_drawable_tick( ui_drawable* arg ) -> void;
+
+PROC ui_widget_tick( ui_widget* arg ) -> void;
 
 PROC window_destroy( window* arg ) -> void;
 

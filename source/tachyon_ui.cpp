@@ -86,7 +86,7 @@ namespace tyon
         if (console_s.match_found)
         {   console_s.match->text.text = g_ui->console_input; }
 
-        // entity_tick_all( &g_ui->widgets, ui_widget_tick );
+        entity_tick_all( &g_ui->widgets, ui_widget_tick );
         entity_tick_all( &g_ui->drawables, ui_drawable_tick );
         // Test code
         // g_render->draw_queue_image.push_tail( &g_ui->test_image );
@@ -95,7 +95,8 @@ namespace tyon
         f32 mouse_x = 0.0f;
         f32 mouse_y = 0.0f;
         SDL_MouseButtonFlags flags = SDL_GetMouseState( &mouse_x, &mouse_y );
-        // auto* drawable = entity_search<ui_drawable>( g_ui->tmp_bar ).copy_default(nullptr);
+        auto* drawable = entity_search_id<ui_drawable>(
+            &g_ui->drawables, g_ui->tmp_bar ).match;
         auto* widget = entity_search_id( &g_ui->widgets, g_ui->tmp_bar ).match;
         // box_2d widget_bounds = mesh_bounding_box_2d( &drawable->geometry );
         box_2d widget_bounds = widget->bounding_box;
@@ -104,8 +105,13 @@ namespace tyon
         // Debug Tracing
         // TYON_LOG( widget_bounds.position.x, widget_bounds.position.y,
                   // widget_bounds.size.x, widget_bounds.size. y);
-        if (collide)
-        {   TYON_LOG( "mouse hover" );
+        if (drawable)
+        {
+            if (collide)
+            {   TYON_LOG( "mouse hover" );
+                drawable->color = rgba_color::blue;
+            }
+            else { drawable->color = rgba_color::white; };
         }
 
         if (ui_action_triggered( g_ui->command_console_open ))
@@ -209,6 +215,21 @@ namespace tyon
                 TYON_BREAK();
                 break;
         }
+    }
+
+    PROC ui_widget_tick( ui_widget* arg ) -> void
+    {
+        if (arg->inactive)
+        {   return; }
+
+        // SECTION: Pre-Flight Regenerate appropriate variables
+
+        // SECTION: New state processing
+
+        // TODO: Update this to transform the box through hierarchical
+        // transformations, not currently supported yet
+        box_2d box = arg->bounding_box;
+        ui_point_box_collision( g_ui->input.mouse_window, box.position, box.size );
     }
 
     PROC window_destroy( window* arg ) -> void
@@ -349,7 +370,7 @@ namespace tyon
         auto* background_drawable = ui_drawable_create_box(
             "console_background", arg->root_widget, {960.0f, 720.0f}, 0, 10 );
         background_drawable->widget = arg->root_widget;
-        background_drawable->color.hex = 0x00000033;
+        background_drawable->color = 0x00000033;
         arg->background_drawable = background_drawable->id;
         ui_drawable_init( input );
         ui_drawable_init( background_drawable );
