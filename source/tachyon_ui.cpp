@@ -74,7 +74,9 @@ namespace tyon
         } ).match;
         // box_2d widget_bounds = mesh_bounding_box_2d( &drawable->geometry );
         box_2d widget_bounds = widget->bounding_box;
-        bool collide = ui_point_box_collision( g_ui->input.mouse_window + g_sdl->main_window.size,
+        v2_f32 remapped_mouse = { g_ui->input.mouse_window.x + g_sdl->main_window->size.x,
+                                  g_ui->input.mouse_window.y + g_sdl->main_window->size.y, };
+        bool collide = ui_point_box_collision( g_ui->input.mouse_window,
                                                widget_bounds.position, widget_bounds.size );
         // Debug Tracing
         // TYON_LOG( widget_bounds.position.x, widget_bounds.position.y,
@@ -108,7 +110,13 @@ namespace tyon
     PROC ui_tick_start() -> void
     {
         PROFILE_SCOPE_FUNCTION();
+        // Copy state to old frame
+        g_ui->frame_prev.input = g_ui->input;
+        // Reset State
+        g_ui->frame.input = {};
         g_ui->input = {};
+        // Restore absolute mouse since we want persistence for absolute input across frames
+        g_ui->input.mouse_window = g_ui->frame_prev.input.mouse_window;
         g_ui->frame.input = g_ui->input;
     }
 
@@ -208,7 +216,10 @@ namespace tyon
         // TODO: Update this to transform the box through hierarchical
         // transformations, not currently supported yet
         box_2d box = arg->bounding_box;
-        ui_point_box_collision( g_ui->input.mouse_window, box.position, box.size );
+        bool collision = ui_point_box_collision( g_ui->input.mouse_window, box.position, box.size );
+        if (collision)
+        {   TYON_LOGF( "Mouse collision with widget {} {}", arg->name, arg->id );
+        }
     }
 
     PROC window_destroy( window* arg ) -> void
@@ -223,10 +234,10 @@ namespace tyon
         // Clip means "inside of x extent"
         // ie "point is inside left extent"
         v2_f32 halfsize = box_size / 2.0f;
-        bool left_clip  = (point.x > box_pos.x - halfsize.x);
-        bool right_clip = (point.x < box_pos.x + halfsize.x);
-        bool up_clip    = (point.y < box_pos.y + halfsize.y);
-        bool down_clip  = (point.y > box_pos.y + halfsize.y);
+        bool left_clip  = (point.x >= box_pos.x - halfsize.x);
+        bool right_clip = (point.x <= box_pos.x + halfsize.x);
+        bool up_clip    = (point.y <= box_pos.y + halfsize.y);
+        bool down_clip  = (point.y >= box_pos.y - halfsize.y);
         return (left_clip && right_clip && up_clip && down_clip);
     }
 

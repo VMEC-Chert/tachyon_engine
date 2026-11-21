@@ -222,8 +222,8 @@ PROC mesh_bounding_box_2d( mesh* arg ) -> box_2d
         up    = (a1.z < up    ? a1.z : up);
         down  = (a1.z > down  ? a1.z : down);
     } );
-    f32 left_right_distance = (up - down);
-    f32 up_down_distance = (left - down);
+    f32 left_right_distance = (left - right);
+    f32 up_down_distance = (up - down);
     // NOTE: Whatever you pick make sure you subtract from left argument of the distance calculation
     result.size.x = absolute(left_right_distance);
     result.size.y = absolute(up_down_distance);
