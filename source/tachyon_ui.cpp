@@ -35,7 +35,7 @@ namespace tyon
         command_console_open.action_layer = g_ui->layer_text_input;
         g_ui->command_console_open = ui_action_create( &command_console_open );
 
-        ui_test_init_routine();
+        ui_init_prototyping();
 
         // Initialize graphical command console stuff
         ui_console_init( &g_ui->console );
@@ -60,40 +60,8 @@ namespace tyon
 
         entity_tick_all( &g_ui->widgets, ui_widget_tick );
         entity_tick_all( &g_ui->drawables, ui_drawable_tick );
-        // Test code
-        // g_render->draw_queue_image.push_tail( &g_ui->test_image );
 
-        // if (ui_point_box_collision())
-        f32 mouse_x = 0.0f;
-        f32 mouse_y = 0.0f;
-        SDL_MouseButtonFlags flags = SDL_GetMouseState( &mouse_x, &mouse_y );
-        auto* widget = entity_search_id( &g_ui->widgets, g_ui->tmp_bar ).match;
-        auto* drawable = g_ui->drawables.entities.linear_search( [id = widget->id]( ui_drawable& arg )
-        {
-            return id == arg.widget;
-        } ).match;
-        // box_2d widget_bounds = mesh_bounding_box_2d( &drawable->geometry );
-        box_2d widget_bounds = widget->bounding_box;
-        v2_f32 remapped_mouse = { g_ui->input.mouse_window.x + g_sdl->main_window->size.x,
-                                  g_ui->input.mouse_window.y + g_sdl->main_window->size.y, };
-        bool collide = ui_point_box_collision( g_ui->input.mouse_window,
-                                               widget_bounds.position, widget_bounds.size );
-        // Debug Tracing
-        // TYON_LOG( widget_bounds.position.x, widget_bounds.position.y,
-                  // widget_bounds.size.x, widget_bounds.size. y);
-        if (drawable)
-        {
-            TYON_LOG( "drawable_found" )
-            TYON_LOGF( "Testing point collision Mouse: {} {} Box Position {} {} Box Size {} {}",
-                       g_ui->input.mouse_window.x, g_ui->input.mouse_window.y,
-                       widget_bounds.position.x, widget_bounds.position.y,
-                       widget_bounds.size.x, widget_bounds.size.y );
-            if (collide)
-            {   TYON_LOG( "mouse hover" );
-                drawable->color = rgba_color::blue;
-            }
-            else { drawable->color = rgba_color::white; };
-        }
+        ui_tick_prototyping();
 
         if (ui_action_triggered( g_ui->command_console_open ))
         {   ui_console_open( &g_ui->console, !g_ui->console_input_on ); }
@@ -404,7 +372,7 @@ namespace tyon
         return result;
     }
 
-    PROC ui_test_init_routine() -> void
+    PROC ui_init_prototyping() -> void
     {
         ui_drawable_create_box(
             "test_square_box", uid(), {200.0f, 200.0f}, 0, 10 );
@@ -470,4 +438,39 @@ namespace tyon
         // ui_widget_init( text_widget );
 
     }
+
+    PROC ui_tick_prototyping() -> void
+    {
+        // Test code
+        g_render->draw_queue_image.push_tail( &g_ui->test_image );
+
+        f32 mouse_x = 0.0f;
+        f32 mouse_y = 0.0f;
+        SDL_MouseButtonFlags flags = SDL_GetMouseState( &mouse_x, &mouse_y );
+        auto* widget = entity_search_id( &g_ui->widgets, g_ui->tmp_bar ).match;
+        auto* drawable = g_ui->drawables.entities.linear_search( [id = widget->id]( ui_drawable& arg )
+        {
+            return id == arg.widget;
+        } ).match;
+        // box_2d widget_bounds = mesh_bounding_box_2d( &drawable->geometry );
+        box_2d widget_bounds = widget->bounding_box;
+        v2_f32 remapped_mouse = { g_ui->input.mouse_window.x + g_sdl->main_window->size.x,
+                                  g_ui->input.mouse_window.y + g_sdl->main_window->size.y, };
+        bool collide = ui_point_box_collision( g_ui->input.mouse_window,
+                                               widget_bounds.position, widget_bounds.size );
+        if (drawable)
+        {
+            TYON_LOG( "drawable_found" )
+            TYON_LOGF( "Testing point collision Mouse: {} {} Box Position {} {} Box Size {} {}",
+                       g_ui->input.mouse_window.x, g_ui->input.mouse_window.y,
+                       widget_bounds.position.x, widget_bounds.position.y,
+                       widget_bounds.size.x, widget_bounds.size.y );
+            if (collide)
+            {   TYON_LOG( "mouse hover" );
+                drawable->color = rgba_color::blue;
+            }
+            else { drawable->color = rgba_color::white; };
+        }
+    }
+
 }
