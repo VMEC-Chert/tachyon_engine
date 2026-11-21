@@ -40,34 +40,6 @@ namespace tyon
         // Initialize graphical command console stuff
         ui_console_init( &g_ui->console );
 
-        // Create a test widget
-        ui_drawable* test_status_bar = entity_allocate<ui_drawable>( &g_ui->drawables );
-        ui_widget* test_status_widget = entity_allocate<ui_widget>( &g_ui->widgets );
-        test_status_bar->geometry = {
-            .name = "test_status_bar",
-            .vertexes = geometry_rectangle( vec2 {1920.0, 24.0} )
-        };
-        // TODO temporary false
-        test_status_bar->inactive = true;
-        test_status_bar->type = e_ui_drawable::mesh;
-        test_status_bar->widget = test_status_widget->id;
-        test_status_widget->transform.translation.z = 528 - 12;
-        g_ui->tmp_bar = test_status_widget->id;
-
-        ui_drawable_init( test_status_bar );
-        // entity_init( test_status_widget );
-
-        g_ui->test_image.image.data = memory_allocate<rgba>( 400 * 400 );
-        g_ui->test_image.image.size = { 400, 400 };
-        g_ui->test_image.id = uuid_generate();
-        // TODO: Doesn't preserve aspect ratio
-        g_ui->test_image.draw_region.size = v2_f32{ 200, 200 };
-        memset( g_ui->test_image.image.data, 0xFF, g_ui->test_image.image.size_bytes() );
-        g_ui->test_image.write_timestamp = time_now_ns();
-
-        // Initialize graphical command console stuff
-        ui_console_init( &g_ui->console );
-
         TYON_LOG( "UI Initialized" );
 
         return true;
@@ -95,18 +67,25 @@ namespace tyon
         f32 mouse_x = 0.0f;
         f32 mouse_y = 0.0f;
         SDL_MouseButtonFlags flags = SDL_GetMouseState( &mouse_x, &mouse_y );
-        auto* drawable = entity_search_id<ui_drawable>(
-            &g_ui->drawables, g_ui->tmp_bar ).match;
         auto* widget = entity_search_id( &g_ui->widgets, g_ui->tmp_bar ).match;
+        auto* drawable = g_ui->drawables.entities.linear_search( [id = widget->id]( ui_drawable& arg )
+        {
+            return id == arg.widget;
+        } ).match;
         // box_2d widget_bounds = mesh_bounding_box_2d( &drawable->geometry );
         box_2d widget_bounds = widget->bounding_box;
-        bool collide = ui_point_box_collision( g_ui->input.mouse_window,
+        bool collide = ui_point_box_collision( g_ui->input.mouse_window + g_sdl->main_window.size,
                                                widget_bounds.position, widget_bounds.size );
         // Debug Tracing
         // TYON_LOG( widget_bounds.position.x, widget_bounds.position.y,
                   // widget_bounds.size.x, widget_bounds.size. y);
         if (drawable)
         {
+            TYON_LOG( "drawable_found" )
+            TYON_LOGF( "Testing point collision Mouse: {} {} Box Position {} {} Box Size {} {}",
+                       g_ui->input.mouse_window.x, g_ui->input.mouse_window.y,
+                       widget_bounds.position.x, widget_bounds.position.y,
+                       widget_bounds.size.x, widget_bounds.size.y );
             if (collide)
             {   TYON_LOG( "mouse hover" );
                 drawable->color = rgba_color::blue;
@@ -436,6 +415,32 @@ namespace tyon
         sdl_render_text( test_text );
         test_text->image_.id = uuid_generate();
         asset_image_save_bmp( &test_text->image_.image );
+
+        // Create a test widget
+        ui_drawable* test_status_bar = entity_allocate<ui_drawable>( &g_ui->drawables );
+        ui_widget* test_status_widget = entity_allocate<ui_widget>( &g_ui->widgets );
+        test_status_bar->geometry = {
+            .name = "test_status_bar",
+            .vertexes = geometry_rectangle( vec2 {1920.0, 24.0} )
+        };
+        // TODO temporary false
+        test_status_bar->inactive = false;
+        test_status_bar->type = e_ui_drawable::mesh;
+        test_status_bar->widget = test_status_widget->id;
+        test_status_widget->transform.translation.z = 528 - 12;
+        g_ui->tmp_bar = test_status_widget->id;
+
+        ui_drawable_init( test_status_bar );
+        // entity_init( test_status_widget );
+
+        g_ui->test_image.image.data = memory_allocate<rgba>( 400 * 400 );
+        g_ui->test_image.image.size = { 400, 400 };
+        g_ui->test_image.id = uuid_generate();
+        // TODO: Doesn't preserve aspect ratio
+        g_ui->test_image.draw_region.size = v2_f32{ 200, 200 };
+        memset( g_ui->test_image.image.data, 0xFF, g_ui->test_image.image.size_bytes() );
+        g_ui->test_image.write_timestamp = time_now_ns();
+
 
         command command_2 = {
             .type = e_command::property,
