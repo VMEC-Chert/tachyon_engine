@@ -183,6 +183,17 @@ namespace tyon
 
         // TODO: Update this to transform the box through hierarchical
         // transformations, not currently supported yet
+        // TODO: Add parent anchor support
+        // TODO: Add origin anchor support
+        // ui_widget* parent = entity_search_id( g_ui->widgets, arg->parent ).match;
+        // if (arg->parent.valid() && parent)
+        // {
+        //     ui_anchor_transform_2d( arg->transform, parent );
+        // }
+        // if (arg->parent.valid() && parent == false)
+        // {   TYON_ERRORF( "Failed to find parent for widget {} {}", arg->name, arg->parent );
+        // }
+
         box_2d box = arg->bounding_box;
         bool collision = ui_point_box_collision( g_ui->input.mouse_window, box.position, box.size );
         if (collision)
@@ -460,17 +471,24 @@ namespace tyon
                                                widget_bounds.position, widget_bounds.size );
         if (drawable)
         {
-            TYON_LOG( "drawable_found" )
-            TYON_LOGF( "Testing point collision Mouse: {} {} Box Position {} {} Box Size {} {}",
-                       g_ui->input.mouse_window.x, g_ui->input.mouse_window.y,
-                       widget_bounds.position.x, widget_bounds.position.y,
-                       widget_bounds.size.x, widget_bounds.size.y );
+            // TYON_LOG( "drawable_found" )
+            // TYON_LOGF( "Testing point collision Mouse: {} {} Box Position {} {} Box Size {} {}",
+            //            g_ui->input.mouse_window.x, g_ui->input.mouse_window.y,
+            //            widget_bounds.position.x, widget_bounds.position.y,
+            //            widget_bounds.size.x, widget_bounds.size.y );
             if (collide)
             {   TYON_LOG( "mouse hover" );
                 drawable->color = rgba_color::blue;
             }
             else { drawable->color = rgba_color::white; };
         }
+    }
+
+    PROC ui_anchor_transform_2d( e_ui_anchor anchor, transform_3d target, transform_3d parent )
+        -> transform_3d
+    {
+        transform_3d result;
+        return result;
     }
 
 }

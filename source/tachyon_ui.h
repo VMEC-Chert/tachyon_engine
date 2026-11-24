@@ -236,7 +236,7 @@ struct ui_widget
        NOTE: This used to be duplicate on the drawable this this is completely pointless honestly. */
     transform_3d transform;
 
-    /// Where to place origin based on extents of the parent's bounding box
+    /// Parent Anchor.Where to place origin based on extents of the parent's bounding box.
     e_ui_anchor anchor = e_ui_anchor::center;
     /// What part of box to treat as the origin
     e_ui_anchor origin_anchor = e_ui_anchor::center;
@@ -483,4 +483,7 @@ PROC ui_drawable_create_box(
 PROC ui_init_prototyping() -> void;
 
 PROC ui_tick_prototyping() -> void;
+
+PROC ui_anchor_transform_2d( e_ui_anchor anchor, transform_3d target, transform_3d parent )
+    -> transform_3d;
 }

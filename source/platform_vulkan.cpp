@@ -3474,7 +3474,7 @@ PROC vulkan_init() -> fresult
     mesh* test_ui_circle = memory_allocate<mesh>(1);
     *test_ui_circle = mesh {
         .name = "test_ui_circle",
-        .vertexes = geometry_circle( 500/2, 16 ),
+        // .vertexes = geometry_circle( 500/2, 16 ),
     };
 
     // file teapot_file = file_load_binary( "data/geometry/utah_teapot.stl" );
@@ -4362,7 +4362,7 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
     {   VULKAN_ERRORF( "Fatal error '{}' with drawing and presentation 'VkQueuePresent'",
                        string_VkResult(present_bad) );
     }
-    VULKAN_LOG( "Presented frame" );
+    // VULKAN_LOG( "Presented frame" );
     g_vulkan->present_suboptimal_tag = (present_bad == VK_SUBOPTIMAL_KHR);
 }
 
