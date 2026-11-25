@@ -4011,7 +4011,8 @@ PROC vulkan_start_frame() -> void
 
      // (take copy on purpose for temporary camera data)
     frame_general_uniform uniform_copy = *current_uniform;
-    uniform_copy.camera = current_uniform->camera.unreal_to_vulkan().transpose();
+    // TODO: Do we need to transpose this?
+    uniform_copy.camera = matrix_convert_unreal_to_vulkan( current_uniform->camera );
 
     auto uniform_queue_bad = vulkan_transfer_queue_buffer(
         &g_vulkan->transfer,
@@ -4706,5 +4707,5 @@ PROC vulkan_config_reload() -> fresult
 
 }
 
-PROC format_as( VkResult arg ) -> fstring
+PROC format_as( VkResult arg ) -> tyon::fstring
 {   return string_VkResult(arg); }

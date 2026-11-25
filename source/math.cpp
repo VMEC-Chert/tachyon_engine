@@ -72,37 +72,6 @@ namespace tyon
 //     return result;
 // }
 
-matrix
-matrix::unreal_to_opengl()
-{
-    matrix conversion = matrix { 1., 0., 0., 0.,
-                                 0., 0., 1., 0.,
-                                 0., -1., 0., 0.,
-                                 0., 0., 0., 1. };
-    return *this * conversion;
-}
-
-matrix
-matrix::unreal_to_vulkan()
-{
-    /* x+ to z+ (forward)
-       y+ to x+ (right)
-       z+ to y- (up)
-
-    NOTE: I got this very wrong before, I was trying to remap the xyz
-    coordinates into their respective positions in Vulkan NDC coordinates,
-    flipping the axis as necessary, this is NOT what I should have been doing. I
-    should have been swapping the axis based on the *cardinal directions* I
-    wanted. You may consider this North, West and Up, but in our semantics (and
-    industry semantics) it is Forward-Right-Up (xyz in our system, z -y x in
-    Vulkan NDC). Getting this wrong lead to the camera being rotated 90 degrees,
-    and it is not trivial to debug why this is the case. */
-    matrix conversion = matrix { 0., 1.,  0., 0.,
-                                 0., 0., -1., 0.,
-                                 1., 0.,  0., 0.,
-                                 0., 0.,  0., 1. };
-    return *this * conversion;
-}
 
 // static const v3_f32 arbitrary_axis = v3_f32{ 0.662f, 0.2f, 0.722f };
 }
