@@ -7,6 +7,8 @@ namespace dyn
 {
     PFN_vkSetDebugUtilsObjectNameEXT vkSetDebugUtilsObjectNameEXT = nullptr;
     PFN_vkDestroyDebugUtilsMessengerEXT vkDestroyDebugUtilsMessengerEXT = nullptr;
+    PFN_vkCmdBeginDebugUtilsLabelEXT vkCmdBeginDebugUtilsLabelEXT = nullptr;
+    PFN_vkCmdEndDebugUtilsLabelEXT vkCmdEndDebugUtilsLabelEXT = nullptr;
 }
 
 // NOTE: This may be called across an API boundry so on Windows it needs dllexport decleration
@@ -3168,7 +3170,11 @@ PROC vulkan_init() -> fresult
 
     // For debug naming
     dyn::vkSetDebugUtilsObjectNameEXT = (PFN_vkSetDebugUtilsObjectNameEXT)
-    vkGetInstanceProcAddr( g_vulkan->instance, "vkSetDebugUtilsObjectNameEXT" );
+        vkGetInstanceProcAddr( g_vulkan->instance, "vkSetDebugUtilsObjectNameEXT" );
+    dyn::vkCmdBeginDebugUtilsLabelEXT = (PFN_vkCmdBeginDebugUtilsLabelEXT)
+        vkGetInstanceProcAddr( g_vulkan->instance, "vkCmdBeginDebugUtilsLabelEXT" );
+    dyn::vkCmdEndDebugUtilsLabelEXT = (PFN_vkCmdEndDebugUtilsLabelEXT)
+        vkGetInstanceProcAddr( g_vulkan->instance, "vkCmdEndDebugUtilsLabelEXT" );
 
     // -- Setup default window surfaces --
     if (g_sdl)
@@ -4123,6 +4129,27 @@ PROC vulkan_start_frame() -> void
     }
 }
 
+/** Debug annotation, start of region */
+PROC vulkan_command_annotate_begin(
+    VkCommandBuffer command, fstring label, rgba color = rgba_color::white )
+    -> void
+{
+    if (! vkCmdBeginDebugUtilsLabelEXT) { return; }
+    VkDebugUtilsLabelEXT label_args = {
+        .sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_LABEL_EXT,
+        .pNext = nullptr,
+        .pLabelName = label.c_str(),
+        .color = { color.r, color.g, color.b, color.a }
+    };
+    dyn::vkCmdBeginDebugUtilsLabelEXT( command, &label_args );
+}
+
+PROC vulkan_command_annotate_end( VkCommandBuffer command )
+    -> void
+{   if (! vkCmdEndDebugUtilsLabelEXT) { return; }
+    dyn::vkCmdEndDebugUtilsLabelEXT( command );
+}
+
 PROC vulkan_command_draw( vulkan_frame* frame ) -> void
 {
     vulkan_swapchain* swapchain = &g_vulkan->swapchain;
@@ -4177,6 +4204,7 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
         // Set up variables for this draw_command
         vulkan_draw_command* draw_command = frame->draw_queue_command.address(i);
         pipeline = draw_command->pipeline;
+
         // Must bind pipeline before using it
         vkCmdBindPipeline(
             frame->command, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline->platform_pipeline );
@@ -4196,6 +4224,8 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
                    longer need to do that since we're baking that into the draw
                    command */
                 vulkan_mesh* vk_draw_mesh = draw_command->draw_mesh;
+                vulkan_command_annotate_begin(
+                    frame->command, fmt::format( "{}_{}", vk_draw_mesh->id, vk_draw_mesh->id.id ));
 
                 bool bad_resource = (draw_command->platform_sets[0] == VK_NULL_HANDLE ||
                                      vk_draw_mesh->resource_update_timestamp == 0);
@@ -4250,6 +4280,7 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
                 vkCmdDraw(
                     frame->command, mesh_args.n_vertexes, mesh_args.n_instances, mesh_args.first_vertex,
                     mesh_args.first_instance );
+                vulkan_command_annotate_end( frame->command );
                 break;
             }
             case e_vulkan_draw::image:
