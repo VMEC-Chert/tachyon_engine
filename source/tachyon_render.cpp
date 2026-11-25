@@ -215,7 +215,7 @@ PROC mesh_bounding_box_2d( mesh* arg ) -> box_2d
     f32 left = 0.0;
     f32 right = 0.0;
     // TODO: hardcoded for screen camera coordinates
-    arg->vertexes.map_procedure( [&] (v3 a1) {
+    arg->vertexes.map_procedure( [&] (v3_f32 a1) {
         // Iterate over and find the furthest extents of the mesh
         right = (a1.y > right ? a1.y : right);
         left  = (a1.y < left  ? a1.y : left);

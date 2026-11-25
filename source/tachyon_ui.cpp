@@ -371,7 +371,7 @@ namespace tyon
         box_widget->parent = parent;
         box_drawable->geometry = {
             .name = name,
-            .vertexes = geometry_rectangle( vec2 {size.x, size.y} )
+            .vertexes = geometry_rectangle( {size.x, size.y} )
         };
         box_drawable->type = e_ui_drawable::mesh;
         box_drawable->widget = box_widget->id;
@@ -411,7 +411,7 @@ namespace tyon
         ui_widget* test_status_widget = entity_allocate<ui_widget>( &g_ui->widgets );
         test_status_bar->geometry = {
             .name = "test_status_bar",
-            .vertexes = geometry_rectangle( vec2 {1920.0, 24.0} )
+            .vertexes = geometry_rectangle( {1920.0, 24.0} )
         };
         // TODO temporary false
         test_status_bar->inactive = false;

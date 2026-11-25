@@ -104,5 +104,5 @@ matrix::unreal_to_vulkan()
     return *this * conversion;
 }
 
-static const v3 arbitrary_axis = v3{ 0.662f, 0.2f, 0.722f };
+// static const v3_f32 arbitrary_axis = v3_f32{ 0.662f, 0.2f, 0.722f };
 }

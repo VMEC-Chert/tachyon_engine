@@ -95,7 +95,7 @@ FUNCTION read_stl_file( fpath target )
 
     byte_buffer file;
     fmesh out;
-    std::vector<v3>& vertex_buffer = out.vertex_buffer;
+    std::vector<v3_f32>& vertex_buffer = out.vertex_buffer;
     fuint32 triangle_count;
     fbyte* triangle_count_ptr = nullptr;
     constexpr fint32 triangle_count_byte = 80;
@@ -104,14 +104,14 @@ FUNCTION read_stl_file( fpath target )
     constexpr fint32 triangle_stride = (sizeof(f32) * 12) + sizeof(fuint16);
     constexpr fint32 triangle_stride_normal = 50;
 
-    v3 normal;
-    v3 vertex_1;
-    v3 vertex_2;
-    v3 vertex_3;
-    v3 vertex_1c;
-    v3 vertex_2c;
-    v3 vertex_3c;
-    v3 normal_calculated;
+    v3_f32 normal;
+    v3_f32 vertex_1;
+    v3_f32 vertex_2;
+    v3_f32 vertex_3;
+    v3_f32 vertex_1c;
+    v3_f32 vertex_2c;
+    v3_f32 vertex_3c;
+    v3_f32 normal_calculated;
     f32 winding_alignment = 0.0f;
     bool flipped_winding = false;
     bool flipped_message_sent = false;
@@ -132,7 +132,7 @@ FUNCTION read_stl_file( fpath target )
     out.face_count = triangle_count;
     out.vertex_count = triangle_count * 3; // Sized for 3 vertecies per face, 3 normals per face
     vertex_buffer.resize( (triangle_count * 6) );
-    first_triangle_write = (triangle_count * sizeof(v3)) +
+    first_triangle_write = (triangle_count * sizeof(v3_f32)) +
         reinterpret_cast<fbyte*>( vertex_buffer.data() );
 
     fbyte* x_readhead = nullptr;
@@ -147,9 +147,9 @@ FUNCTION read_stl_file( fpath target )
             x_writehead = (i_triangle * 72) +
             ptr_cast<fbyte*>( vertex_buffer.data() );
             // Give every vertex a copy of the same normal
-            std::memcpy(  0+ x_writehead, x_readhead, sizeof(v3) );
-            std::memcpy( 24+ x_writehead, x_readhead, sizeof(v3) );
-            std::memcpy( 48+ x_writehead , x_readhead, sizeof(v3) );
+            std::memcpy(  0+ x_writehead, x_readhead, sizeof(v3_f32) );
+            std::memcpy( 24+ x_writehead, x_readhead, sizeof(v3_f32) );
+            std::memcpy( 48+ x_writehead , x_readhead, sizeof(v3_f32) );
 
             // Copy Vertex
             std::memcpy( 12+ x_writehead, 12+ x_readhead, 12 );
@@ -163,8 +163,8 @@ FUNCTION read_stl_file( fpath target )
 
             winding_alignment = 0;
             // TODO: ngl I think this normal calculation is broken. like. BROKEN.
-            normal_calculated = normalize( cross( vertex_2-vertex_1, vertex_3-vertex_1 ) );
-            winding_alignment = dot( normal, normal_calculated );
+            normal_calculated = vector_normalize( vector_cross( vertex_2-vertex_1, vertex_3-vertex_1 ) );
+            winding_alignment = vector_dot( normal, normal_calculated );
 
             // OpenGL considers counter-clockwise wound triangles from the
             // perspective of the (invisible)interior of the object. Thus,
@@ -183,8 +183,9 @@ FUNCTION read_stl_file( fpath target )
                 std::memcpy( &vertex_3c, 60+ x_writehead, 12 );
 
                 winding_alignment = 0;
-                normal_calculated = normalize( cross( vertex_2c-vertex_1c, vertex_3c-vertex_1c ) );
-                winding_alignment = dot( normal, normal_calculated );
+                normal_calculated =
+                    vector_normalize( vector_cross( vertex_2c-vertex_1c, vertex_3c-vertex_1c ) );
+                winding_alignment = vector_dot( normal, normal_calculated );
 
                 if (winding_alignment > 0)
                 { std::cout << "[File] Something went wrong! Normal is still flipped after reversed winding order!\n"; }
@@ -223,7 +224,7 @@ FUNCTION read_stl_file( fpath target, stl_format format )
         "[File] Wrong overload for vertex_and_normal_" );
 
     byte_buffer file;
-    std::vector<v3> out;
+    std::vector<v3_f32> out;
     fuint32 triangle_count;
     fbyte* triangle_count_ptr = nullptr;
     constexpr fint32 triangle_count_byte = 80;
@@ -243,7 +244,7 @@ FUNCTION read_stl_file( fpath target, stl_format format )
 
         out.resize( triangle_count * 3 );
 
-        v3* x_memory = nullptr;
+        v3_f32* x_memory = nullptr;
         for (fuint32 i_triangle=0; i_triangle < triangle_count; ++i_triangle)
         {
             if ( (2 + i_triangle * 3) > out.size() )
@@ -253,7 +254,7 @@ FUNCTION read_stl_file( fpath target, stl_format format )
 //                 return out;
             }
             // 96 is an offset to the first vertex data
-            x_memory = reinterpret_cast<v3*>( first_vertex_byte + file.data() +
+            x_memory = reinterpret_cast<v3_f32*>( first_vertex_byte + file.data() +
                                                    (i_triangle * triangle_stride) );
             out[ 0+ i_triangle *3 ] = *(0+ x_memory);
             out[ 1+ i_triangle *3 ] = *(1+ x_memory);

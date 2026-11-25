@@ -246,12 +246,12 @@ PROC as( t_source arg ) -> t_return;
 
 /** Narrowing cast for VkExtent2D */
 template<>
-PROC as( v2 arg ) -> VkExtent2D
+PROC as( v2_f32 arg ) -> VkExtent2D
 {
     return VkExtent2D { u32(arg.x), u32(arg.y) };
 }
 
-PROC vulkan_extent_2d_cast( v2 arg ) -> VkExtent2D
+PROC vulkan_extent_2d_cast( v2_f32 arg ) -> VkExtent2D
 {
     return VkExtent2D { static_cast<u32>(arg.x), u32(arg.y) };
 }
@@ -400,7 +400,7 @@ PROC vulkan_pipeline_mesh_init( vulkan_pipeline* arg ) -> fresult
         /** NOTE: If we're only using 1 buffer to represent multiple values we only need 1 binding */
         {   // Vertex Binding
             .binding = 0, // vertex attribute binding/slot. leave as 0
-            .stride = 4 * 6, // 1 v3 color, 1 v3 vertex
+            .stride = 4 * 6, // 1 v3_f32 color, 1 v3_f32 vertex
             // Not sure what this is. think it means pulling from instance wide stuffs?
             .inputRate = VK_VERTEX_INPUT_RATE_VERTEX
         }
@@ -2101,7 +2101,7 @@ PROC vulkan_memory_allocate_image( vulkan_memory* arg, vulkan_image* image ) -> 
 
 PROC vulkan_vertex_buffer_size( i64 vertexes ) -> i64
 {
-    return (sizeof(v3) * vertexes * 2);
+    return (sizeof(v3_f32) * vertexes * 2);
 }
 
 PROC vulkan_mesh_init( mesh* arg ) -> fresult
@@ -2120,12 +2120,12 @@ PROC vulkan_mesh_init( mesh* arg ) -> fresult
     vk_mesh->id.uuid = arg->id.uuid;
     // TODO: What is the buffer type of this supposed to be????
     // vk_mesh->color_buffer = vulkan_buffer_create(
-        // arg->name, arg->vertexes_n * sizeof(v3), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT
+        // arg->name, arg->vertexes_n * sizeof(v3_f32), VK_BUFFER_USAGE_VERTEX_BUFFER_BIT
     // );
 
     if (arg->vertexes_n)
     {   // Space require for both normals and vertexes in the same buffer,
-        i64 total_size = (arg->vertexes_n * sizeof(v3) *2);
+        i64 total_size = (arg->vertexes_n * sizeof(v3_f32) *2);
         // NOTE: We need TRANSFER_DST_BIT to allow for transfering memory to the GPU
         vk_mesh->vertex_buffer = vulkan_buffer_create(
              arg->name, total_size,
@@ -2161,9 +2161,9 @@ PROC vulkan_mesh_init( mesh* arg ) -> fresult
         return false;
     }
     raw_pointer data = queue_bad.value.data;
-    v3* vertex_readhead = arg->vertexes.data;
-    i64 vertex_offset = (sizeof(v3));
-    i64 vertex_stride = (sizeof(v3) * 2);
+    v3_f32* vertex_readhead = arg->vertexes.data;
+    i64 vertex_offset = (sizeof(v3_f32));
+    i64 vertex_stride = (sizeof(v3_f32) * 2);
     raw_pointer writehead = data;
     for (int i_vertex = 0; i_vertex < arg->vertexes_n; ++i_vertex)
     {
@@ -2171,8 +2171,8 @@ PROC vulkan_mesh_init( mesh* arg ) -> fresult
         writehead = data + (vertex_stride * i_vertex);
         // copy it into the current triangle position
         vertex_readhead = arg->vertexes.address( i_vertex );
-        // memory_copy<v3>( writehead + 0, normal_readhead, 1 );
-        memory_copy<v3>( writehead + vertex_offset, vertex_readhead, 1 );
+        // memory_copy<v3_f32>( writehead + 0, normal_readhead, 1 );
+        memory_copy<v3_f32>( writehead + vertex_offset, vertex_readhead, 1 );
     }
 
     vk_mesh->vertexes_n = arg->vertexes_n;
@@ -4220,7 +4220,7 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
 
                 // Pass push constants with basic mesh data
                 vulkan_mesh_shader_push mesh_push;
-                mesh_push.local_space = matrix_create_transform( vk_draw_mesh->transform );
+                mesh_push.local_space = matrix_transform( vk_draw_mesh->transform );
                 mesh_push.debug_mode = g_vulkan->mesh_debug_mode;
                 // Convert from u8 rgba to v4_f32
                 rgba x = vk_draw_mesh->base_color;
