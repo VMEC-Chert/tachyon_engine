@@ -34,7 +34,7 @@ enum class stl_format { vertex_only, vertex_and_normal, fullspec };
 fmesh
 FUNCTION read_stl_file( fpath target );
 
-std::vector<v3>
+std::vector<v3_f32>
 FUNCTION read_stl_file( fpath target, stl_format format );
 
 fstring

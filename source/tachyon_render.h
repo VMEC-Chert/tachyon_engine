@@ -25,30 +25,13 @@ enum class shader_type
     tesselation_eval
     };
 
-// enum class e_vsync_mode
-// {
-//     off,
-//     adaptive,
-//     double_buffered,
-//     triple_buffered,
-//     variable_refresh
-// };
-
-struct scene_camera
+enum class e_vsync_mode : i32
 {
-    ftransform transform;
-    vec2 sensor_size;
-    f32 near_clip;
-    f32 far_clip;
-
-    PROC create_perspective_projection() -> matrix;
-    PROC create_orthographic_projection() -> matrix;
-    // Create local normalized foward vector
-    PROC forward() -> v3;
-    // Create local normalized up vector
-    PROC up() -> v3;
-    // Create local normalized right vector
-    PROC right() -> v3;
+    off,
+    adaptive,
+    double_buffered,
+    triple_buffered,
+    variable_refresh
 };
 
 struct mesh
@@ -57,10 +40,10 @@ struct mesh
     fstring name;
     ftransform transform;
     rgba base_color;
-    array<v3> vertexes;
-    array<v3> vertex_normals;
+    array<v3_f32> vertexes;
+    array<v3_f32> vertex_normals;
     array<i32> vertex_indexes;
-    array<v4> vertex_colors;
+    array<v4_f32> vertex_colors;
 
     // These are used as statistics/convenience variables
 
@@ -95,7 +78,7 @@ struct frame_general_uniform
     f32 screen_vh_aspect_ratio = 1080.f/1920.f;
     // 32nd byte here. Already aligned, no padding required
     // Primary activate camera
-    matrix camera;
+    matrix4_f32 camera;
 };
 #pragma pack(pop)
 
@@ -131,8 +114,8 @@ struct render_config
                 .data = nullptr,
                 .size = 0
             },
-            .size = tyon::v2 { 1920.0f, 1000.f },
-            .position = tyon::v2 { 0.0f, 0.0f },
+            .size = { 1920.0f, 1000.f },
+            .position = { 0.0f, 0.0f },
             .maximized = true
         }
     };
@@ -143,7 +126,7 @@ struct render_context
 {
     render_args args;
     // Primary window size
-    v2 window_size = { 1920.0f, 1080.0f };
+    v2_f32 window_size = { 1920.0f, 1080.0f };
     e_window_platform window_platform = e_window_platform::none;
     bool renderdoc_attached = false;
     bool nsight_attached = false;

@@ -201,7 +201,7 @@ FUNCTION read_stl_file( fpath target )
     return out;
 }
 
-std::vector<v3>
+std::vector<v3_f32>
 FUNCTION read_stl_file( fpath target, stl_format format )
 {
     /** STL Format

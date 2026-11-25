@@ -3966,8 +3966,8 @@ PROC vulkan_start_frame() -> void
     frame->draw_index = current_frame_i;
     frame->inflight_index = inflight_frame_i;
     // TODO: Change this if we go back to a 3D pipeline, this was meant for UI rendering
-    frame->uniform.camera = (matrix_camera_view( g_render->ui_camera.transform ) *
-                             g_render->ui_camera.create_orthographic_projection());
+    frame->uniform.camera = (matrix_view( g_render->ui_camera.transform ) *
+                             matrix_projection_orthographic( g_render->ui_camera ));
 
     bool wrap_frame_0 = (frame->inflight_index == 0);
     if (wrap_frame_0)
@@ -4706,5 +4706,5 @@ PROC vulkan_config_reload() -> fresult
 
 }
 
-PROC format_as( VkResult arg ) -> tyon::fstring
+PROC format_as( VkResult arg ) -> fstring
 {   return string_VkResult(arg); }

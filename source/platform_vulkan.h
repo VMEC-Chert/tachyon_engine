@@ -34,7 +34,7 @@ enum class e_vulkan_memory_object : i32
 /** Uniforms must be 16 byte aligned when std140 (OpenGL and Vulkan < 1.2) */
 struct alignas(16) vulkan_ui_mesh_uniform
 {
-    matrix transform = matrix::one();
+    matrix4_f32 transform = matrix4_f32_identity();
     v2_f32 surface_size;
     // Uniform Base color, if applicable
     v4_f32 uniform_color;
@@ -44,7 +44,7 @@ struct alignas(16) vulkan_ui_mesh_uniform
 /** Uniforms must be 16 byte aligned when std140 (OpenGL and Vulkan < 1.2) */
 struct alignas(16) vulkan_ui_blit_uniform
 {
-    matrix transform = matrix::one();
+    matrix4_f32 transform = matrix4_f32_identity();
     /* Image size in arbitrary coordinates. Will use screenspace if transform is normal */
     v2_f32 draw_size;
     v2_f32 size;
@@ -63,7 +63,7 @@ struct alignas(16) vulkan_ui_blit_push
 struct alignas(16) vulkan_mesh_shader_push
 {
     // TODO: Needs to be simplified
-    matrix local_space = matrix::one();
+    matrix4_f32 local_space = matrix4_f32_identity();
     v4_f32 base_color = v4_f32 { 0.4, 0.4, 0.4, 1.0 };
     e_vulkan_shader_debug debug_mode = e_vulkan_shader_debug::triangle_mosaic;
     i32 uniform_index = 0;

@@ -359,7 +359,7 @@ namespace tyon
     }
 
     PROC ui_drawable_create_box(
-        fstring name, uid parent, v2 size, v2 position, i32 depth ) -> ui_drawable*
+        fstring name, uid parent, v2_f32 size, v2_f32 position, i32 depth ) -> ui_drawable*
     {
         ui_drawable* result = nullptr;
 

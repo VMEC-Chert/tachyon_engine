@@ -477,7 +477,7 @@ PROC ui_console_open( ui_console* context, bool open_else_close ) -> void;
 
 /** Returns an drawable uid */
 PROC ui_drawable_create_box(
-    fstring name, uid parent, v2 size, v2 position, i32 depth ) -> ui_drawable*;
+    fstring name, uid parent, v2_f32 size, v2_f32 position, i32 depth ) -> ui_drawable*;
 
 /** Run unimport code that initializes self-testing data like simple boxes */
 PROC ui_init_prototyping() -> void;

@@ -9,8 +9,8 @@ namespace tyon
         fstring name;
         fstring title;
         image<rgba> icon;
-        v2 size;
-        v2 position;
+        v2_f32 size;
+        v2_f32 position;
         /** It's pretty rare the user wants a partial window, they can fix it
          * themselves if they want. */
         bool maximized = true;
