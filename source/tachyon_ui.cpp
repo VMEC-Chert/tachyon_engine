@@ -133,10 +133,10 @@ namespace tyon
         bool inactive_inherited = widget->inactive;
         if (inactive_inherited || arg->inactive) { return; }
         // TODO: Calculate depth based on widget hierarchy match widget, treat it as widget-local
-        arg->image_.depth = arg->depth;
+        arg->image_.depth = widget->depth;
 
-        // TODO: Cache this result for high poly geometry
-        // NOTE: Cache what???
+        // TODO: Propagate depth for parent hierarchy, depth should not apply to
+        // meshes as that changes the shape of the mesh
         switch (arg->type)
         {
             case e_ui_drawable::mesh:
@@ -148,8 +148,6 @@ namespace tyon
                 arg->geometry.transform = widget->transform;
 
                 // TODO: 2D draw plane depth, not sure if this should be seperated for true 3D objects
-                // TODO: Propagate depth for parent hierarchy
-                // arg->geometry.transform.translation.x = (arg->depth / g_ui->depth_constant);
 
                 // Queue the drawable for drawing
                 g_render->draw_queue_mesh.push_tail( &arg->geometry );
@@ -377,7 +375,7 @@ namespace tyon
         box_drawable->widget = box_widget->id;
         box_widget->transform.translation.y = position.x;
         box_widget->transform.translation.z = position.y;
-        box_drawable->depth = 1000;
+        box_widget->depth = 1000;
 
         result = box_drawable;
         return result;

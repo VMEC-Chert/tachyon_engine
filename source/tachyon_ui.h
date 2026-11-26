@@ -328,8 +328,6 @@ struct ui_drawable
     rgba color = 0x666666FF;
     /// All drawables must be backed by a mesh unless using raw image copies.
     mesh geometry;
-    i32 depth = 0;
-
 };
 
 struct ui_console
@@ -420,7 +418,7 @@ struct ui_context
     bool text_input_on = false;
     fstring console_input;
 
-    f32 depth_constant = 10000.0;
+    const f32 depth_constant = 10000.0;
 };
 
 extern ui_context* g_ui;
