@@ -149,7 +149,7 @@ namespace tyon
 
                 // TODO: 2D draw plane depth, not sure if this should be seperated for true 3D objects
                 // TODO: Propagate depth for parent hierarchy
-                arg->geometry.transform.translation.x = (arg->depth / g_ui->depth_constant);
+                // arg->geometry.transform.translation.x = (arg->depth / g_ui->depth_constant);
 
                 // Queue the drawable for drawing
                 g_render->draw_queue_mesh.push_tail( &arg->geometry );
@@ -385,8 +385,17 @@ namespace tyon
 
     PROC ui_init_prototyping() -> void
     {
-        ui_drawable_create_box(
-            "test_square_box", uid(), {200.0f, 200.0f}, 0, 10 );
+        // ui_drawable_create_box(
+            // "test_square_box", uid(), {200.0f, 400.0f}, 0, 10 );
+
+        auto cube = ui_drawable_create_box(
+            "test_ui_cube", uid(), {200.0f, 200.0f}, 0, 200 );
+        cube->geometry.vertexes = geometry_cube( 100 );
+        auto cube_widget = entity_search_id( &g_ui->widgets, cube->widget ).match;
+        cube_widget->transform.translation.x = 1500;
+        cube_widget->transform.rotation.z = 0.125 * tau_;
+        cube_widget->transform.rotation.x = 0.125 * tau_;
+
 
         // SECTION: Create some text test
         fstring quick_brown_fox = "The quick brown fox jumped over the lazy dog.";
@@ -400,6 +409,7 @@ namespace tyon
         test_text->image_.name = "quick_brown_fox";
         test_text->text.bounding_box = { 1920.0, 50.0 };
         test_text->image_.draw_box.position = { 500.0, 0.0 };
+        text_widget->inactive = true;
 
         ui_drawable_init( test_text );
         sdl_render_text( test_text );
@@ -453,7 +463,7 @@ namespace tyon
     PROC ui_tick_prototyping() -> void
     {
         // Test code
-        g_render->draw_queue_image.push_tail( &g_ui->test_image );
+        // g_render->draw_queue_image.push_tail( &g_ui->test_image );
 
         f32 mouse_x = 0.0f;
         f32 mouse_y = 0.0f;

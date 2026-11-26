@@ -3972,8 +3972,8 @@ PROC vulkan_start_frame() -> void
     frame->draw_index = current_frame_i;
     frame->inflight_index = inflight_frame_i;
     // TODO: Change this if we go back to a 3D pipeline, this was meant for UI rendering
-    frame->uniform.camera = (matrix_view( g_render->ui_camera.transform ) *
-                             matrix_projection_orthographic( g_render->ui_camera ));
+    frame->uniform.camera = (matrix_projection_orthographic( g_render->ui_camera ) *
+                             matrix_view( g_render->ui_camera.transform ));
 
     bool wrap_frame_0 = (frame->inflight_index == 0);
     if (wrap_frame_0)
@@ -4017,8 +4017,10 @@ PROC vulkan_start_frame() -> void
 
      // (take copy on purpose for temporary camera data)
     frame_general_uniform uniform_copy = *current_uniform;
-    // TODO: Do we need to transpose this?
-    uniform_copy.camera = matrix_convert_unreal_to_vulkan( current_uniform->camera );
+    // NOTE:. For GLSL column-major store is
+    // the default, initialization is column major 2
+    // So we need to transpose this last before uploading
+    uniform_copy.camera = transpose_matrix( matrix_convert_unreal_to_vulkan( current_uniform->camera ));
 
     auto uniform_queue_bad = vulkan_transfer_queue_buffer(
         &g_vulkan->transfer,
@@ -4251,7 +4253,7 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
 
                 // Pass push constants with basic mesh data
                 vulkan_mesh_shader_push mesh_push;
-                mesh_push.local_space = matrix_transform( vk_draw_mesh->transform );
+                mesh_push.local_space = transpose_matrix(matrix_transform( vk_draw_mesh->transform ) );
                 mesh_push.debug_mode = g_vulkan->mesh_debug_mode;
                 // Convert from u8 rgba to v4_f32
                 rgba x = vk_draw_mesh->base_color;

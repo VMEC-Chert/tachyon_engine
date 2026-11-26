@@ -151,7 +151,7 @@ void main()
 
     vertex = projection * cam * world * local * vertex;
     gl_Position = vertex;
-    // gl_Position = perspective_divide( vertex );
+    // NOTE: Perspective divide is done automatically by the shader pipeline
 
     // Vertex Color
     bool debug_color_by_vertex = false;
