@@ -394,6 +394,7 @@ struct ui_context
 
     // SECTION: Actions
     uid command_console_open;
+    uid custom_cursor;
 
     // SECTION: Other stuff
     /** Action layer */
@@ -473,9 +474,20 @@ PROC ui_console_init( ui_console* arg ) -> fresult;
 /** Show and focus a single console instance, or the inverse if applicable */
 PROC ui_console_open( ui_console* context, bool open_else_close ) -> void;
 
-/** Returns an drawable uid */
+/** Multiple return struct */
+struct ui_drawable_result
+{
+    pointer<ui_widget> widget;
+    pointer<ui_drawable> drawable;
+};
+
+/** Creates a drawable and assocaited widget
+
+ NOTE: Makes no gurantees about the lifetime and validity of the pointer. Assume
+ it will last until atleast another widget creating call but not beyond the end
+ of a frame */
 PROC ui_drawable_create_box(
-    fstring name, uid parent, v2_f32 size, v2_f32 position, i32 depth ) -> ui_drawable*;
+    fstring name, uid parent, v2_f32 size, v2_f32 position, i32 depth ) -> ui_drawable_result;
 
 /** Run unimport code that initializes self-testing data like simple boxes */
 PROC ui_init_prototyping() -> void;
@@ -484,4 +496,7 @@ PROC ui_tick_prototyping() -> void;
 
 PROC ui_anchor_transform_2d( e_ui_anchor anchor, transform_3d target, transform_3d parent )
     -> transform_3d;
+
+/** NOTE: Asumes SDL window coordinate system */
+PROC ui_cursor_window_to_world( v2_f32 cursor ) -> v3_f32;
 }

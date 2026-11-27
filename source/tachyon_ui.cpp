@@ -35,6 +35,11 @@ namespace tyon
         command_console_open.action_layer = g_ui->layer_text_input;
         g_ui->command_console_open = ui_action_create( &command_console_open );
 
+        ui_temp_action custom_cursor;
+        custom_cursor.name = "ui_custom_cursor_toggle";
+        custom_cursor.keyscan = SDL_SCANCODE_F2;
+        g_ui->custom_cursor = ui_action_create( &custom_cursor );
+
         ui_init_prototyping();
 
         // Initialize graphical command console stuff
@@ -58,13 +63,24 @@ namespace tyon
         if (console_s.match_found)
         {   console_s.match->text.text = g_ui->console_input; }
 
-        entity_tick_all( &g_ui->widgets, ui_widget_tick );
-        entity_tick_all( &g_ui->drawables, ui_drawable_tick );
-
         ui_tick_prototyping();
 
         if (ui_action_triggered( g_ui->command_console_open ))
         {   ui_console_open( &g_ui->console, !g_ui->console_input_on ); }
+
+        /* Update virtual cursor */
+        if (auto cursor = entity_search_name( &g_ui->widgets, "test_ui_cursor" ).match)
+        {
+            if (ui_action_triggered( g_ui->custom_cursor ))
+            {   bool_flip(cursor->inactive);
+                if (cursor->inactive == false) { SDL_HideCursor(); } else { SDL_ShowCursor(); }
+            }
+            cursor->transform.translation = ui_cursor_window_to_world( g_ui->input.mouse_window );
+            cursor->transform.translation.x = 100;
+        }
+
+        entity_tick_all( &g_ui->widgets, ui_widget_tick );
+        entity_tick_all( &g_ui->drawables, ui_drawable_tick );
 
         ui_tick_end();
     }
@@ -334,13 +350,13 @@ namespace tyon
         input->text.bounding_box = { 960.0, 720.0 };
         input->image_.draw_box.position = { 0.0, 0.0 };
 
-        auto* background_drawable = ui_drawable_create_box(
+        auto background = ui_drawable_create_box(
             "console_background", arg->root_widget, {960.0f, 720.0f}, 0, 10 );
-        background_drawable->widget = arg->root_widget;
-        background_drawable->color = 0x00000033;
-        arg->background_drawable = background_drawable->id;
+        background.drawable->widget = arg->root_widget;
+        background.drawable->color = 0x00000033;
+        arg->background_drawable = background.drawable->id;
         ui_drawable_init( input );
-        ui_drawable_init( background_drawable );
+        ui_drawable_init( background.drawable );
         // ui_wdiget_init( console_widget );
 
         return false;
@@ -357,9 +373,9 @@ namespace tyon
     }
 
     PROC ui_drawable_create_box(
-        fstring name, uid parent, v2_f32 size, v2_f32 position, i32 depth ) -> ui_drawable*
+        fstring name, uid parent, v2_f32 size, v2_f32 position, i32 depth ) -> ui_drawable_result
     {
-        ui_drawable* result = nullptr;
+        ui_drawable_result result;
 
         ui_drawable* box_drawable = entity_allocate<ui_drawable>( &g_ui->drawables );
         ui_widget* box_widget = entity_allocate<ui_widget>( &g_ui->widgets );
@@ -377,22 +393,26 @@ namespace tyon
         box_widget->transform.translation.z = position.y;
         box_widget->depth = 1000;
 
-        result = box_drawable;
+        result = { box_widget, box_drawable };
         return result;
     }
 
     PROC ui_init_prototyping() -> void
     {
+        auto cursor = ui_drawable_create_box( "test_ui_cursor", {}, 5.0f, 0, 0 );
+
+        cursor.widget->transform.translation.x = 20;
+        cursor.drawable->color = rgba_color::black;
         // ui_drawable_create_box(
             // "test_square_box", uid(), {200.0f, 400.0f}, 0, 10 );
 
         auto cube = ui_drawable_create_box(
-            "test_ui_cube", uid(), {200.0f, 200.0f}, 0, 200 );
-        cube->geometry.vertexes = geometry_cube( 100 );
-        auto cube_widget = entity_search_id( &g_ui->widgets, cube->widget ).match;
-        cube_widget->transform.translation.x = 1500;
-        cube_widget->transform.rotation.z = 0.125 * tau_;
-        cube_widget->transform.rotation.x = 0.125 * tau_;
+            "test_ui_cube", {}, {200.0f, 200.0f}, 0, 200 );
+        cube.drawable->geometry.vertexes = geometry_cube( 100 );
+        // auto cube_widget = entity_search_id( &g_ui->widgets, cube->widget ).match;
+        cube.widget->transform.translation.x = 1500;
+        cube.widget->transform.rotation.z = 0.125 * tau_;
+        cube.widget->transform.rotation.x = 0.125 * tau_;
 
 
         // SECTION: Create some text test
@@ -461,6 +481,7 @@ namespace tyon
     PROC ui_tick_prototyping() -> void
     {
         // Test code
+
         // g_render->draw_queue_image.push_tail( &g_ui->test_image );
 
         f32 mouse_x = 0.0f;
@@ -496,6 +517,18 @@ namespace tyon
         -> transform_3d
     {
         transform_3d result;
+        return result;
+    }
+
+    /** NOTE: Asumes SDL window coordinate system */
+    PROC ui_cursor_window_to_world( v2_f32 cursor ) -> v3_f32
+    {
+        v3_f32 result = {
+            0.0,
+            (cursor.x - g_sdl->main_window->size.x / 2),
+            -(cursor.y - g_sdl->main_window->size.y / 2),
+        };
+        TYON_LOG( "transformed cursor {}", result );
         return result;
     }
 

@@ -202,6 +202,7 @@ namespace tyon
                     g_render->ui_camera.sensor_size.y = f32(x_event.window.data2);
                     TYON_LOGF( "SDL Window resize event, new size: {}",
                                g_render->ui_camera.sensor_size );
+                    sdl_window_size_refresh();
                     break;
                 case SDL_EVENT_WINDOW_MOVED:
                     break;
