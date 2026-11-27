@@ -167,7 +167,9 @@ PROC mesh_init( mesh* arg ) -> fresult;
 
 PROC mesh_bounding_box_3d( mesh* arg ) -> box_3d;
 
-/** Find the extents of the pre-transformed mesh in screen camera coordinates */
+/** Find the extents of the pre-transformed mesh in screen camera coordinates
+    top-left origin X axis-aligned bounding box
+ */
 PROC mesh_bounding_box_2d( mesh* arg ) -> box_2d;
 
 }

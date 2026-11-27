@@ -23,6 +23,7 @@ namespace tyon
         g_ui->widgets.entities.change_allocation( 1000 );
         g_ui->drawables.entities.change_allocation( 1000 );
         g_ui->action_layers.entities.change_allocation( 1000 );
+        g_ui->frame.widgets_processed.change_allocation( 1000 );
 
         // SECTION: Initialize keybinds and actions
         ui_action_layer* text_input = entity_allocate( &g_ui->action_layers );
@@ -79,6 +80,8 @@ namespace tyon
             cursor->transform.translation.x = 100;
         }
 
+        // Widgets first to update transforms, then drawables
+        // NOTE:: Widgets have no data dependences on drawables at all
         entity_tick_all( &g_ui->widgets, ui_widget_tick );
         entity_tick_all( &g_ui->drawables, ui_drawable_tick );
 
@@ -195,10 +198,24 @@ namespace tyon
 
         // SECTION: New state processing
 
-        // TODO: Update this to transform the box through hierarchical
-        // transformations, not currently supported yet
-        // TODO: Add parent anchor support
         // TODO: Add origin anchor support
+        ui_widget_processed processed;
+        processed.id = arg->id;
+
+        i64 i_limit = g_ui->config.widget_hierarchy_max;
+        pointer<ui_widget> x_widget = arg;
+        // Top down and bottom up matrix transform construction should give the sam result
+        auto x_transform = matrix4_f32_identity();
+        for (i64 i=0; i<i_limit; ++i)
+        {
+            x_widget = entity_search_id( &g_ui->widgets, x_widget->parent ).match;
+            if (x_widget && x_widget->inherit_transform)
+            {
+                x_transform = x_transform * ui_anchor_transform_2d(
+                    x_widget->anchor, x_widget->bounding_box, x_widget->transform, x_transform );
+            }
+        }
+
         // ui_widget* parent = entity_search_id( g_ui->widgets, arg->parent ).match;
         // if (arg->parent.valid() && parent)
         // {
@@ -208,11 +225,12 @@ namespace tyon
         // {   TYON_ERRORF( "Failed to find parent for widget {} {}", arg->name, arg->parent );
         // }
 
-        box_2d box = arg->bounding_box;
+        box_2d box = ui_box_transform( arg->bounding_box, processed.world_transform );
         bool collision = ui_point_box_collision( g_ui->input.mouse_window, box.position, box.size );
         if (collision)
         {   TYON_LOGF( "Mouse collision with widget {} {}", arg->name, arg->id );
         }
+        g_ui->frame.widgets_processed.push_tail( processed );
     }
 
     PROC window_destroy( window* arg ) -> void
@@ -514,7 +532,7 @@ namespace tyon
     }
 
     PROC ui_anchor_transform_2d(
-        e_ui_anchor anchor, box_2d parent_bounds, transform_3d target, transform_3d parent )
+        e_ui_anchor anchor, box_2d parent_bounds, transform_3d target, matrix4_f32 parent )
         -> matrix4_f32
     {
         matrix4_f32 result = matrix4_f32_identity();
@@ -542,7 +560,7 @@ namespace tyon
                 shifted.translation += { 0.0, half_bounds.x, -half_bounds.y }; break;
             default: TYON_ERROR( "Gave invalid anchor value to transform_2d" );
         }
-        result = matrix_transform( shifted ) * matrix_transform( parent );
+        result = matrix_transform( shifted ) * parent;
         return result;
     }
 
@@ -558,4 +576,19 @@ namespace tyon
         return result;
     }
 
+    PROC ui_box_transform( box_2d box, matrix4_f32 transform ) -> box_2d
+    {
+        box_2d result;
+        auto half = box.size/2;
+        auto pos = box.position;
+        push_allocator _al1 = {g_thread->scratch};
+        array <v3_f32> aabb {
+            (transform * v4_f32 { 0.0, -half.x + pos.x, half.y + pos.y, 1.0 }).xyz(),
+            (transform * v4_f32 { 0.0, half.x + pos.x, half.y + pos.y, 1.0 }).xyz(),
+            (transform * v4_f32 { 0.0, -half.x + pos.x, -half.y + pos.y, 1.0 }).xyz(),
+            (transform * v4_f32 { 0.0, half.x + pos.x, -half.y + pos.y, 1.0 }).xyz(),
+        };
+        result = geometry_bounding_box_2d( aabb );
+        return result;
+    }
 }

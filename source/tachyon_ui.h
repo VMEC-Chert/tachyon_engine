@@ -283,6 +283,16 @@ struct ui_widget
     get_pin_position();
 };
 
+/** Minimized processed widget information contained only whats needed for
+ * rendering / Final Logic processing */
+struct ui_widget_processed
+{
+    // Referenced widget
+    uid id;
+    matrix4_f32 world_transform;
+    box_2d world_bounding_box;
+};
+
 struct ui_layout
 {
     array< entity_uid<ui_widget> > widgets;
@@ -359,6 +369,12 @@ struct ui_input_state
     v2_f32 mouse_scroll = 0;
 };
 
+struct ui_config
+{
+    constexpr static i32 widget_hierarchy_max = 100;
+    const f32 depth_constant = 10000.0;
+};
+
 /** A snapshot of data take at the start of a UI tick */
 struct ui_frame
 {
@@ -383,6 +399,7 @@ struct ui_frame
     f32 scroll_y = 0;
     // if scroll has been read this frame
     bool scroll_consumed = false;
+    array<ui_widget_processed> widgets_processed;
 };
 
 struct ui_context
@@ -420,6 +437,7 @@ struct ui_context
     fstring console_input;
 
     const f32 depth_constant = 10000.0;
+    ui_config config;
 };
 
 extern ui_context* g_ui;
@@ -494,10 +512,12 @@ PROC ui_init_prototyping() -> void;
 
 PROC ui_tick_prototyping() -> void;
 
-/** Gives a transform matrix based on the child anchored into a parent's local space */
-PROC ui_anchor_transform_2d( e_ui_anchor anchor, transform_3d target, transform_3d parent )
+/** Gives a transform matrix based on the child anchored into a parent's local space  */
+PROC ui_anchor_transform_2d( e_ui_anchor anchor, box_2d box, transform_3d target, matrix4_f32 parent )
     -> matrix4_f32;
 
 /** NOTE: Asumes SDL window coordinate system */
 PROC ui_cursor_window_to_world( v2_f32 cursor ) -> v3_f32;
+
+ PROC ui_box_transform( box_2d box, matrix4_f32 transform ) -> box_2d;
 }
