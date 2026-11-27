@@ -494,8 +494,9 @@ PROC ui_init_prototyping() -> void;
 
 PROC ui_tick_prototyping() -> void;
 
+/** Gives a transform matrix based on the child anchored into a parent's local space */
 PROC ui_anchor_transform_2d( e_ui_anchor anchor, transform_3d target, transform_3d parent )
-    -> transform_3d;
+    -> matrix4_f32;
 
 /** NOTE: Asumes SDL window coordinate system */
 PROC ui_cursor_window_to_world( v2_f32 cursor ) -> v3_f32;

@@ -513,10 +513,36 @@ namespace tyon
         }
     }
 
-    PROC ui_anchor_transform_2d( e_ui_anchor anchor, transform_3d target, transform_3d parent )
-        -> transform_3d
+    PROC ui_anchor_transform_2d(
+        e_ui_anchor anchor, box_2d parent_bounds, transform_3d target, transform_3d parent )
+        -> matrix4_f32
     {
-        transform_3d result;
+        matrix4_f32 result = matrix4_f32_identity();
+        // Shifted target transform
+        transform_3d shifted = target;
+        v2_f32 half_bounds = (parent_bounds.size / 2);
+        switch (anchor)
+        {
+            case e_ui_anchor::center: /* Unmodified */ break;
+            case e_ui_anchor::top_left:
+                shifted.translation += { 0.0, -half_bounds.x, half_bounds.y }; break;
+            case e_ui_anchor::top_center:
+                shifted.translation += { 0.0, 0.0, half_bounds.y }; break;
+            case e_ui_anchor::top_right:
+                shifted.translation += { 0.0, half_bounds.x, half_bounds.y }; break;
+            case e_ui_anchor::center_left:
+                shifted.translation += { 0.0, -half_bounds.x, 0.0 }; break;
+            case e_ui_anchor::center_right:
+                shifted.translation += { 0.0, half_bounds.x, 0.0 }; break;
+            case e_ui_anchor::bottom_left:
+                shifted.translation += { 0.0, -half_bounds.x, -half_bounds.y }; break;
+            case e_ui_anchor::bottom_center:
+                shifted.translation += { 0.0, 0.0, -half_bounds.y }; break;
+            case e_ui_anchor::bottom_right:
+                shifted.translation += { 0.0, half_bounds.x, -half_bounds.y }; break;
+            default: TYON_ERROR( "Gave invalid anchor value to transform_2d" );
+        }
+        result = matrix_transform( shifted ) * matrix_transform( parent );
         return result;
     }
 
