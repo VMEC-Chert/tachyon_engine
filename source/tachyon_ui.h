@@ -412,6 +412,7 @@ struct ui_context
     // SECTION: Actions
     uid command_console_open;
     uid custom_cursor;
+    uid mesh_debug_cycle;
 
     // SECTION: Other stuff
     /** Action layer */

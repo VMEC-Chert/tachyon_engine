@@ -41,6 +41,11 @@ namespace tyon
         custom_cursor.keyscan = SDL_SCANCODE_F2;
         g_ui->custom_cursor = ui_action_create( &custom_cursor );
 
+        ui_temp_action mesh_debug_cycle;
+        mesh_debug_cycle.name = "ui_mesh_debug_cycle";
+        mesh_debug_cycle.keyscan = SDL_SCANCODE_F3;
+        g_ui->mesh_debug_cycle = ui_action_create( &mesh_debug_cycle );
+
         ui_init_prototyping();
 
         // Initialize graphical command console stuff
@@ -68,6 +73,16 @@ namespace tyon
 
         if (ui_action_triggered( g_ui->command_console_open ))
         {   ui_console_open( &g_ui->console, !g_ui->console_input_on ); }
+
+        if (ui_action_triggered( g_ui->mesh_debug_cycle ))
+        {
+            e_vulkan_shader_debug mesh_cycle[] = {
+                e_vulkan_shader_debug::none, e_vulkan_shader_debug::vertex_weighted,
+                e_vulkan_shader_debug::triangle_mosaic
+            };
+            g_vulkan->mesh_debug_mode_cycle = (++g_vulkan->mesh_debug_mode_cycle % 3);
+            g_vulkan->mesh_debug_mode = mesh_cycle[ g_vulkan->mesh_debug_mode_cycle ];
+        }
 
         /* Update virtual cursor */
         if (auto cursor = entity_search_name( &g_ui->widgets, "test_ui_cursor" ).match)
@@ -218,8 +233,7 @@ namespace tyon
         }
         processed.world_transform = x_transform;
 
-        v2_f32 remapped_mouse = { g_ui->input.mouse_window.x + g_sdl->main_window->size.x,
-                                  g_ui->input.mouse_window.y + g_sdl->main_window->size.y, };
+        v2_f32 remapped_mouse = ui_cursor_window_to_world( g_ui->input.mouse_window ).xy();
         box_2d box = ui_box_transform( arg->bounding_box, processed.world_transform );
         bool collision = ui_point_box_collision( remapped_mouse, box.position, box.size );
         // TYON_LOGF(
