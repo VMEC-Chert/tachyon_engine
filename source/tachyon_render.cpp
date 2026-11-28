@@ -202,34 +202,4 @@ PROC mesh_init( mesh* arg ) -> fresult
     return true;
 }
 
-PROC mesh_bounding_box_3d( mesh* arg ) -> box_3d
-{
-    return {};
-}
-
-PROC mesh_bounding_box_2d( mesh* arg ) -> box_2d
-{
-    box_2d result;
-    f32 up = 0.0;
-    f32 down = 0.0;
-    f32 left = 0.0;
-    f32 right = 0.0;
-    // TODO: hardcoded for screen camera coordinates
-    arg->vertexes.map_procedure( [&] (v3_f32 a1) {
-        // Iterate over and find the furthest extents of the mesh
-        right = (a1.y > right ? a1.y : right);
-        left  = (a1.y < left  ? a1.y : left);
-        up    = (a1.z < up    ? a1.z : up);
-        down  = (a1.z > down  ? a1.z : down);
-    } );
-    f32 left_right_distance = (left - right);
-    f32 up_down_distance = (up - down);
-    // NOTE: Whatever you pick make sure you subtract from left argument of the distance calculation
-    result.size.x = absolute(left_right_distance);
-    result.size.y = absolute(up_down_distance);
-    result.position.x = (left - left_right_distance);
-    result.position.y = (up - up_down_distance);
-    return result;
-}
-
 }

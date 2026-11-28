@@ -175,7 +175,7 @@ namespace tyon
         {
             case e_ui_drawable::mesh:
             {
-                widget->bounding_box = mesh_bounding_box_2d( &arg->geometry );
+                widget->bounding_box = geometry_bounding_box_2d( arg->geometry.vertexes );
                 arg->geometry.base_color = arg->color;
 
                 // TODO: Construct transform from widget hierarchy
@@ -219,21 +219,26 @@ namespace tyon
 
         i64 i_limit = g_ui->config.widget_hierarchy_max;
         pointer<ui_widget> x_widget = arg;
+        pointer<ui_widget> x_parent = nullptr;
         // Top down and bottom up matrix transform construction should give the sam result
-        auto x_transform = matrix4_f32_identity();
+        auto x_transform = matrix_transform( arg->transform );
         for (i64 i=0; i<i_limit; ++i)
         {
             if (! x_widget) { break; }
-            x_widget = entity_search_id( &g_ui->widgets, x_widget->parent ).match;
-            if (x_widget && x_widget->inherit_transform)
-            {
-                x_transform = x_transform * ui_anchor_transform_2d(
-                    x_widget->anchor, x_widget->bounding_box, x_widget->transform, x_transform );
-            }
+            if (! x_widget->inherit_transform) { break; }
+
+            x_parent = entity_search_id( &g_ui->widgets, x_widget->parent ).match;
+            if (x_parent == nullptr) { break; }
+
+            x_transform = ui_anchor_transform_2d(
+                x_widget->anchor, x_parent->bounding_box, x_parent->transform, x_transform );
+            x_widget = x_parent;
         }
+        // bool no_parents = (arg->parent.valid() == false);
+        // processed.world_transform = (no_parents ? matrix_transform( arg->transform ) : x_transform);
         processed.world_transform = x_transform;
 
-        v2_f32 remapped_mouse = ui_cursor_window_to_world( g_ui->input.mouse_window ).xy();
+        v2_f32 remapped_mouse = ui_cursor_window_to_world( g_ui->input.mouse_window ).yz();
         box_2d box = ui_box_transform( arg->bounding_box, processed.world_transform );
         bool collision = ui_point_box_collision( remapped_mouse, box.position, box.size );
         // TYON_LOGF(
@@ -512,36 +517,6 @@ namespace tyon
     PROC ui_tick_prototyping() -> void
     {
         // Test code
-
-        // g_render->draw_queue_image.push_tail( &g_ui->test_image );
-
-        f32 mouse_x = 0.0f;
-        f32 mouse_y = 0.0f;
-        SDL_MouseButtonFlags flags = SDL_GetMouseState( &mouse_x, &mouse_y );
-        auto* widget = entity_search_id( &g_ui->widgets, g_ui->tmp_bar ).match;
-        auto* drawable = g_ui->drawables.entities.linear_search( [id = widget->id]( ui_drawable& arg )
-        {
-            return id == arg.widget;
-        } ).match;
-        // box_2d widget_bounds = mesh_bounding_box_2d( &drawable->geometry );
-        box_2d widget_bounds = widget->bounding_box;
-        v2_f32 remapped_mouse = { g_ui->input.mouse_window.x + g_sdl->main_window->size.x,
-                                  g_ui->input.mouse_window.y + g_sdl->main_window->size.y, };
-        bool collide = ui_point_box_collision( g_ui->input.mouse_window,
-                                               widget_bounds.position, widget_bounds.size );
-        if (drawable)
-        {
-            // TYON_LOG( "drawable_found" )
-            // TYON_LOGF( "Testing point collision Mouse: {} {} Box Position {} {} Box Size {} {}",
-            //            g_ui->input.mouse_window.x, g_ui->input.mouse_window.y,
-            //            widget_bounds.position.x, widget_bounds.position.y,
-            //            widget_bounds.size.x, widget_bounds.size.y );
-            if (collide)
-            {   TYON_LOG( "mouse hover" );
-                drawable->color = rgba_color::blue;
-            }
-            else { drawable->color = rgba_color::white; };
-        }
     }
 
     PROC ui_anchor_transform_2d(
@@ -585,7 +560,7 @@ namespace tyon
             (cursor.x - g_sdl->main_window->size.x / 2),
             -(cursor.y - g_sdl->main_window->size.y / 2),
         };
-        TYON_LOG( "transformed cursor {}", result );
+        // TYON_LOG( "transformed cursor {}", result );
         return result;
     }
 
