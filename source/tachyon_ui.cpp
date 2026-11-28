@@ -208,6 +208,7 @@ namespace tyon
         auto x_transform = matrix4_f32_identity();
         for (i64 i=0; i<i_limit; ++i)
         {
+            if (! x_widget) { break; }
             x_widget = entity_search_id( &g_ui->widgets, x_widget->parent ).match;
             if (x_widget && x_widget->inherit_transform)
             {
@@ -215,18 +216,16 @@ namespace tyon
                     x_widget->anchor, x_widget->bounding_box, x_widget->transform, x_transform );
             }
         }
+        processed.world_transform = x_transform;
 
-        // ui_widget* parent = entity_search_id( g_ui->widgets, arg->parent ).match;
-        // if (arg->parent.valid() && parent)
-        // {
-        //     ui_anchor_transform_2d( arg->transform, parent );
-        // }
-        // if (arg->parent.valid() && parent == false)
-        // {   TYON_ERRORF( "Failed to find parent for widget {} {}", arg->name, arg->parent );
-        // }
-
+        v2_f32 remapped_mouse = { g_ui->input.mouse_window.x + g_sdl->main_window->size.x,
+                                  g_ui->input.mouse_window.y + g_sdl->main_window->size.y, };
         box_2d box = ui_box_transform( arg->bounding_box, processed.world_transform );
-        bool collision = ui_point_box_collision( g_ui->input.mouse_window, box.position, box.size );
+        bool collision = ui_point_box_collision( remapped_mouse, box.position, box.size );
+        // TYON_LOGF(
+        //     "Mouse collision test with widget {} {} AABB pos: {}  size: {}",
+        //     arg->name, arg->id, box.position, box.size
+        // );
         if (collision)
         {   TYON_LOGF( "Mouse collision with widget {} {}", arg->name, arg->id );
         }
@@ -421,8 +420,8 @@ namespace tyon
 
         cursor.widget->transform.translation.x = 20;
         cursor.drawable->color = rgba_color::black;
-        // ui_drawable_create_box(
-            // "test_square_box", uid(), {200.0f, 400.0f}, 0, 10 );
+        ui_drawable_create_box(
+            "test_square_box", uid(), {200.0f, 400.0f}, 0, 10 );
 
         auto cube = ui_drawable_create_box(
             "test_ui_cube", {}, {200.0f, 200.0f}, 0, 200 );
