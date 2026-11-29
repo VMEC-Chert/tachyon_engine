@@ -292,6 +292,7 @@ struct ui_widget_processed
     matrix4_f32 world_transform;
     box_2d world_bounding_box;
     bool cursor_collision = true;
+    i64 depth = 0;
 };
 
 struct ui_layout
@@ -390,7 +391,12 @@ struct ui_frame
 
     time_monotonic tooltip_hover_time = time_now();
     v2_f32 cursor;
+    // TODO: Currently unused
     v2_f32 cursor_canvas;
+    /** Cursor remapped into center origin worldspace, does not carry depth */
+    v2_f32 cursor_world;
+    v3_f32 cursor_world_3d;
+
     f32 canvas_scale;
     v2_f32 canvas_position;
     v2_f32 canvas_origin = 0;
@@ -405,6 +411,27 @@ struct ui_frame
     uid cursor_target;
     uid cursor_target_down;
     v2_f32 cursor_target_down_position;
+    /** This is kind of a crude solution to the problem that you might have more
+        than 1 widget under the cursor, and you do not *always* want the top
+        one. Layer 0 would be the top one, and all others would be a lower one
+        in the stack. Collapsing on 0 means we don't have to store a bool for if
+        this value is used, we can just always use it clamped.
+
+        This is more relevant for developer/artist focused toolings. However, on
+        consideration, player/end-users who happen to be using creator-ish
+        tools, may also benefit from this.
+
+        The idea goes that if you collect the widgets that collide with the
+        cursor then sort them by depth, you can pick describe which widget is
+        your current target based on the depth, then clamp it. This has the
+        curious effect where if you return the cursor to the same position it
+        will pick the same widget in the stack by depth reguardless of how many
+        times you move the cursor off it.
+
+        It also doesn't affect cases where you move the cursor to a place with
+        only 1 collidable widget, since, when clamped, that would be the only
+        widget in the stack. */
+    uid cursor_target_layer = 0;
 };
 
 struct ui_context
@@ -418,7 +445,7 @@ struct ui_context
     uid command_console_open;
     uid custom_cursor;
     uid mesh_debug_cycle;
-    uid ui_widget_move;
+    uid widget_move;
 
     // SECTION: Other stuff
     /** Action layer */

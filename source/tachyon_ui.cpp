@@ -47,11 +47,10 @@ namespace tyon
         g_ui->mesh_debug_cycle = ui_action_create( &mesh_debug_cycle );
 
         ui_temp_action widget_move {
-            .name = "ui_widget_move"
+            .name = "ui_widget_move",
             .keyscan = SDL_SCANCODE_SPACE,
-            .hold = true,
         };
-        g_ui->widget_move = ui_action_create( widget_move );
+        g_ui->widget_move = ui_action_create( &widget_move );
 
         ui_init_prototyping();
 
@@ -104,9 +103,45 @@ namespace tyon
 
         // Widgets first to update transforms, then drawables
         // NOTE:: Widgets have no data dependences on drawables at all
+        g_ui->frame.cursor_world = ui_cursor_window_to_world( g_ui->input.mouse_window ).yz();
         entity_tick_all( &g_ui->widgets, ui_widget_tick );
         entity_tick_all( &g_ui->drawables, ui_drawable_tick );
 
+        // Post-Tick Input Handlings
+        ui_frame& frame = g_ui->frame;
+        std::sort( frame.widgets_processed.begin(), frame.widgets_processed.end(),
+                   []( ui_widget_processed& lhs, ui_widget_processed& rhs ) {
+                       bool lhs_higher = (lhs.depth < rhs.depth);
+                       bool depth_same = (lhs.depth == rhs.depth);
+                       i64 lhs_box_area = (lhs.world_bounding_box.size.x *
+                                           lhs.world_bounding_box.size.y);
+                       i64 rhs_box_area = (rhs.world_bounding_box.size.x *
+                                           rhs.world_bounding_box.size.y);
+                       bool lhs_box_smaller = (lhs_box_area < rhs_box_area);
+                       /** If we have the same depth we need some deterministic
+                           sorting algorithm alternative to make it intuitive,
+                           area is the current candidate.  Smaller boxes are
+                           ordered before (return false) as we assume the most
+                           precise cursor placement is the intentional on (vs
+                           all encompassing widgets like the screen that are
+                           ALWAYS hit. */
+                       return (depth_same ? lhs_box_smaller : lhs_higher);;
+                   } );
+        pointer<ui_widget_processed>  x_widget;
+        i64 i_limit_widgets = frame.widgets_processed.size();
+        bool cursor_collision = ui_action_triggered( g_ui->widget_move);
+        for (i64 i=0; i < i_limit_widgets; ++i)
+        {
+            // SECTION: Input handling
+            if (cursor_collision && cursor_collision)
+            {
+                bool first_down = frame.cursor_target.valid() == false;
+                if (first_down)
+                {   frame.cursor_target_down = x_widget->id;
+                    frame.cursor_target_down_position = frame.cursor_world;
+                }
+            }
+        }
         ui_tick_end();
     }
 
@@ -244,25 +279,18 @@ namespace tyon
         // bool no_parents = (arg->parent.valid() == false);
         // processed.world_transform = (no_parents ? matrix_transform( arg->transform ) : x_transform);
         processed.world_transform = x_transform;
+        processed.depth = arg->depth;
 
-        v2_f32 remapped_mouse = ui_cursor_window_to_world( g_ui->input.mouse_window ).yz();
+        v2_f32 remapped_mouse = g_ui->frame.cursor_world;
         box_2d box = ui_box_transform( arg->bounding_box, processed.world_transform );
         bool collision = ui_point_box_collision( remapped_mouse, box.position, box.size );
         // TYON_LOGF(
         //     "Mouse collision test with widget {} {} AABB pos: {}  size: {}",
         //     arg->name, arg->id, box.position, box.size
         // );
-        if (collisions_enabled && collision)
+        if (arg->collisions_enabled && collision)
         {   TYON_LOGF( "Mouse collision with widget {} {}", arg->name, arg->id );
             processed.cursor_collision = true;
-            if (ui_action_triggered( g_ui-> ui_widget_move))
-            {
-                bool first_down = g_ui->frame.cursor_target.valid() == false;
-                if (first_down)
-                {   g_ui->frame.cursor_target_down = widget;
-                    g_ui->frame.cursor_target_down_position = remapped_mouse;
-                }
-            }
         }
         g_ui->frame.widgets_processed.push_tail( processed );
     }
