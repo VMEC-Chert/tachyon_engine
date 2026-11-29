@@ -291,6 +291,7 @@ struct ui_widget_processed
     uid id;
     matrix4_f32 world_transform;
     box_2d world_bounding_box;
+    bool cursor_collision = true;
 };
 
 struct ui_layout
@@ -400,6 +401,10 @@ struct ui_frame
     // if scroll has been read this frame
     bool scroll_consumed = false;
     array<ui_widget_processed> widgets_processed;
+    /* Widget currently under the influence of the cursor*/
+    uid cursor_target;
+    uid cursor_target_down;
+    v2_f32 cursor_target_down_position;
 };
 
 struct ui_context
@@ -413,6 +418,7 @@ struct ui_context
     uid command_console_open;
     uid custom_cursor;
     uid mesh_debug_cycle;
+    uid ui_widget_move;
 
     // SECTION: Other stuff
     /** Action layer */

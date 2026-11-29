@@ -46,6 +46,13 @@ namespace tyon
         mesh_debug_cycle.keyscan = SDL_SCANCODE_F3;
         g_ui->mesh_debug_cycle = ui_action_create( &mesh_debug_cycle );
 
+        ui_temp_action widget_move {
+            .name = "ui_widget_move"
+            .keyscan = SDL_SCANCODE_SPACE,
+            .hold = true,
+        };
+        g_ui->widget_move = ui_action_create( widget_move );
+
         ui_init_prototyping();
 
         // Initialize graphical command console stuff
@@ -245,8 +252,17 @@ namespace tyon
         //     "Mouse collision test with widget {} {} AABB pos: {}  size: {}",
         //     arg->name, arg->id, box.position, box.size
         // );
-        if (collision)
+        if (collisions_enabled && collision)
         {   TYON_LOGF( "Mouse collision with widget {} {}", arg->name, arg->id );
+            processed.cursor_collision = true;
+            if (ui_action_triggered( g_ui-> ui_widget_move))
+            {
+                bool first_down = g_ui->frame.cursor_target.valid() == false;
+                if (first_down)
+                {   g_ui->frame.cursor_target_down = widget;
+                    g_ui->frame.cursor_target_down_position = remapped_mouse;
+                }
+            }
         }
         g_ui->frame.widgets_processed.push_tail( processed );
     }
