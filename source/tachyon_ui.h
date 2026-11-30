@@ -410,6 +410,8 @@ struct ui_frame
     /* Widget currently under the influence of the cursor*/
     uid cursor_target;
     uid cursor_target_down;
+    // index of 'widgets_processed' that has been determed as the "active" widget
+    i64 i_cursor_target;
     v2_f32 cursor_target_down_position;
     /** This is kind of a crude solution to the problem that you might have more
         than 1 widget under the cursor, and you do not *always* want the top
@@ -431,7 +433,7 @@ struct ui_frame
         It also doesn't affect cases where you move the cursor to a place with
         only 1 collidable widget, since, when clamped, that would be the only
         widget in the stack. */
-    uid cursor_target_layer = 0;
+    i64 cursor_target_layer = 0;
 };
 
 struct ui_context

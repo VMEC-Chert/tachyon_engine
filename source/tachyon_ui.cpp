@@ -127,20 +127,25 @@ namespace tyon
                            ALWAYS hit. */
                        return (depth_same ? lhs_box_smaller : lhs_higher);;
                    } );
-        pointer<ui_widget_processed>  x_widget;
+
         i64 i_limit_widgets = frame.widgets_processed.size();
-        bool cursor_collision = ui_action_triggered( g_ui->widget_move);
+        pointer<ui_widget_processed>  x_widget;
+        frame.i_cursor_target = std::clamp<i64>( frame.cursor_target_layer, 0, i_limit_widgets );
+        if (ui_action_triggered( g_ui->widget_move))
+        {
+            pointer<ui_widget_processed> collision_widget =
+                &frame.widgets_processed[ frame.i_cursor_target ];
+            TYON_LOGF( "Mouse collision with widget {} {}", "no_name", collision_widget->id );
+            bool first_down = frame.cursor_target.valid() == false;
+            if (first_down)
+            {   frame.cursor_target_down = x_widget->id;
+                frame.cursor_target_down_position = frame.cursor_world;
+            }
+        }
+
         for (i64 i=0; i < i_limit_widgets; ++i)
         {
             // SECTION: Input handling
-            if (cursor_collision && cursor_collision)
-            {
-                bool first_down = frame.cursor_target.valid() == false;
-                if (first_down)
-                {   frame.cursor_target_down = x_widget->id;
-                    frame.cursor_target_down_position = frame.cursor_world;
-                }
-            }
         }
         ui_tick_end();
     }
@@ -289,7 +294,8 @@ namespace tyon
         //     arg->name, arg->id, box.position, box.size
         // );
         if (arg->collisions_enabled && collision)
-        {   TYON_LOGF( "Mouse collision with widget {} {}", arg->name, arg->id );
+        {
+            // TYON_LOGF( "Mouse collision with widget {} {}", arg->name, arg->id );
             processed.cursor_collision = true;
         }
         g_ui->frame.widgets_processed.push_tail( processed );
