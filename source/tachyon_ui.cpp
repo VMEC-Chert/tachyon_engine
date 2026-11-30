@@ -44,6 +44,11 @@ namespace tyon
         mesh_debug_cycle.name = "ui_mesh_debug_cycle";
         mesh_debug_cycle.keyscan = SDL_SCANCODE_F3;
         g_ui->mesh_debug_cycle = ui_action_create( &mesh_debug_cycle );
+        ui_temp_action print_names {
+            .name = "entity_print_names",
+            .keyscan = SDL_SCANCODE_F12
+        };
+        g_ui->entity_print_names = ui_action_create( &print_names );
 
         ui_temp_action widget_move {
             .name = "ui_widget_move",
@@ -88,6 +93,14 @@ namespace tyon
             };
             g_vulkan->mesh_debug_mode_cycle = (++g_vulkan->mesh_debug_mode_cycle % 3);
             g_vulkan->mesh_debug_mode = mesh_cycle[ g_vulkan->mesh_debug_mode_cycle ];
+        }
+
+        if (ui_action_triggered( g_ui->entity_print_names ))
+        {
+            for (const auto& x : g_entity->names)
+            {
+                TYON_LOGF( "'name' {} : uuid {}", x.first, x.second );
+            }
         }
 
         /* Update virtual cursor */
@@ -552,6 +565,34 @@ namespace tyon
         return result;
     }
 
+    PROC ui_drawable_create_cube(
+        fstring name, uid parent, f32 width, v2_f32 position, i32 depth ) -> ui_drawable_result
+    {
+        ui_drawable_result result;
+
+        ui_drawable* box_drawable = entity_allocate<ui_drawable>( &g_ui->drawables );
+        ui_widget* box_widget = entity_allocate<ui_widget>( &g_ui->widgets );
+
+        box_drawable->name = name;
+        box_widget->name = name;
+        box_widget->parent = parent;
+        box_drawable->geometry = {
+            .name = name,
+            .vertexes = geometry_cube( width )
+        };
+        box_drawable->type = e_ui_drawable::mesh;
+        box_drawable->widget = box_widget->id;
+        box_widget->transform.translation.y = position.x;
+        box_widget->transform.translation.z = position.y;
+        box_widget->depth = 1000;
+
+        result = { box_widget, box_drawable };
+        entity_register_name( result.drawable->id, name );
+        entity_register_name( result.widget->id, name );
+        ui_drawable_init( result.drawable );
+        return result;
+    }
+
     PROC ui_init_prototyping() -> void
     {
         auto cursor = ui_drawable_create_box( "test_ui_cursor", {}, 5.0f, 0, 0 );
@@ -562,12 +603,10 @@ namespace tyon
             "test_square_box", uid(), {400.0f, 400.0f}, 0, 10 );
         test_box.widget->inactive = false;
 
-        auto cube = ui_drawable_create_box(
-            "test_ui_cube", {}, {200.0f, 200.0f}, 0, 200 );
-        cube.drawable->geometry.vertexes = geometry_cube( 100 );
-        // auto cube_widget = entity_search_id( &g_ui->widgets, cube->widget ).match;
-        cube.widget->transform.rotation.z = 0.125 * tau_;
-        cube.widget->transform.rotation.x = 0.125 * tau_;
+        auto cube = ui_drawable_create_cube(
+            "test_ui_cube", {}, 200.f, 0, 200 );
+        cube.widget->transform.rotation.z = 1./8. * tau_;
+        cube.widget->transform.rotation.x = 1./8. * tau_;
 
 
         // SECTION: Create some text test

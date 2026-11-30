@@ -464,6 +464,7 @@ struct ui_context
     uid custom_cursor;
     uid mesh_debug_cycle;
     uid widget_move;
+    uid entity_print_names;
 
     // SECTION: Other stuff
     /** Action layer */
@@ -558,6 +559,9 @@ struct ui_drawable_result
  of a frame */
 PROC ui_drawable_create_box(
     fstring name, uid parent, v2_f32 size, v2_f32 position, i32 depth ) -> ui_drawable_result;
+
+PROC ui_drawable_create_cube(
+        fstring name, uid parent, f32 width, v2_f32 position, i32 depth ) -> ui_drawable_result;
 
 /** Run unimport code that initializes self-testing data like simple boxes */
 PROC ui_init_prototyping() -> void;
