@@ -156,19 +156,19 @@ namespace tyon
             {
                 pointer<ui_widget> real_widget =
                     entity_search_id( &g_ui->widgets, collision_widget->id ).match;
-                TYON_LOGF( "Mouse collision with widget {} {}",
-                           real_widget->name, real_widget->id );
-                    frame.cursor_target_down = collision_widget->id;
-                    frame.cursor_target_down_position = frame.cursor_world;
-                    frame.cursor_target_original_transform = real_widget->transform;
-                    TYON_LOGF( "Widget move action first_down start",
-                               frame.cursor_target_original_transform.translation );
+                // TYON_LOGF( "Mouse collision with widget {} {}",
+                // real_widget->name, real_widget->id );
+                frame.cursor_target_down = collision_widget->id;
+                frame.cursor_target_down_position = frame.cursor_world;
+                frame.cursor_target_original_transform = real_widget->transform;
+                // TYON_LOGF( "Widget move action first_down start",
+                // frame.cursor_target_original_transform.translation );
             }
         }
 
         bool widget_selected_mode = frame.cursor_target_down.valid();
-        TYON_LOGF( "widget_selected_mode {} uuid {} widget move action {} ",
-        widget_selected_mode, frame.cursor_target_down.valid(), widget_move_triggered )
+        // TYON_LOGF( "widget_selected_mode {} uuid {} widget move action {} ",
+                   // widget_selected_mode, frame.cursor_target_down.valid(), widget_move_triggered );
         if (widget_move_triggered && widget_selected_mode)
         {
             // static auto break_timer = time_periodic{ 2s };
@@ -183,9 +183,12 @@ namespace tyon
             v2_f32 cursor_delta = frame.cursor_world - frame.cursor_target_down_position;
             v2_f32 new_pos = frame.cursor_target_original_transform.translation.yz() + cursor_delta;
             real_widget->transform.translation = { 0.0, new_pos.x, new_pos.y };
-            TYON_LOGF( "Widget moved to new target_down_pos {} down_pos_old {}, pos {} move_delta {} cursor_world {}",
-                       frame.cursor_target_down_position, g_ui->frame_prev.cursor_target_down_position,
-                       new_pos, cursor_delta, frame.cursor_world );
+            // TYON_LOGF(
+                // "Widget moved to new target_down_pos {} down_pos_old {}"
+                // "pos {} move_delta {} cursor_world {}",
+                // frame.cursor_target_down_position, g_ui->frame_prev.cursor_target_down_position,
+                // new_pos, cursor_delta, frame.cursor_world
+            // );
         }
         else if (widget_selected_mode)
         {
@@ -194,7 +197,7 @@ namespace tyon
             frame.cursor_target_down = uid{};
             frame.i_cursor_target = {};
             frame.cursor_target_layer = 0;
-            TYON_LOG( "Cleared widget selection state" );
+            // TYON_LOG( "Cleared widget selection state" );
         }
 
         pointer<ui_widget_processed>  x_widget;
