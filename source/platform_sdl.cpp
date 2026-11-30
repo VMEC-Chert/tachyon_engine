@@ -111,6 +111,8 @@ namespace tyon
 
         sdl_window& platform_window = g_sdl->windows.push_tail({});
         arg->id = uuid_generate();
+        entity_register_name( arg->id, arg->name );
+
         platform_window.id = arg->id;
 
         // TODO: Temporarily hardcoded to Vulkan window type
@@ -381,6 +383,7 @@ namespace tyon
             .window_close = sdl_window_close,
             .vulkan_surface_create = sdl_vulkan_surface_create
         };
+        entity_register_name( result.id, result.name );
         return result;
     }
 

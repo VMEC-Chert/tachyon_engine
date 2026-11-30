@@ -189,6 +189,7 @@ PROC mesh_init( mesh* arg ) -> fresult
     }
 
     arg->id = uuid_generate();
+    entity_register_name( arg->id, arg->name );
     arg->faces_n = limit<i32>( arg->vertexes.size() / 3 );
     arg->vertexes_n = limit<i32>( arg->vertexes.size() );
     arg->vertex_indexes_n = limit<i32>( arg->vertex_indexes.size() );

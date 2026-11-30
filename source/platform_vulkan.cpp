@@ -323,6 +323,7 @@ PROC vulkan_shader_init( vulkan_shader* arg ) -> fresult
     }
 
     arg->id = uuid_generate();
+    entity_register_name( arg->id, arg->name );
 
     VkShaderModuleCreateInfo shader_args{};
     shader_args.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
@@ -365,6 +366,7 @@ PROC vulkan_pipeline_mesh_init( vulkan_pipeline* arg ) -> fresult
     }
 
     arg->id = uuid_generate();
+    entity_register_name( arg->id, arg->name );
     if (arg->swapchain == nullptr)
     {   VULKAN_LOGF( "No swapchain provided to pipeline '{}', using global swapchain", arg->name );
         arg->swapchain = &g_vulkan->swapchain;
@@ -1011,6 +1013,7 @@ PROC vulkan_swapchain_init( vulkan_swapchain* arg, VkSwapchainKHR reuse_swapchai
     ERROR_GUARD( arg->initialized == false, "Called init on an already initialized swapchain" );
     auto self = g_vulkan;
     arg->id = uuid_generate();
+    entity_register_name( arg->id, arg->name );
 
     VkAllocationCallbacks allocator = vulkan_allocator_create_callbacks(
         g_vulkan->allocator );
@@ -1378,6 +1381,7 @@ PROC vulkan_buffer_create(
     VULKAN_LOGF( "Created buffer: '{}' size: {} Usage Flags: {}",
                  name, size, string_VkBufferUsageFlags(type) );
     result.id = uuid_generate(); // Valid objects have a non-zero UUID
+    entity_register_name( result.id, result.name );
     vulkan_label_object( (u64)result.buffer, VK_OBJECT_TYPE_BUFFER, name );
     g_vulkan->buffers.push_tail( result );
 
@@ -2258,6 +2262,7 @@ PROC vulkan_image_init( render_image* arg ) -> monad<vulkan_image*>
                          arg->name + "_image_view");
 
     image->id = uuid_generate();
+    entity_register_name( arg->id, arg->name );
     VULKAN_LOGF( "Intialized render image '{}' with id {}", arg->name, arg->id );
     result = { image, suballocate_ok };
     return result;
