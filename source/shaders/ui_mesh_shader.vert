@@ -151,7 +151,7 @@ void main()
 
     vertex = projection * cam * world * local * vertex;
     // UI mesh shaders should stage on screen, put it back a bit so it doesn't fall off the screen
-    vertex.z += max( vertex.z, 0.1 );
+    vertex.z = max( vertex.z, 0.0 );
     gl_Position = vertex;
     // NOTE: Perspective divide is done automatically by the shader pipeline
 

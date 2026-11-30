@@ -113,7 +113,8 @@ struct ui_temp_action
     SDL_Scancode keyscan = SDL_SCANCODE_UNKNOWN;
     /** When action is triggered it will stay triggered until state is released
 
-     NOTE: Usually a keypress release */
+     NOTE: Usually a keypress release
+     NOTE: This is poorly named, it behaves more like "hold" when toggle_state is on */
     bool toggle_state = false;
     i32 mouse_trigger_clicks = 0;
     /** This is mouse button index */

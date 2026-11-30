@@ -48,6 +48,7 @@ namespace tyon
         ui_temp_action widget_move {
             .name = "ui_widget_move",
             .keyscan = SDL_SCANCODE_SPACE,
+            .toggle_state = true
         };
         g_ui->widget_move = ui_action_create( &widget_move );
 
@@ -157,16 +158,25 @@ namespace tyon
         }
 
         bool widget_selected_mode = frame.cursor_target_down.valid();
+        TYON_LOGF( "widget_selected_mode {} uuid {} widget move action {} ",
+        widget_selected_mode, frame.cursor_target_down.valid(), widget_move_triggered )
         if (widget_move_triggered && widget_selected_mode)
         {
+            // static auto break_timer = time_periodic{ 2s };
+            // if (break_timer) { TYON_BREAK(); }
             pointer<ui_widget> real_widget =
                 entity_search_id( &g_ui->widgets, frame.cursor_target_down ).match;
             // TODO: Will break with scaling / deep nestwork hierarhy due to
             // not reverse transforming the cursor back into local space
-            auto cursor_delta = frame.cursor_world - frame.cursor_target_down_position;
-            v2_f32 new_pos = real_widget->transform.translation.yz() + cursor_delta;
+
+            // NOTE: Find the difference between action start and current cursor
+            // and recombine it with the original transform
+            v2_f32 cursor_delta = frame.cursor_world - frame.cursor_target_down_position;
+            v2_f32 new_pos = frame.cursor_target_original_transform.translation.yz() + cursor_delta;
             real_widget->transform.translation = { 0.0, new_pos.x, new_pos.y };
-            TYON_LOGF( "Widget moved to new pos {} move_delta", new_pos, cursor_delta );
+            TYON_LOGF( "Widget moved to new target_down_pos {} down_pos_old {}, pos {} move_delta {} cursor_world {}",
+                       frame.cursor_target_down_position, g_ui->frame_prev.cursor_target_down_position,
+                       new_pos, cursor_delta, frame.cursor_world );
         }
         else if (widget_selected_mode)
         {
@@ -175,6 +185,7 @@ namespace tyon
             frame.cursor_target_down = uid{};
             frame.i_cursor_target = {};
             frame.cursor_target_layer = 0;
+            TYON_LOG( "Cleared widget selection state" );
         }
 
         pointer<ui_widget_processed>  x_widget;
@@ -217,6 +228,7 @@ namespace tyon
         frame.i_cursor_target = frame_prev.i_cursor_target;
         frame.cursor_target_layer = frame_prev.cursor_target_layer;
         frame.cursor_target_original_transform = frame_prev.cursor_target_original_transform;
+        frame.cursor_target_down_position = frame_prev.cursor_target_down_position;
     }
 
     PROC ui_tick_end() -> void
@@ -453,6 +465,8 @@ namespace tyon
             if (action == arg.id && arg.triggered)
             {   result_triggered = true;
 
+                // NOTE: This function makes no sense, toggle_state is like "hold state"
+                // rather than "toggle state", its only a toggle in the send of commands
                 // This function does not transition state if it's a toggle state
                 // NOTE: Don't log toggle stage actions, on transitions, its juts noisy
                 if (arg.toggle_state == false)
@@ -543,7 +557,7 @@ namespace tyon
         cursor.drawable->color = rgba_color::black;
         auto test_box = ui_drawable_create_box(
             "test_square_box", uid(), {200.0f, 400.0f}, 0, 10 );
-        test.box.widget.inactive = true;
+        test_box.widget->inactive = true;
 
         auto cube = ui_drawable_create_box(
             "test_ui_cube", {}, {200.0f, 200.0f}, 0, 200 );
