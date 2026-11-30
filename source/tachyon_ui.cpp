@@ -130,29 +130,40 @@ namespace tyon
         std::sort( frame.widget_cursor_collisions.begin(), frame.widget_cursor_collisions.end(),
                    depth_importance_comparator );
 
+        bool collisions_exist = (frame.widget_cursor_collisions.size() > 0);
         i64 i_limit_widgets = frame.widgets_processed.size();
         frame.i_cursor_target = std::clamp<i64>( frame.cursor_target_layer, 0, i_limit_widgets );
-        bool collisions_exist = (frame.widget_cursor_collisions.size() > 0);
-        if (collisions_exist && ui_action_triggered( g_ui->widget_move))
+
+        if (collisions_exist)
         {
             pointer<ui_widget_processed> collision_widget =
                 &frame.widget_cursor_collisions[ frame.i_cursor_target ];
-            TYON_LOGF( "Mouse collision with widget {} {}", "no_name", collision_widget->id );
-            bool first_down = frame.cursor_target.valid() == false;
-            pointer<ui_widget> real_widget =
-                entity_search_id( &g_ui->widgets, collision_widget->id ).match;
-            if (first_down)
-            {   frame.cursor_target_down = collision_widget->id;
-                frame.cursor_target_down_position = frame.cursor_world;
-                frame.cursor_target_original_transform = real_widget->transform;
-            }
-            else
+            frame.cursor_target = collision_widget->id;
+
+            if (ui_action_triggered( g_ui->widget_move))
             {
-                // TODO: Will break with scaling / deep nestwork hierarhy due to
-                // not reverse transforming the cursor back into local space
-                auto cursor_delta = frame.cursor_world - frame.cursor_target_down_position;
-                v2_f32 new_pos = real_widget->transform.translation.yz() + cursor_delta;
-                real_widget->transform.translation = { 0.0, new_pos.x, new_pos.y };
+                bool first_down = frame.cursor_target_down.valid() == false;
+                pointer<ui_widget> real_widget =
+                entity_search_id( &g_ui->widgets, collision_widget->id ).match;
+                TYON_LOGF( "Mouse collision with widget {} {}",
+                           real_widget->name, real_widget->id );
+                if (first_down)
+                {
+                    frame.cursor_target_down = collision_widget->id;
+                    frame.cursor_target_down_position = frame.cursor_world;
+                    frame.cursor_target_original_transform = real_widget->transform;
+                    TYON_LOGF( "Widget move action first_down start",
+                               frame.cursor_target_original_transform.translation );
+                }
+                else
+                {
+                    // TODO: Will break with scaling / deep nestwork hierarhy due to
+                    // not reverse transforming the cursor back into local space
+                    auto cursor_delta = frame.cursor_world - frame.cursor_target_down_position;
+                    v2_f32 new_pos = real_widget->transform.translation.yz() + cursor_delta;
+                    real_widget->transform.translation = { 0.0, new_pos.x, new_pos.y };
+                    TYON_LOGF( "Widget moved to new pos {} move_delta", new_pos, cursor_delta );
+                }
             }
         }
 
@@ -174,6 +185,7 @@ namespace tyon
     {
         PROFILE_SCOPE_FUNCTION();
         // Copy state to old frame
+        g_ui->frame_prev = g_ui->frame;
         g_ui->frame_prev.input = g_ui->input;
         // Reset State
         g_ui->frame.input = {};
@@ -182,9 +194,19 @@ namespace tyon
         g_ui->input.mouse_window = g_ui->frame_prev.input.mouse_window;
         g_ui->frame.input = g_ui->input;
         g_ui->frame = {};
+
+        // SECTION: Copy long-llife state from old frame and re-setup frame
         push_allocator _al1( g_thread->scratch );
         g_ui->frame.widgets_processed.change_allocation( 1000 );
         g_ui->frame.widget_cursor_collisions.change_allocation( 20 );
+
+        auto& frame = g_ui->frame;
+        auto& frame_prev = g_ui->frame_prev;
+        frame.cursor_target = frame_prev.cursor_target;
+        frame.cursor_target_down = frame_prev.cursor_target_down;
+        frame.i_cursor_target = frame_prev.i_cursor_target;
+        frame.cursor_target_layer = frame_prev.cursor_target_layer;
+        frame.cursor_target_original_transform = frame_prev.cursor_target_original_transform;
     }
 
     PROC ui_tick_end() -> void

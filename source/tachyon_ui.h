@@ -410,6 +410,7 @@ struct ui_frame
     array<ui_widget_processed> widget_cursor_collisions;
     /* Widget currently under the influence of the cursor*/
     uid cursor_target;
+    /** Widget actively selected by action, like a move */
     uid cursor_target_down;
     // index of 'widgets_processed' that has been determed as the "active" widget
     i64 i_cursor_target;
