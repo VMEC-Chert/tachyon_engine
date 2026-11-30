@@ -98,7 +98,6 @@ namespace tyon
                 if (cursor->inactive == false) { SDL_HideCursor(); } else { SDL_ShowCursor(); }
             }
             cursor->transform.translation = ui_cursor_window_to_world( g_ui->input.mouse_window );
-            cursor->transform.translation.x = 100;
         }
 
         // Widgets first to update transforms, then drawables
@@ -236,7 +235,7 @@ namespace tyon
         PROFILE_SCOPE_FUNCTION();
     }
 
-    PROC ui_drawable_init( ui_drawable* arg ) -> fresult
+    PROC ui_drawable_init( ui_drawable* arg, fstring name ) -> fresult
     {
         if (arg->widget.valid() == false)
         {   TYON_ERROR( "Drawable has no associated widget, did you forget to set it?" );
@@ -252,6 +251,7 @@ namespace tyon
         // this interface but images have no associated resource so it's not
         // important right now?
         arg->image_.id = uuid_generate();
+        entity_register_name( arg->id, name );
 
         return false;
     }
@@ -351,6 +351,7 @@ namespace tyon
         v2_f32 remapped_mouse = g_ui->frame.cursor_world;
         box_2d box = ui_box_transform( arg->bounding_box, processed.world_transform );
         bool collision = ui_point_box_collision( remapped_mouse, box.position, box.size );
+        processed.world_bounding_box = box;
         // TYON_LOGF(
         //     "Mouse collision test with widget {} {} AABB pos: {}  size: {}",
         //     arg->name, arg->id, box.position, box.size
@@ -545,6 +546,9 @@ namespace tyon
         box_widget->depth = 1000;
 
         result = { box_widget, box_drawable };
+        entity_register_name( result.drawable->id, name );
+        entity_register_name( result.widget->id, name );
+        ui_drawable_init( result.drawable );
         return result;
     }
 
@@ -552,18 +556,16 @@ namespace tyon
     {
         auto cursor = ui_drawable_create_box( "test_ui_cursor", {}, 5.0f, 0, 0 );
 
-        cursor.widget->transform.translation.x = 20;
         cursor.widget->collisions_enabled = false;
         cursor.drawable->color = rgba_color::black;
         auto test_box = ui_drawable_create_box(
-            "test_square_box", uid(), {200.0f, 400.0f}, 0, 10 );
-        test_box.widget->inactive = true;
+            "test_square_box", uid(), {400.0f, 400.0f}, 0, 10 );
+        test_box.widget->inactive = false;
 
         auto cube = ui_drawable_create_box(
             "test_ui_cube", {}, {200.0f, 200.0f}, 0, 200 );
         cube.drawable->geometry.vertexes = geometry_cube( 100 );
         // auto cube_widget = entity_search_id( &g_ui->widgets, cube->widget ).match;
-        cube.widget->transform.translation.x = 1500;
         cube.widget->transform.rotation.z = 0.125 * tau_;
         cube.widget->transform.rotation.x = 0.125 * tau_;
 

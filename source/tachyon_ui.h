@@ -511,7 +511,7 @@ PROC ui_destroy() -> void;
 PROC ui_tick_start() -> void;
 PROC ui_tick_end() -> void;
 
-PROC ui_drawable_init( ui_drawable* arg ) -> fresult;
+PROC ui_drawable_init( ui_drawable* arg, fstring name = "unnamed" ) -> fresult;
 PROC ui_drawable_destroy( ui_drawable* arg ) -> void;
 PROC ui_drawable_tick( ui_drawable* arg ) -> void;
 
