@@ -377,9 +377,21 @@ struct ui_config
     const f32 depth_constant = 10000.0;
 };
 
-/** A snapshot of data take at the start of a UI tick */
+struct ui_select_state
+{
+};
+
+/** Temporary data but carried between frames */
+struct ui_state
+{
+    ui_select_state select;
+};
+
+/** A snapshot of state take at the start of a UI tick
+    NOTE: Everything not stored in ui_frame.state will be deleted at the start of each frame */
 struct ui_frame
 {
+    ui_state state;
     ui_input_state input;
     vector<u8> scancode_states;
     vector<u8> scancode_single_press;

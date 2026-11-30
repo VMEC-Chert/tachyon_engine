@@ -133,6 +133,7 @@ namespace tyon
         bool collisions_exist = (frame.widget_cursor_collisions.size() > 0);
         i64 i_limit_widgets = frame.widgets_processed.size();
         frame.i_cursor_target = std::clamp<i64>( frame.cursor_target_layer, 0, i_limit_widgets );
+        bool widget_move_triggered = ui_action_triggered( g_ui->widget_move);
 
         if (collisions_exist)
         {
@@ -140,37 +141,46 @@ namespace tyon
                 &frame.widget_cursor_collisions[ frame.i_cursor_target ];
             frame.cursor_target = collision_widget->id;
 
-            if (ui_action_triggered( g_ui->widget_move))
+            bool first_down = frame.cursor_target_down.valid() == false;
+            if (widget_move_triggered && first_down)
             {
-                bool first_down = frame.cursor_target_down.valid() == false;
                 pointer<ui_widget> real_widget =
-                entity_search_id( &g_ui->widgets, collision_widget->id ).match;
+                    entity_search_id( &g_ui->widgets, collision_widget->id ).match;
                 TYON_LOGF( "Mouse collision with widget {} {}",
                            real_widget->name, real_widget->id );
-                if (first_down)
-                {
                     frame.cursor_target_down = collision_widget->id;
                     frame.cursor_target_down_position = frame.cursor_world;
                     frame.cursor_target_original_transform = real_widget->transform;
                     TYON_LOGF( "Widget move action first_down start",
                                frame.cursor_target_original_transform.translation );
-                }
-                else
-                {
-                    // TODO: Will break with scaling / deep nestwork hierarhy due to
-                    // not reverse transforming the cursor back into local space
-                    auto cursor_delta = frame.cursor_world - frame.cursor_target_down_position;
-                    v2_f32 new_pos = real_widget->transform.translation.yz() + cursor_delta;
-                    real_widget->transform.translation = { 0.0, new_pos.x, new_pos.y };
-                    TYON_LOGF( "Widget moved to new pos {} move_delta", new_pos, cursor_delta );
-                }
             }
+        }
+
+        bool widget_selected_mode = frame.cursor_target_down.valid();
+        if (widget_move_triggered && widget_selected_mode)
+        {
+            pointer<ui_widget> real_widget =
+                entity_search_id( &g_ui->widgets, frame.cursor_target_down ).match;
+            // TODO: Will break with scaling / deep nestwork hierarhy due to
+            // not reverse transforming the cursor back into local space
+            auto cursor_delta = frame.cursor_world - frame.cursor_target_down_position;
+            v2_f32 new_pos = real_widget->transform.translation.yz() + cursor_delta;
+            real_widget->transform.translation = { 0.0, new_pos.x, new_pos.y };
+            TYON_LOGF( "Widget moved to new pos {} move_delta", new_pos, cursor_delta );
+        }
+        else if (widget_selected_mode)
+        {
+            // Move triggered must have ended, reset state
+            frame.cursor_target = uid{};
+            frame.cursor_target_down = uid{};
+            frame.i_cursor_target = {};
+            frame.cursor_target_layer = 0;
         }
 
         pointer<ui_widget_processed>  x_widget;
         for (i64 i=0; i < i_limit_widgets; ++i)
         {
-            // SECTION: Input handling
+            // TODO: Non-Input Handling
         }
         ui_tick_end();
     }
@@ -531,8 +541,9 @@ namespace tyon
         cursor.widget->transform.translation.x = 20;
         cursor.widget->collisions_enabled = false;
         cursor.drawable->color = rgba_color::black;
-        ui_drawable_create_box(
+        auto test_box = ui_drawable_create_box(
             "test_square_box", uid(), {200.0f, 400.0f}, 0, 10 );
+        test.box.widget.inactive = true;
 
         auto cube = ui_drawable_create_box(
             "test_ui_cube", {}, {200.0f, 200.0f}, 0, 200 );
