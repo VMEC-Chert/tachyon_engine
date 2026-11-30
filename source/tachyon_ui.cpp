@@ -23,7 +23,6 @@ namespace tyon
         g_ui->widgets.entities.change_allocation( 1000 );
         g_ui->drawables.entities.change_allocation( 1000 );
         g_ui->action_layers.entities.change_allocation( 1000 );
-        g_ui->frame.widgets_processed.change_allocation( 1000 );
 
         // SECTION: Initialize keybinds and actions
         ui_action_layer* text_input = entity_allocate( &g_ui->action_layers );
@@ -109,40 +108,55 @@ namespace tyon
 
         // Post-Tick Input Handlings
         ui_frame& frame = g_ui->frame;
+        auto depth_importance_comparator = []( ui_widget_processed& lhs, ui_widget_processed& rhs ) {
+            bool lhs_higher = (lhs.depth < rhs.depth);
+            bool depth_same = (lhs.depth == rhs.depth);
+            i64 lhs_box_area = (lhs.world_bounding_box.size.x *
+                                lhs.world_bounding_box.size.y);
+            i64 rhs_box_area = (rhs.world_bounding_box.size.x *
+                                rhs.world_bounding_box.size.y);
+            bool lhs_box_smaller = (lhs_box_area < rhs_box_area);
+            /** If we have the same depth we need some deterministic
+                sorting algorithm alternative to make it intuitive,
+                area is the current candidate.  Smaller boxes are
+                ordered before (return false) as we assume the most
+                precise cursor placement is the intentional on (vs
+                all encompassing widgets like the screen that are
+                ALWAYS hit. */
+            return (depth_same ? lhs_box_smaller : lhs_higher);;
+        };
         std::sort( frame.widgets_processed.begin(), frame.widgets_processed.end(),
-                   []( ui_widget_processed& lhs, ui_widget_processed& rhs ) {
-                       bool lhs_higher = (lhs.depth < rhs.depth);
-                       bool depth_same = (lhs.depth == rhs.depth);
-                       i64 lhs_box_area = (lhs.world_bounding_box.size.x *
-                                           lhs.world_bounding_box.size.y);
-                       i64 rhs_box_area = (rhs.world_bounding_box.size.x *
-                                           rhs.world_bounding_box.size.y);
-                       bool lhs_box_smaller = (lhs_box_area < rhs_box_area);
-                       /** If we have the same depth we need some deterministic
-                           sorting algorithm alternative to make it intuitive,
-                           area is the current candidate.  Smaller boxes are
-                           ordered before (return false) as we assume the most
-                           precise cursor placement is the intentional on (vs
-                           all encompassing widgets like the screen that are
-                           ALWAYS hit. */
-                       return (depth_same ? lhs_box_smaller : lhs_higher);;
-                   } );
+                   depth_importance_comparator );
+        std::sort( frame.widget_cursor_collisions.begin(), frame.widget_cursor_collisions.end(),
+                   depth_importance_comparator );
 
         i64 i_limit_widgets = frame.widgets_processed.size();
-        pointer<ui_widget_processed>  x_widget;
         frame.i_cursor_target = std::clamp<i64>( frame.cursor_target_layer, 0, i_limit_widgets );
-        if (ui_action_triggered( g_ui->widget_move))
+        bool collisions_exist = (frame.widget_cursor_collisions.size() > 0);
+        if (collisions_exist && ui_action_triggered( g_ui->widget_move))
         {
             pointer<ui_widget_processed> collision_widget =
-                &frame.widgets_processed[ frame.i_cursor_target ];
+                &frame.widget_cursor_collisions[ frame.i_cursor_target ];
             TYON_LOGF( "Mouse collision with widget {} {}", "no_name", collision_widget->id );
             bool first_down = frame.cursor_target.valid() == false;
+            pointer<ui_widget> real_widget =
+                entity_search_id( &g_ui->widgets, collision_widget->id ).match;
             if (first_down)
-            {   frame.cursor_target_down = x_widget->id;
+            {   frame.cursor_target_down = collision_widget->id;
                 frame.cursor_target_down_position = frame.cursor_world;
+                frame.cursor_target_original_transform = real_widget->transform;
+            }
+            else
+            {
+                // TODO: Will break with scaling / deep nestwork hierarhy due to
+                // not reverse transforming the cursor back into local space
+                auto cursor_delta = frame.cursor_world - frame.cursor_target_down_position;
+                v2_f32 new_pos = real_widget->transform.translation.yz() + cursor_delta;
+                real_widget->transform.translation = { 0.0, new_pos.x, new_pos.y };
             }
         }
 
+        pointer<ui_widget_processed>  x_widget;
         for (i64 i=0; i < i_limit_widgets; ++i)
         {
             // SECTION: Input handling
@@ -167,6 +181,10 @@ namespace tyon
         // Restore absolute mouse since we want persistence for absolute input across frames
         g_ui->input.mouse_window = g_ui->frame_prev.input.mouse_window;
         g_ui->frame.input = g_ui->input;
+        g_ui->frame = {};
+        push_allocator _al1( g_thread->scratch );
+        g_ui->frame.widgets_processed.change_allocation( 1000 );
+        g_ui->frame.widget_cursor_collisions.change_allocation( 20 );
     }
 
     PROC ui_tick_end() -> void
@@ -297,6 +315,7 @@ namespace tyon
         {
             // TYON_LOGF( "Mouse collision with widget {} {}", arg->name, arg->id );
             processed.cursor_collision = true;
+            g_ui->frame.widget_cursor_collisions.push_tail( processed );
         }
         g_ui->frame.widgets_processed.push_tail( processed );
     }
@@ -488,6 +507,7 @@ namespace tyon
         auto cursor = ui_drawable_create_box( "test_ui_cursor", {}, 5.0f, 0, 0 );
 
         cursor.widget->transform.translation.x = 20;
+        cursor.widget->collisions_enabled = false;
         cursor.drawable->color = rgba_color::black;
         ui_drawable_create_box(
             "test_square_box", uid(), {200.0f, 400.0f}, 0, 10 );

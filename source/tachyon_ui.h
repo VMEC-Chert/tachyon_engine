@@ -407,6 +407,7 @@ struct ui_frame
     // if scroll has been read this frame
     bool scroll_consumed = false;
     array<ui_widget_processed> widgets_processed;
+    array<ui_widget_processed> widget_cursor_collisions;
     /* Widget currently under the influence of the cursor*/
     uid cursor_target;
     uid cursor_target_down;
@@ -434,6 +435,7 @@ struct ui_frame
         only 1 collidable widget, since, when clamped, that would be the only
         widget in the stack. */
     i64 cursor_target_layer = 0;
+    transform_3d cursor_target_original_transform;
 };
 
 struct ui_context
