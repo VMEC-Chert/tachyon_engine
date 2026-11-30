@@ -96,11 +96,8 @@ namespace tyon
         }
 
         if (ui_action_triggered( g_ui->entity_print_names ))
-        {
-            for (const auto& x : g_entity->names)
-            {
-                TYON_LOGF( "'name' {} : uuid {}", x.first, x.second );
-            }
+        {   for (const auto& x : g_entity->names)
+            {   TYON_LOGF( "UUID {} : Name: '{}'", x.first, x.second ); }
         }
 
         /* Update virtual cursor */
