@@ -312,10 +312,11 @@ namespace tyon
                                 TYON_LOG( "back delete walk char {} index {}", x_char, i_reverse );
                                 bool space_char = std::isspace(x_char);
                                 bool splitting_char = word_splitting_char( x_char );
+                                   // NOTE: If we're find a non-splitter char we must keep it
                                 if (delete_splitting_not_word && splitting_char == false)
                                 {   new_size = (i_reverse + 1); break; }
                                 else if (delete_splitting_not_word == false && splitting_char)
-                                {   new_size = (i_reverse + 1); break; }
+                                {   new_size = (i_reverse); break; }
                             }
                             bool reached_beginning = (i_reverse <= 0 && new_size > 0);
                             // Special casing, if the last char is itself an
