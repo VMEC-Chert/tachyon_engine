@@ -45,38 +45,13 @@ const int any = 1;
 const int vertex_weighted = 2;
 const int triangle_mosaic = 3;
 
-const vec3 arbitrary_axis = vec3( 0.662f, 0.2f, 0.722f );
-
 const float tau = 6.283185307;
 
-// Create a Euler Rotation Matrix with w component being around an arbitrary axis
-mat4 create_rotation( vec4 euler )
+// Create a Euler Rotation Matrix
+mat4 create_rotation( vec3 euler )
 {
     // Rotation amounts
-    vec4 r = euler;
-    vec3 a = arbitrary_axis;
-    float ar = euler.w;
-    a = normalize(a.xyz);
-
-    // Rotation around an arbitrary axis defined by Euler coordinates
-    mat4 arbitraty_matrix =
-        mat4( cos(ar)+(a.x*a.x) * (1-cos(ar)),
-              a.y*a.x *(1 - cos(ar)) + a.z*sin(ar),
-              a.z*a.x* (1 - cos(ar)) - a.y*sin(ar),
-              0,
-
-              a.x*a.y*(1-cos(ar)) - a.z*sin(ar),
-              cos(ar) + (a.y*a.y)*(1 - cos(ar)),
-              a.z*a.y* (1 - cos(ar)) + a.z*sin(ar),
-              0,
-
-              a.x*a.z*(1-cos(ar)) + a.y*sin(ar),
-              a.y*a.z*(1 - cos(ar)) - a.x*sin(ar),
-              cos(ar) + (a.x*a.x) * (1 - cos(ar)),
-              0,
-
-              0, 0, 0, 1 );
-
+    vec3 r = euler;
 
     // Math representation rotation matrix, needs to be rearranged to collumn major
     // [[cos(y) * cos(z), -cos(y) * sin(z), sin(y), 0],
@@ -115,11 +90,6 @@ mat4 create_rotation( vec4 euler )
     return rotation_matrix;
 }
 
-vec4 perspective_divide( vec4 a )
-{
-    return vec4( a.x/a.w, a.y/a.w, a.z/a.w, 1.0f );
-}
-
 void main()
 {
     mat4 identity = mat4( 1., .0, .0, 0,
@@ -136,22 +106,11 @@ void main()
 
     vec4 vertex = vec4( vert.x, vert.y, vert.z, 1.0 );
 
-    mat4 transform = identity;
-
     // Normals don't particularly need or want scale and translation so we're skipping some
     // Add back camera rotation when its made available
     vec4 norm = projection * local * vec4( normal, 1.0 );
 
-    // local = mat4(
-    //              1, 0, 0, 0,
-    //              0, 1, 0, 0,
-    //              0, 0, 1, 0,
-    //              0, 0, 0, 1
-    //              );
-
     vertex = projection * cam * world * local * vertex;
-    // UI mesh shaders should stage on screen, put it back a bit so it doesn't fall off the screen
-    vertex.z = max( vertex.z, 0.0 );
     gl_Position = vertex;
     // NOTE: Perspective divide is done automatically by the shader pipeline
 
