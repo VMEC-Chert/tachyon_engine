@@ -296,23 +296,6 @@ struct ui_widget_processed
     i64 depth = 0;
 };
 
-struct ui_layout
-{
-    array< entity_uid<ui_widget> > widgets;
-    /** A layout many have a various number of positions to arrange widgets into.
-        This specifies where in the arrangement to put it. Shared slots may be auto-arranged. */
-    i32 layout_slot = 0;
-    e_ui_arrangement arrangement_pattern = e_ui_arrangement::horizontal_strip;
-    /// Whether or not this widget should participate in automatic placement in layouts
-    bool auto_arrangement = true;
-    /// Whether to use calculated spacing values or provided ones
-    bool auto_spacing = true;
-    /// Spacing, may be modified by a layout widget
-    f32 spacing = 40.0;
-    // Angle
-    f32 radial_distance;
-};
-
 struct ui_font
 {
     // sdl::TTF_Font* platform_font;
@@ -356,6 +339,145 @@ struct ui_console
     bool inactive;
     string input;
 };
+
+struct ui_button
+{
+    entity_uid<ui_widget> root_widget;
+    entity_uid<ui_drawable> drawable;
+    uid action;
+};
+
+// (subwindows)
+struct ui_panel
+{
+    entity_uid<ui_widget> root_widget;
+};
+
+
+struct ui_hyperlink
+{
+    entity_uid<ui_widget> root_widget;
+    // Probably should not have a drawable
+};
+
+struct ui_layout
+{
+    entity_uid<ui_widget> root_widget;
+    array< entity_uid<ui_widget> > widgets;
+    /** A layout many have a various number of positions to arrange widgets into.
+        This specifies where in the arrangement to put it. Shared slots may be auto-arranged. */
+    i32 layout_slot = 0;
+    e_ui_arrangement arrangement_pattern = e_ui_arrangement::horizontal_strip;
+    /// Whether or not this widget should participate in automatic placement in layouts
+    bool auto_arrangement = true;
+    /// Whether to use calculated spacing values or provided ones
+    bool auto_spacing = true;
+    /// Spacing, may be modified by a layout widget
+    f32 spacing = 40.0;
+    // Angle
+    f32 radial_distance;
+};
+
+struct ui_progress_bar
+{
+    entity_uid<ui_widget> root_widget;
+};
+
+/** TODO: List of potential features
+    TODO: panels
+    SECTION: Layout / Visualization
+    TODO: split view (layouts)
+    TODO: popout drawers
+    TODO: attached sidebar
+    TODO: progress bar
+    TODO: progress ring
+    TODO: progress spinner
+    TODO: theming
+    TODO: high contrast theme
+    TODO: graphing
+    TODO: Charting
+    TODO: notification area (also error highlighting)
+    TODO: undo redo tree menu (also per-subsystem undo)
+    TODO: canvas area
+    TODO: hover label
+    TODO: tooltip
+    TODO: video player
+    TODO: headless media player (audio or imageless video)
+    TODO: masonry layout
+    TODO: 3D viewport (big)
+
+    TODO: rich text viewer (big)
+    TODO: oscilliscope-like pulse status line
+
+    SECTION: Graphical Input
+    TODO: QR code input/output
+    TODO: button
+    TODO: toggle
+    TODO: global pipette color picker
+    TODO: date picker
+    TODO: time picker
+    TODO: color picker (hsv, hsl, rgb, pallete)
+    TODO: secure password field
+    TODO: text box
+    TODO: multi-line text box
+    TODO: text cursor
+    TODO: combo method input field
+    TODO: radio button
+    TODO: checklist
+    TODO: generic list picker
+    TODO: file dialog (prefer system dialog)
+    TODO: tree menu
+    TODO: tree layout
+    TODO: scroll bar
+    TODO: slider
+    TODO: infinite slider
+    TODO: dynamic resolution slider (change the slider resolution with a second slider or up-down navigation)
+    TODO: Carousel menu
+    TODO: rotary knob
+    TODO: absolute rotary knob
+    TODO: gesture system
+    TODO: keyframing timeline (big system)
+    TODO: multi-direction movement handle for window resizing
+    TODO: 3D movement handle for arbitrary motions
+    TODO: 3D rotation angle
+    TODO: search box
+p
+    TODO: virtual keyboard
+    TODO: virtual joystick
+    TODO: virtual controller
+
+    TODO: drag and drop input
+    TODO: layout / mode reset and home actions
+
+    TODO: context menu
+    TODO: maya quick gesture draw menu (patent lapsed)
+    TODO: table of contents
+
+
+    SECTION: Underlying Sub-Systems
+    TODO: Position snapping
+    TODO: overlayable action layers
+    TODO: page wise navigation
+    TODO: haptic engine
+
+    TODO: widget favourites
+    TODO: teleport cursor
+    TODO: teleport cursor to widget
+    SECTION: Accessability
+    TODO: Screen reader
+    NOTE: We don't support menu bars, they're antithetical to UX design
+
+    NOTE: I'm reluctant to add breadcrumbs, they're messy and not well organized
+    and also quite small Oand thus don't do a great job of providing detailed
+    information
+
+    NOTE: We aren't going to support dialogs because they lead to a bad user
+    experience taking the user out of their workflow and leads to bad
+    interactions when trying to handle switching between the dialog and main
+    program and state loss
+
+    NOTE: Pagination is bad, its really inconvenient UX
+*/
 
 struct ui_input_state
 {
