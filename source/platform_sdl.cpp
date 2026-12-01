@@ -1,5 +1,6 @@
 
 #include "include_core.h"
+#include <SDL3/SDL_keycode.h>
 
 namespace tyon
 {
@@ -238,13 +239,77 @@ namespace tyon
                     // TODO HACK: Hadcoded text input backspace logic
                     if (g_ui->text_input_on)
                     {
-                        bool backspace = (e.scancode == SDL_SCANCODE_BACKSPACE);
+                        bool key_backspace = (e.scancode == SDL_SCANCODE_BACKSPACE);
                         bool key_return = (e.scancode == SDL_SCANCODE_RETURN);
+                        bool key_ctrl_modifier = (e.mod == SDL_KMOD_CTRL);
+                        bool backward_delete_word = (key_backspace && key_ctrl_modifier);
+
                         fstring& input = g_ui->console_input;
                         i64 size = g_ui->console_input.size();
                         constexpr i64 command_size_limit = 500;
                         bool size_valid = (size > 0 && size < command_size_limit);
-                        if (backspace && size_valid)
+                        if (backward_delete_word && size_valid)
+                        {
+                            i64 i_reverse = 0;
+                            char x_char = 0;
+                            // Return true if it's a non-word character,
+                            // otherwise a word-splitting character
+                            auto word_splitting_char = [](char c) -> bool
+                            {
+                                return ( c == ' '   ||   // space
+                                         c == '\t'  ||   // horizontal tab
+                                         c == '\n'  ||   // line feed
+                                         c == '\r'  ||   // carriage return
+                                         c == '\v'  ||   // vertical tab
+                                         c == '\f'  ||   // form feed
+
+                                         // SECTION: punctuation / symbols
+                                         c == '_'   ||
+                                         c == '-'   ||
+                                         c == '/'   ||
+                                         c == '\\'  ||
+                                         c == '\''  ||
+                                         c == '"'   ||
+                                         c == ':'   ||
+                                         c == ';'   ||
+                                         c == ','   ||
+                                         c == '.'   ||
+                                         c == '?'   ||
+
+                                         // SETION: additional common separators
+                                         c == '@'   ||
+                                         c == '#'   ||
+                                         c == '$'   ||
+                                         c == '%'   ||
+                                         c == '^'   ||
+                                         c == '&'   ||
+                                         c == '*'   ||
+                                         c == '+'   ||
+                                         c == '='   ||
+                                         c == '~'   ||
+                                         c == '`'   ||
+
+                                         // SECTION: brackets
+                                         c == '('   ||
+                                         c == ')'   ||
+                                         c == '{'   ||
+                                         c == '}'   ||
+                                         c == '['   ||
+                                         c == ']'   ||
+                                         c == '<'   ||
+                                         c == '>' );
+                            };
+                            i64 new_size = size;
+                            for (i64 i=0; i < size; ++i)
+                            {
+                                i_reverse = (size -1 -i);
+                                x_char = input[ i_reverse ];
+                                if (word_splitting_char)
+                                {   new_size = (i_reverse + 1); break; }
+                            }
+                            input.resize( new_size );
+                        }
+                        else if (key_backspace && size_valid)
                         {
                             TYON_LOG("Backspace");
                             // Backspace input handling
