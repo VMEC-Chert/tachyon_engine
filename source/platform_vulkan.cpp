@@ -4231,8 +4231,9 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
                    longer need to do that since we're baking that into the draw
                    command */
                 vulkan_mesh* vk_draw_mesh = draw_command->draw_mesh;
+                fstring_view debug_name = entity_lookup_name( vk_draw_mesh->id );
                 vulkan_command_annotate_begin(
-                    frame->command, fmt::format( "{}_{}", vk_draw_mesh->id, vk_draw_mesh->id.id ));
+                    frame->command, fmt::format( "{}_{}", vk_draw_mesh->id, debug_name ));
 
                 bool bad_resource = (draw_command->platform_sets[0] == VK_NULL_HANDLE ||
                                      vk_draw_mesh->resource_update_timestamp == 0);

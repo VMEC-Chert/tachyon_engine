@@ -239,21 +239,30 @@ namespace tyon
                     if (g_ui->text_input_on)
                     {
                         bool backspace = (e.scancode == SDL_SCANCODE_BACKSPACE);
-                        if (backspace)
+                        bool key_return = (e.scancode == SDL_SCANCODE_RETURN);
+                        fstring& input = g_ui->console_input;
+                        i64 size = g_ui->console_input.size();
+                        constexpr i64 command_size_limit = 500;
+                        bool size_valid = (size > 0 && size < command_size_limit);
+                        if (backspace && size_valid)
                         {
+                            TYON_LOG("Backspace");
                             // Backspace input handling
-                            fstring& input = g_ui->console_input;
                             /** Find the start of the last codepoint and subtract
                                 that to know how much string length should be left
 
                                 NOTE: Doesn't handle strange characters like invisible
                                 ones, needs to handle that */
-                            i64 size = g_ui->console_input.size() ;
                             cstring last_char = (input.data() + size);
                             cstring back_one_utf8 = last_char;
                             u32 read_char = SDL_StepBackUTF8( input.data(), &last_char );
-                            i64 final_size = back_one_utf8 - input.data();
+                            i64 final_size = last_char - input.data();
                             input.resize( final_size );
+                        }
+                        else if (key_return)
+                        {
+                            g_command->command_string_queue.push_tail( input );
+                            input.clear();
                         }
                     }
                     break;
