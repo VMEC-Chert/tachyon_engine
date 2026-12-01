@@ -304,6 +304,7 @@ namespace tyon
                             i64 new_size = size;
                             bool last_char_word_splitting = word_splitting_char( input[ size - 1 ] );
                             bool delete_splitting_not_word = last_char_word_splitting;
+                            // TODO: Not unicode safe
                             for (i64 i=0; i < size; ++i)
                             {
                                 i_reverse = (size -1 -i);
