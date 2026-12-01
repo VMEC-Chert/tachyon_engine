@@ -1,6 +1,7 @@
 
 #include "include_core.h"
 #include <SDL3/SDL_keycode.h>
+#include <SDL3/SDL_vulkan.h>
 
 namespace tyon
 {
@@ -241,7 +242,7 @@ namespace tyon
                     {
                         bool key_backspace = (e.scancode == SDL_SCANCODE_BACKSPACE);
                         bool key_return = (e.scancode == SDL_SCANCODE_RETURN);
-                        bool key_ctrl_modifier = (e.mod == SDL_KMOD_CTRL);
+                        bool key_ctrl_modifier = (e.mod & SDL_KMOD_CTRL);
                         bool backward_delete_word = (key_backspace && key_ctrl_modifier);
 
                         fstring& input = g_ui->console_input;
@@ -250,6 +251,7 @@ namespace tyon
                         bool size_valid = (size > 0 && size < command_size_limit);
                         if (backward_delete_word && size_valid)
                         {
+                            TYON_LOG( "console backward delete word" );
                             i64 i_reverse = 0;
                             char x_char = 0;
                             // Return true if it's a non-word character,
@@ -300,13 +302,25 @@ namespace tyon
                                          c == '>' );
                             };
                             i64 new_size = size;
+                            bool last_char_word_splitting = word_splitting_char( input[ size - 1 ] );
+                            bool delete_splitting_not_word = last_char_word_splitting;
                             for (i64 i=0; i < size; ++i)
                             {
                                 i_reverse = (size -1 -i);
                                 x_char = input[ i_reverse ];
-                                if (word_splitting_char)
+                                TYON_LOG( "back delete walk char {} index {}", x_char, i_reverse );
+                                bool space_char = std::isspace(x_char);
+                                bool splitting_char = word_splitting_char( x_char );
+                                if (delete_splitting_not_word && splitting_char == false)
+                                {   new_size = (i_reverse + 1); break; }
+                                else if (delete_splitting_not_word == false && splitting_char)
                                 {   new_size = (i_reverse + 1); break; }
                             }
+                            bool reached_beginning = (i_reverse <= 0 && new_size > 0);
+                            // Special casing, if the last char is itself an
+                            // word splitting char we'll delte a single one
+                            if (reached_beginning) { input.clear(); new_size = 0; }
+                            TYON_LOG( "new input size {}", new_size );
                             input.resize( new_size );
                         }
                         else if (key_backspace && size_valid)
