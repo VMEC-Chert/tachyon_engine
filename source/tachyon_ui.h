@@ -124,6 +124,13 @@ struct ui_temp_action
     bool triggered = false;
 };
 
+struct ui_action_update_args
+{
+    uid target;
+    fstring target_name;
+    monad<bool> trigger_state {.error = true };
+};
+
 struct keybind_chain_step
 {
   SDL_Scancode scancode;
@@ -384,8 +391,9 @@ struct ui_progress_bar
 };
 
 /** TODO: List of potential features
-    TODO: panels
     SECTION: Layout / Visualization
+    TODO: Bezier curves
+    TODO: panels
     TODO: split view (layouts)
     TODO: popout drawers
     TODO: attached sidebar
@@ -500,6 +508,7 @@ struct ui_config
     const f32 depth_constant = 10000.0;
 };
 
+/** Selection related data, hover, target, recent targets, layer/depth. etc */
 struct ui_select_state
 {
 };
@@ -662,6 +671,12 @@ PROC ui_action_create( ui_temp_action* arg ) -> uid;
  NOTE: May return false if a mutex is busy*/
 PROC ui_action_triggered( uid action ) -> fresult;
 
+PROC ui_action_update_state( ui_action_update_args args ) -> fresult;
+
+/** This is primarily for event processing*/
+PROC ui_sdl_mouse_button_update_down( SDL_MouseButtonEvent arg ) -> void;
+PROC ui_sdl_mouse_button_update_up( SDL_MouseButtonEvent arg ) -> void;
+
 PROC ui_console_init( ui_console* arg ) -> fresult;
 
 /** Show and focus a single console instance, or the inverse if applicable */
@@ -706,5 +721,5 @@ PROC ui_anchor_transform_2d( e_ui_anchor anchor, box_2d box, transform_3d target
 /** NOTE: Asumes SDL window coordinate system */
 PROC ui_cursor_window_to_world( v2_f32 cursor ) -> v3_f32;
 
- PROC ui_box_transform( box_2d box, matrix4_f32 transform ) -> box_2d;
+PROC ui_box_transform( box_2d box, matrix4_f32 transform ) -> box_2d;
 }

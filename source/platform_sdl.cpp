@@ -364,27 +364,14 @@ namespace tyon
                 {
                     SDL_MouseButtonEvent e = x_event.button;
                     // Set any actions to triggered
-                     // NOTE: A failed lock is a missed events, we absolutely cannot miss events.
-                    std::unique_lock _lock { g_ui->actions_lock };
-                    g_ui->actions_bound.map_procedure( [button_event = e](ui_temp_action& arg) {
-                        if (arg.sdl_mouse_button == button_event.button)
-                        {
-                            arg.triggered = true;
-                        }
-                    });
+                    ui_sdl_mouse_button_update_down( e );
                     break;
                 }
                 case SDL_EVENT_MOUSE_BUTTON_UP:
                 {
                     SDL_MouseButtonEvent e = x_event.button;
                     // NOTE: A failed lock is a missed events, we absolutely cannot miss events.
-                    std::unique_lock _lock { g_ui->actions_lock };
-                    g_ui->actions_bound.map_procedure( [e](ui_temp_action& arg){
-                        if (arg.sdl_mouse_button == e.button && arg.toggle_state)
-                        {   arg.triggered = false;
-                            TYON_LOGF( "Action released: '{}'", arg.name );
-                        }
-                    });
+                    ui_sdl_mouse_button_update_up( e );
                     break;
                 }
                 case SDL_EVENT_MOUSE_WHEEL:

@@ -478,20 +478,53 @@ namespace tyon
         g_ui->actions_bound.map_procedure( [action, &result_triggered](ui_temp_action& arg){
             if (action == arg.id && arg.triggered)
             {   result_triggered = true;
-
-                // NOTE: This function makes no sense, toggle_state is like "hold state"
-                // rather than "toggle state", its only a toggle in the send of commands
-                // This function does not transition state if it's a toggle state
                 // NOTE: Don't log toggle stage actions, on transitions, its juts noisy
                 if (arg.toggle_state == false)
                 {   arg.triggered = false;
-                    TYON_LOGF( "Action triggered, keycode {}, name {}",
-                               SDL_GetScancodeName( arg.keyscan ), arg.name );
+                    cstring keycode_string = SDL_GetScancodeName( arg.keyscan );
+                    keycode_string = (keycode_string ? keycode_string : "unbound" );
+                    TYON_LOGF( "Action triggered, keycode '{}', name {}", keycode_string, arg.name );
                 }
 
             }
         });
         return result_triggered;
+    }
+
+    PROC ui_action_update_state( ui_action_update_args args ) -> fresult
+    {
+        fresult result = false;
+        pointer<ui_temp_action> action = (
+            args.target.valid() ?
+            entity_search_id_array( &g_ui->actions_bound, args.target ).match :
+            entity_search_name_array( &g_ui->actions_bound, args.target_name ).match);
+        if (! action) { return false; }
+        if (! args.trigger_state.error)
+        {   action->triggered = args.trigger_state.value; result = true; }
+        return result;
+    }
+
+    PROC ui_sdl_mouse_button_update_down( SDL_MouseButtonEvent arg ) -> void
+    {
+        // NOTE: A failed lock is a missed events, we absolutely cannot miss events.
+        std::unique_lock _lock { g_ui->actions_lock };
+        g_ui->actions_bound.map_procedure( [button_event = arg](ui_temp_action& arg) {
+            if (arg.sdl_mouse_button == button_event.button)
+            {
+                arg.triggered = true;
+            }
+        });
+    }
+
+    PROC ui_sdl_mouse_button_update_up( SDL_MouseButtonEvent arg ) -> void
+    {
+        std::unique_lock _lock { g_ui->actions_lock };
+        g_ui->actions_bound.map_procedure( [e = arg](ui_temp_action& arg){
+            if (arg.sdl_mouse_button == e.button && arg.toggle_state)
+            {   arg.triggered = false;
+                TYON_LOGF( "Action released: '{}'", arg.name );
+            }
+        });
     }
 
     PROC ui_console_init( ui_console* arg ) -> fresult
@@ -647,7 +680,7 @@ namespace tyon
             {},
             {},
             0,
-            5.0,
+            20.0,
             {{ 0.0, -500, 0.0}, { 0.0, 0.0, 500},
              { 0.0, 500, 0.0}, { 0.0, 0, -500},
              { 0.0, -100, -400.0}, { 0.0, -200, -300.0}, { 0.0, -300, -200.0}, { 0.0, -400, -450.0},
