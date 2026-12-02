@@ -2905,9 +2905,10 @@ PROC vulkan_mesh_prepare( mesh* draw_mesh, vulkan_frame* frame ) -> fresult
 
     // SECTION: Update any cached data from mesh
 
-    bool bad_first_resource = (draw_command->platform_sets[0] == VK_NULL_HANDLE);
+    bool bad_first_resource = (draw_command->platform_sets.size() >
+                               1 && draw_command->platform_sets[0] == VK_NULL_HANDLE);
     if (bad_first_resource)
-    { TYON_BREAK();
+    {   VULKAN_LOG( "bad first resource whilst preparing mesh", entity_lookup_name( draw_mesh->id ));
         return false;
     }
 
@@ -4414,7 +4415,7 @@ PROC vulkan_draw_command_acquire_resource(
             return (resources.pipeline == pipeline_id) && resources.sets_used < resources.set_count; });
     if (resources_search.match_found == false)
     {
-        // VULKAN_ERROR( "Failed to acquire draw call resource" );
+        VULKAN_ERROR( "Failed to acquire draw call resource" );
         return false;
     }
     // TODO: Try allocate a new batch of resources first
