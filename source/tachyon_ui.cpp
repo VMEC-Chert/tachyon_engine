@@ -753,7 +753,7 @@ namespace tyon
              { 0.0, 120, 120 }, { 0.0, -120, 120 },
              { 0.0, -120, -120 }}
         );
-        square.drawable->color = rgba_color::red;
+        square.drawable->color = rgba_color::tomato;
 
         auto hexagon = ui_drawable_create_lines(
             "ui_test_hexagon", {}, { 0, -370 }, 1, 20.0,
@@ -762,7 +762,7 @@ namespace tyon
              { 0.0, -60, -103.92 }, { 0.0, 60, -103.92 },
              { 0.0, 120, 0 }}
         );
-        hexagon.drawable->color = rgba_color::green;
+        hexagon.drawable->color = rgba_color::lawngreen;
 
         auto ring = ui_drawable_create_lines(
             "ui_test_ring", {}, { 620, -370 }, 2, 20.0,
@@ -776,13 +776,14 @@ namespace tyon
              { 0.0, 84.85, -84.85 }, { 0.0, 110.87, -45.92 },
              { 0.0, 120, 0 }}
         );
-        ring.drawable->color = rgba_color::blue;
+        ring.drawable->color = rgba_color::dodgerblue;
 
         auto triangle = ui_drawable_create_lines(
             "ui_test_triangle", {}, { -620, 0 }, 3, 20.0,
             {{ 0.0, 120, 0 }, { 0.0, -60, 103.92 },
              { 0.0, -60, -103.92 }, { 0.0, 120, 0 }}
         );
+        triangle.drawable->color = rgba_color::ivory;
 
         auto diamond = ui_drawable_create_lines(
             "ui_test_diamond", {}, { 0, 0 }, 4, 20.0,
@@ -790,7 +791,7 @@ namespace tyon
              { 0.0, -120, 0 }, { 0.0, 0, -120 },
              { 0.0, 120, 0 }}
         );
-        diamond.drawable->color = rgba_color::purple;
+        diamond.drawable->color = rgba_color::hotpink;
 
         auto octagon = ui_drawable_create_lines(
             "ui_test_octagon", {}, { 620, 0 }, 5, 20.0,
@@ -800,6 +801,7 @@ namespace tyon
              { 0.0, 0, -120 }, { 0.0, 84.85, -84.85 },
              { 0.0, 120, 0 }}
         );
+        octagon.drawable->color = rgba_color::turquoise;
 
         auto star = ui_drawable_create_lines(
             "ui_test_star", {}, { -620, 370 }, 6, 20.0,
@@ -810,7 +812,7 @@ namespace tyon
              { 0.0, 37.08, -114.13 }, { 0.0, 37.23, -27.04 },
              { 0.0, 120, 0 }}
         );
-        star.drawable->color = rgba_color::darkgoldenrod;
+        star.drawable->color = rgba_color::tan;
 
         auto cross = ui_drawable_create_lines(
             "ui_test_cross", {}, { 0, 370 }, 7, 20.0,
@@ -829,6 +831,7 @@ namespace tyon
             {{ 0.0, 110, 0 }, { 0.0, -110, 110 },
              { 0.0, -110, -110 }}
         );
+        chevron.drawable->color = rgba_color::orange;
     }
 
     PROC ui_tick_prototyping() -> void
