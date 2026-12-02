@@ -3482,8 +3482,7 @@ PROC vulkan_init() -> fresult
         .name = "test_ui_square",
         .vertexes = geometry_rectangle( {1.0f, 1.0f } )
     };
-    mesh* test_ui_circle = memory_allocate<mesh>(1);
-    *test_ui_circle = mesh {
+    g_vulkan->test_ui_circle = mesh {
         .name = "test_ui_circle",
         // .vertexes = geometry_circle( 500/2, 16 ),
     };
@@ -3558,12 +3557,12 @@ PROC vulkan_init() -> fresult
     vulkan_mesh_init( &g_vulkan->test_ui_square );
     vulkan_mesh_init( &g_vulkan->test_teapot );
     vulkan_mesh_init( &g_vulkan->test_whale );
-    vulkan_mesh_init( test_ui_circle );
+    vulkan_mesh_init( &g_vulkan->test_ui_circle );
     g_vulkan->tmp_meshes = {
         &g_vulkan->test_triangle,
         &g_vulkan->test_ui_triangle,
         &g_vulkan->test_ui_square,
-        test_ui_circle,
+        &g_vulkan->test_ui_circle,
         &g_vulkan->test_teapot,
         &g_vulkan->test_whale
     };
@@ -4056,6 +4055,7 @@ PROC vulkan_start_frame() -> void
     // vulkan_command_execute_transfers( &g_vulkan->transfer, frame );
 
     // SECTION: Update descriptors for drawn objects
+
     for (i32 i=0; i < frame->draw_queue_mesh.size(); ++i)
     {
         mesh* draw_mesh = frame->draw_queue_mesh[i];

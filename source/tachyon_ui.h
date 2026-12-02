@@ -685,6 +685,15 @@ PROC ui_drawable_create_box(
 PROC ui_drawable_create_cube(
         fstring name, uid parent, f32 width, v2_f32 position, i32 depth ) -> ui_drawable_result;
 
+PROC ui_drawable_create_lines(
+    fstring name,
+    uid parent,
+    v2_f32 position,
+    i32 depth,
+    f32 thickness,
+    const array<v3_f32>& points
+) -> ui_drawable_result;
+
 /** Run unimport code that initializes self-testing data like simple boxes */
 PROC ui_init_prototyping() -> void;
 

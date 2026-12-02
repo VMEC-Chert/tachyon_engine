@@ -593,6 +593,40 @@ namespace tyon
         return result;
     }
 
+    PROC ui_drawable_create_lines(
+        fstring name,
+        uid parent,
+        v2_f32 position,
+        i32 depth,
+        f32 thickness,
+        const array<v3_f32>& points
+    ) -> ui_drawable_result
+    {
+        ui_drawable_result result;
+
+        ui_drawable* drawable = entity_allocate<ui_drawable>( &g_ui->drawables );
+        ui_widget* widget = entity_allocate<ui_widget>( &g_ui->widgets );
+
+        drawable->name = name;
+        widget->name = name;
+        widget->parent = parent;
+        drawable->geometry = {
+            .name = name,
+            .vertexes = mesh_lines_zy( points, thickness ).vertex_list
+        };
+        drawable->type = e_ui_drawable::mesh;
+        drawable->widget = widget->id;
+        widget->transform.translation.y = position.x;
+        widget->transform.translation.z = position.y;
+        widget->depth = 1000;
+
+        result = { widget, drawable };
+        entity_register_name( result.drawable->id, name );
+        entity_register_name( result.widget->id, name );
+        ui_drawable_init( result.drawable );
+        return result;
+    }
+
     PROC ui_init_prototyping() -> void
     {
         auto cursor = ui_drawable_create_box( "test_ui_cursor", {}, 5.0f, 0, 0 );
@@ -608,7 +642,17 @@ namespace tyon
         cube.widget->transform.rotation.z = 1./8. * tau_;
         cube.widget->transform.rotation.x = 1./8. * tau_;
 
-
+        auto lines = ui_drawable_create_lines(
+            "test_ui_lines",
+            {},
+            {},
+            0,
+            5.0,
+            {{ 0.0, -500, 0.0}, { 0.0, 0.0, 500},
+             { 0.0, 500, 0.0}, { 0.0, 0, -500},
+             { 0.0, -100, -400.0}, { 0.0, -200, -300.0}, { 0.0, -300, -200.0}, { 0.0, -400, -450.0},
+             { 0.0, -500, 0.0 }}
+        );
         // SECTION: Create some text test
         fstring quick_brown_fox = "The quick brown fox jumped over the lazy dog.";
         fstring quick_brown_fox_lower = "the quick brown fox jumped over the lazy dog";

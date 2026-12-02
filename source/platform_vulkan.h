@@ -590,6 +590,7 @@ struct vulkan_context
     // Different version for window sized viewports
     mesh test_ui_triangle;
     mesh test_ui_square;
+    mesh test_ui_circle;
     mesh test_teapot;
     mesh test_whale;
     // OpenGL coordinates
