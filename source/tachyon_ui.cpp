@@ -748,22 +748,24 @@ namespace tyon
         // ui_widget_init( text_widget );
 
         auto square = ui_drawable_create_lines(
-            "square", {}, { -620, -370 }, 0, 20.0,
+            "ui_test_square", {}, { -620, -370 }, 0, 20.0,
             {{ 0.0, -120, -120 }, { 0.0, 120, -120 },
              { 0.0, 120, 120 }, { 0.0, -120, 120 },
              { 0.0, -120, -120 }}
         );
+        square.drawable->color = rgba_color::red;
 
         auto hexagon = ui_drawable_create_lines(
-            "hexagon", {}, { 0, -370 }, 0, 20.0,
+            "ui_test_hexagon", {}, { 0, -370 }, 1, 20.0,
             {{ 0.0, 120, 0 }, { 0.0, 60, 103.92 },
              { 0.0, -60, 103.92 }, { 0.0, -120, 0 },
              { 0.0, -60, -103.92 }, { 0.0, 60, -103.92 },
              { 0.0, 120, 0 }}
         );
+        hexagon.drawable->color = rgba_color::green;
 
         auto ring = ui_drawable_create_lines(
-            "ring", {}, { 620, -370 }, 0, 20.0,
+            "ui_test_ring", {}, { 620, -370 }, 2, 20.0,
             {{ 0.0, 120, 0 }, { 0.0, 110.87, 45.92 },
              { 0.0, 84.85, 84.85 }, { 0.0, 45.92, 110.87 },
              { 0.0, 0, 120 }, { 0.0, -45.92, 110.87 },
@@ -774,22 +776,24 @@ namespace tyon
              { 0.0, 84.85, -84.85 }, { 0.0, 110.87, -45.92 },
              { 0.0, 120, 0 }}
         );
+        ring.drawable->color = rgba_color::blue;
 
         auto triangle = ui_drawable_create_lines(
-            "triangle", {}, { -620, 0 }, 0, 20.0,
+            "ui_test_triangle", {}, { -620, 0 }, 3, 20.0,
             {{ 0.0, 120, 0 }, { 0.0, -60, 103.92 },
              { 0.0, -60, -103.92 }, { 0.0, 120, 0 }}
         );
 
         auto diamond = ui_drawable_create_lines(
-            "diamond", {}, { 0, 0 }, 0, 20.0,
+            "ui_test_diamond", {}, { 0, 0 }, 4, 20.0,
             {{ 0.0, 120, 0 }, { 0.0, 0, 120 },
              { 0.0, -120, 0 }, { 0.0, 0, -120 },
              { 0.0, 120, 0 }}
         );
+        diamond.drawable->color = rgba_color::purple;
 
         auto octagon = ui_drawable_create_lines(
-            "octagon", {}, { 620, 0 }, 0, 20.0,
+            "ui_test_octagon", {}, { 620, 0 }, 5, 20.0,
             {{ 0.0, 120, 0 }, { 0.0, 84.85, 84.85 },
              { 0.0, 0, 120 }, { 0.0, -84.85, 84.85 },
              { 0.0, -120, 0 }, { 0.0, -84.85, -84.85 },
@@ -798,7 +802,7 @@ namespace tyon
         );
 
         auto star = ui_drawable_create_lines(
-            "star", {}, { -620, 370 }, 0, 20.0,
+            "ui_test_star", {}, { -620, 370 }, 6, 20.0,
             {{ 0.0, 120, 0 }, { 0.0, 37.23, 27.04 },
              { 0.0, 37.08, 114.13 }, { 0.0, -14.20, 43.72 },
              { 0.0, -97.08, 70.53 }, { 0.0, -46, 0 },
@@ -806,9 +810,10 @@ namespace tyon
              { 0.0, 37.08, -114.13 }, { 0.0, 37.23, -27.04 },
              { 0.0, 120, 0 }}
         );
+        star.drawable->color = rgba_color::darkgoldenrod;
 
         auto cross = ui_drawable_create_lines(
-            "cross", {}, { 0, 370 }, 0, 20.0,
+            "ui_test_cross", {}, { 0, 370 }, 7, 20.0,
             {{ 0.0, -40, 120 }, { 0.0, 40, 120 },
              { 0.0, 40, 40 }, { 0.0, 120, 40 },
              { 0.0, 120, -40 }, { 0.0, 40, -40 },
@@ -817,9 +822,10 @@ namespace tyon
              { 0.0, -120, 40 }, { 0.0, -40, 40 },
              { 0.0, -40, 120 }}
         );
+        cross.drawable->color = rgba_color::magenta;
 
         auto chevron = ui_drawable_create_lines(
-            "chevron", {}, { 620, 370 }, 0, 20.0,
+            "ui_test_chevron", {}, { 620, 370 }, 8, 20.0,
             {{ 0.0, 110, 0 }, { 0.0, -110, 110 },
              { 0.0, -110, -110 }}
         );
