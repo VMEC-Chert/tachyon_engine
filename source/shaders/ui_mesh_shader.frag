@@ -16,6 +16,10 @@ layout (location = 0) out vec4 frag_color;
 void main()
 {
     frag_color = v_color;
+    vec3 c = v_color.rgb;
+    vec3 lo = c / 12.92;
+    vec3 hi = pow((c + 0.055) / 1.055, vec3(2.4));
+    frag_color = vec4(mix(lo, hi, step(0.04045, c)), v_color.a);
     // Debug colours
     // frag_color = vec4( 1.0, 1.0, 1.0, 1.0 );
 }

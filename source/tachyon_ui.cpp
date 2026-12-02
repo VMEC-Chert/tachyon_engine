@@ -812,7 +812,7 @@ namespace tyon
              { 0.0, 37.08, -114.13 }, { 0.0, 37.23, -27.04 },
              { 0.0, 120, 0 }}
         );
-        star.drawable->color = rgba_color::tan;
+        star.drawable->color = rgba_color::gold;
 
         auto cross = ui_drawable_create_lines(
             "ui_test_cross", {}, { 0, 370 }, 7, 20.0,
