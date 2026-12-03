@@ -211,9 +211,9 @@ namespace tyon
         for (i64 i=0; i < i_limit_interact; ++i)
         {
             x_interact = &g_ui->interactables.entities[i];
-            auto search = g_ui->frame.widgets_processed.linear_search(
-                [id = x_interact->id](const ui_widget_processed& arg){ return arg.id == id; });
-            if (search.match)
+            auto widget = g_ui->frame.widgets_processed.linear_search(
+                [id = x_interact->widget](const ui_widget_processed& arg){ return arg.id == id; }).match;
+            if (widget && widget->cursor_collision)
             {   x_interact->tick.invoke();
             }
         }
