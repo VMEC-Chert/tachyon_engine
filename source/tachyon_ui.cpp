@@ -149,11 +149,11 @@ namespace tyon
         {
             pointer<ui_widget_processed> collision_widget =
                 &frame.widget_cursor_collisions[ frame.i_cursor_target ];
-            frame.cursor_target = collision_widget->id;
 
             bool first_down = frame.cursor_target_down.valid() == false;
             if (widget_move_triggered && first_down)
             {
+                frame.cursor_target = collision_widget->id;
                 pointer<ui_widget> real_widget =
                     entity_search_id( &g_ui->widgets, collision_widget->id ).match;
                 // TYON_LOGF( "Mouse collision with widget {} {}",
@@ -211,9 +211,11 @@ namespace tyon
         for (i64 i=0; i < i_limit_interact; ++i)
         {
             x_interact = &g_ui->interactables.entities[i];
-            bool target_matches_interact = (x_interact->widget == frame.cursor_target);
+            pointer<ui_widget_processed> collision_widget =
+                &frame.widget_cursor_collisions[ frame.i_cursor_target ];
+            bool target_matches_interact = (x_interact->widget == collision_widget->id);
             if (target_matches_interact)
-            {   fstring_view widget_name = entity_lookup_name( frame.cursor_target );
+            {   fstring_view widget_name = entity_lookup_name( collision_widget->id );
                 TYON_LOGF( "Interacted with widget '{}'", widget_name );
                 x_interact->tick.invoke();
             }
