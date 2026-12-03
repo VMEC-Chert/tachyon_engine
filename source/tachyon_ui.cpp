@@ -211,10 +211,11 @@ namespace tyon
         for (i64 i=0; i < i_limit_interact; ++i)
         {
             x_interact = &g_ui->interactables.entities[i];
-            auto widget = g_ui->frame.widgets_processed.linear_search(
-                [id = x_interact->widget](const ui_widget_processed& arg){ return arg.id == id; }).match;
-            if (widget && widget->cursor_collision)
-            {   x_interact->tick.invoke();
+            bool target_matches_interact = (x_interact->widget == frame.cursor_target);
+            if (target_matches_interact)
+            {   fstring_view widget_name = entity_lookup_name( frame.cursor_target );
+                TYON_LOGF( "Interacted with widget '{}'", widget_name );
+                x_interact->tick.invoke();
             }
         }
         ui_tick_end();

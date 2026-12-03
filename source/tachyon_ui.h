@@ -309,7 +309,7 @@ struct ui_widget_processed
     uid id;
     matrix4_f32 world_transform;
     box_2d world_bounding_box;
-    bool cursor_collision = true;
+    bool cursor_collision = false;
     i64 depth = 0;
 };
 
