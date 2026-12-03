@@ -13,9 +13,15 @@ layout (location = 2) in vec4 v_color;
 
 layout (location = 0) out vec4 frag_color;
 
+#define v2_f32 vec2
+#define v3_f32 vec3
+#define v4_f32 vec4
+#define matrix4_f32 mat4
+
 void main()
 {
-    frag_color = v_color;
+    matrix4_f32 foo = mat4(1);
+    // Convert from sRGB to linear RGB because Vulkan does it automaticallyb
     vec3 c = v_color.rgb;
     vec3 lo = c / 12.92;
     vec3 hi = pow((c + 0.055) / 1.055, vec3(2.4));
