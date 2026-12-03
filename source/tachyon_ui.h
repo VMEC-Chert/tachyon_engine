@@ -199,6 +199,8 @@ struct text_drawable
     fstring previous_text = "stub";
 };
 
+using ui_interactable_proc = generic_procedure<void()>;
+
 struct ui_interactable
 {
     /* NOTE: Any important actions like event signals, hover checks will happen
@@ -207,15 +209,23 @@ struct ui_interactable
 
      You can provide a context struct/pointer by using the
      generic_procedure.assign_closure() function.  Or alternatively a lambda with
-     a capture, if you prefer
+     a capture, if you prefer, ie
 
     [=context]() { context->member = bar; } */
+    uid id;
     uid widget;
-    generic_procedure<void()> tick;
+    ui_interactable_proc tick;
     /** NOTE: We'll do a collision on the saved bounding box of the widget's
         geometry, then later do complex collision for accuracy.
 
         TODO: We can look at disabling complex collision later but I don't think it'll be needed */
+};
+
+struct ui_interactable_args
+{
+    fstring name;
+    ui_interactable_proc tick_function;
+    uid target_widget;
 };
 
 /** Base UI component
@@ -589,6 +599,7 @@ struct ui_context
     entity_list<ui_widget> widgets;
     entity_list<ui_drawable> drawables;
     entity_list<ui_action_layer> action_layers;
+    entity_list<ui_interactable> interactables;
 
     // SECTION: Actions
     uid command_console_open;
@@ -722,4 +733,7 @@ PROC ui_anchor_transform_2d( e_ui_anchor anchor, box_2d box, transform_3d target
 PROC ui_cursor_window_to_world( v2_f32 cursor ) -> v3_f32;
 
 PROC ui_box_transform( box_2d box, matrix4_f32 transform ) -> box_2d;
+
+PROC ui_interactable_create( ui_interactable_args )
+    -> pointer<ui_interactable>;
 }

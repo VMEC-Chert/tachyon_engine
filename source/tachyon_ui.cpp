@@ -205,6 +205,15 @@ namespace tyon
         {
             // TODO: Non-Input Handling
         }
+
+        i64 i_limit_interact = g_ui->interactables.entities.size();
+        pointer<ui_interactable> x_interact = nullptr;
+        for (i64 i=0; i < i_limit_interact; ++i)
+        {
+            x_interact = &g_ui->interactables.entities[i];
+            g_ui->frame.widgets_processed.linear_search( [id = x_interact->id](const ui_widget_processed& arg){
+                return arg.id == id; });
+        }
         ui_tick_end();
     }
 
@@ -713,6 +722,7 @@ namespace tyon
             .vertexes = geometry_rectangle( {1920.0, 24.0} )
         };
         // TODO temporary false
+        test_status_bar->name = "test_status_bar";
         test_status_bar->inactive = false;
         test_status_bar->type = e_ui_drawable::mesh;
         test_status_bar->widget = test_status_widget->id;
@@ -832,6 +842,12 @@ namespace tyon
              { 0.0, -110, -110 }}
         );
         chevron.drawable->color = rgba_color::orange;
+
+        ui_interactable_create( {
+                "exit_button",
+                []{ TYON_LOG( "Interaction"); },
+                g_ui->tmp_bar
+            });
     }
 
     PROC ui_tick_prototyping() -> void
@@ -898,6 +914,16 @@ namespace tyon
             (transform * v4_f32 { 0.0, half.x + pos.x, -half.y + pos.y, 1.0 }).xyz(),
         };
         result = geometry_bounding_box_2d( aabb );
+        return result;
+    }
+
+    PROC ui_interactable_create( ui_interactable_args args )
+        -> pointer<ui_interactable>
+    {
+        auto result = entity_allocate<ui_interactable>( &g_ui->interactables );
+        entity_register_name( result->id, args.name );
+        result->widget = args.target_widget;
+        result->tick = args.tick_function;
         return result;
     }
 }
