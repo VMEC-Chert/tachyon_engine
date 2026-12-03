@@ -521,10 +521,42 @@ struct ui_config
 /** Selection related data, hover, target, recent targets, layer/depth. etc */
 struct ui_select_state
 {
+    /** widget under being hovered / targeted by selection */
+    entity_uid<ui_widget> target_widget;
+    /** widget actually selected by a selection action like mouse click or joystick select */
+    entity_uid<ui_widget> selected_widget;
+    /** NOTE: This is kind of a crude solution to the problem that you might
+        have more than 1 widget under the cursor, and you do not *always* want
+        the top one. depth_stack of 0 would be the top one, and all others would
+        be a lower one in the stack. Collapsing on 0 means we don't have to
+        store a bool for if this value is used, we can just always use it
+        clamped.
+
+        This is more relevant for developer/artist focused toolings. However, on
+        consideration, player/end-users who happen to be using creator-ish
+        tools, may also benefit from this.
+
+        The idea goes that if you collect the widgets that collide with the
+        cursor then sort them by depth, you can pick describe which widget is
+        your current target based on the depth, then clamp it. This has the
+        curious effect where if you return the cursor to the same position it
+        will pick the same widget in the stack by depth reguardless of how many
+        times you move the cursor off it.
+
+        It also doesn't affect cases where you move the cursor to a place with
+        only 1 collidable widget, since, when clamped, that would be the only
+        widget in the stack.
+
+        NOTE: An alternative input mechanism is targeting by layer or depth,
+        this will be stored separately. target_width_layer
+    */
+    i64 target_widget_depth_stack_i;
+    // i64 target_widget_layer = 0;
+    // i64 target_widget_depth = 0;
 };
 
 /** Temporary data but carried between frames */
-struct ui_state
+struct ui_frame_state
 {
     ui_select_state select;
 };
@@ -533,7 +565,7 @@ struct ui_state
     NOTE: Everything not stored in ui_frame.state will be deleted at the start of each frame */
 struct ui_frame
 {
-    ui_state state;
+    ui_frame_state state;
     ui_input_state input;
     vector<u8> scancode_states;
     vector<u8> scancode_single_press;
@@ -562,34 +594,6 @@ struct ui_frame
     bool scroll_consumed = false;
     array<ui_widget_processed> widgets_processed;
     array<ui_widget_processed> widget_cursor_collisions;
-    /* Widget currently under the influence of the cursor*/
-    uid cursor_target;
-    /** Widget actively selected by action, like a move */
-    uid cursor_target_down;
-    // index of 'widgets_processed' that has been determed as the "active" widget
-    i64 i_cursor_target;
-    v2_f32 cursor_target_down_position;
-    /** This is kind of a crude solution to the problem that you might have more
-        than 1 widget under the cursor, and you do not *always* want the top
-        one. Layer 0 would be the top one, and all others would be a lower one
-        in the stack. Collapsing on 0 means we don't have to store a bool for if
-        this value is used, we can just always use it clamped.
-
-        This is more relevant for developer/artist focused toolings. However, on
-        consideration, player/end-users who happen to be using creator-ish
-        tools, may also benefit from this.
-
-        The idea goes that if you collect the widgets that collide with the
-        cursor then sort them by depth, you can pick describe which widget is
-        your current target based on the depth, then clamp it. This has the
-        curious effect where if you return the cursor to the same position it
-        will pick the same widget in the stack by depth reguardless of how many
-        times you move the cursor off it.
-
-        It also doesn't affect cases where you move the cursor to a place with
-        only 1 collidable widget, since, when clamped, that would be the only
-        widget in the stack. */
-    i64 cursor_target_layer = 0;
     transform_3d cursor_target_original_transform;
 };
 
