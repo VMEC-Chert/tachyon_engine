@@ -105,9 +105,11 @@ namespace tyon
         {
             if (ui_action_triggered( g_ui->custom_cursor ))
             {   bool_flip(cursor->inactive);
-                if (cursor->inactive == false) { SDL_HideCursor(); } else { SDL_ShowCursor(); }
+                sdl_cursor_show( ! cursor->inactive );
             }
-            cursor->transform.translation = ui_cursor_window_to_world( g_ui->frame.input.cursor );
+            // TODO: Doesn't handle 3D cursors
+            auto c = g_ui->frame.input.cursor;
+            cursor->transform.translation = { 0.0, c.x, c.y };
         }
 
         // Widgets first to update transforms, then drawables
@@ -166,9 +168,9 @@ namespace tyon
                 // TYON_LOGF( "Mouse collision with widget {} {}",
                 // real_widget->name, real_widget->id );
                 select.cursor_select_start_position = frame.input.cursor;
-                frame.cursor_target_original_transform = real_widget->transform;
+                frame.state.cursor_target_original_transform = real_widget->transform;
                 // TYON_LOGF( "Widget move action first_down start",
-                // frame.cursor_target_original_transform.translation );
+                // frame.state.cursor_target_original_transform.translation );
             }
         }
 
@@ -180,7 +182,7 @@ namespace tyon
             // static auto break_timer = time_periodic{ 2s };
             // if (break_timer) { TYON_BREAK(); }
             pointer<ui_widget> real_widget =
-                entity_search_id( &g_ui->widgets, select.selected_widget.untyped() );
+                entity_search_id( &g_ui->widgets, select.selected_widget.untyped() ).match;
             // TODO: Will break with scaling / deep nestwork hierarhy due to
             // not reverse transforming the cursor back into local space
 
@@ -188,7 +190,7 @@ namespace tyon
             // and recombine it with the original transform
             // TODO: Needs to be changed with something more generic
             v2_f32 cursor_delta = frame.input.cursor - select.cursor_select_start_position;
-            v2_f32 new_pos = frame.cursor_target_original_transform.translation.yz() + cursor_delta;
+            v2_f32 new_pos = frame.state.cursor_target_original_transform.translation.yz() + cursor_delta;
             real_widget->transform.translation = { 0.0, new_pos.x, new_pos.y };
             // TYON_LOGF(
                 // "Widget moved to new target_down_pos {} down_pos_old {}"
@@ -242,33 +244,30 @@ namespace tyon
     PROC ui_tick_start() -> void
     {
         PROFILE_SCOPE_FUNCTION();
+        auto& frame = g_ui->frame;
+        auto& frame_prev = g_ui->frame_prev;
+
         // Copy state to old frame
-        g_ui->frame_prev = g_ui->frame;
+        frame_prev = frame;
         // Clear clear current frame
-        g_ui->frame = {};
+        frame = {};
         // Restore persistent state
-        g_ui->frame.state = g_ui->frame_prev.state;
+        frame.state = frame_prev.state;
+
+        frame.state.cursor_target_original_transform = frame_prev.state.cursor_target_original_transform;
+
         // Restore absolute position input state since we want persistence for
         // absolute input across frames and it's not updated meaningfully every
         // frame
-        g_ui->frame.input.cursor = g_ui->frame_prev.input.cursor;
-        g_ui->frame.input.cursor_monitor = cursor_monitor;
-        g_ui->frame.input.cursor_world_3d = cursor_monitor;
-        g_ui->frame = {};
+        frame.input.cursor = frame_prev.input.cursor;
+        frame.input.cursor_monitor = frame_prev.input.cursor_monitor;
+        frame.input.cursor_world_3d = frame_prev.input.cursor_world_3d;
+        frame = {};
 
-        // SECTION: Copy long-llife state from old frame and re-setup frame
+        // SECTION: Re-setup frame
         push_allocator _al1( g_thread->scratch );
-        g_ui->frame.widgets_processed.change_allocation( 1000 );
-        g_ui->frame.widget_cursor_collisions.change_allocation( 20 );
-
-        auto& frame = g_ui->frame;
-        auto& frame_prev = g_ui->frame_prev;
-        frame.cursor_target = frame_prev.cursor_target;
-        frame.cursor_target_down = frame_prev.cursor_target_down;
-        frame.i_cursor_target = frame_prev.i_cursor_target;
-        frame.cursor_target_layer = frame_prev.cursor_target_layer;
-        frame.cursor_target_original_transform = frame_prev.cursor_target_original_transform;
-        frame.cursor_target_down_position = frame_prev.cursor_target_down_position;
+        frame.widgets_processed.change_allocation( 1000 );
+        frame.widget_cursor_collisions.change_allocation( 20 );
     }
 
     PROC ui_tick_end() -> void
@@ -389,9 +388,8 @@ namespace tyon
         processed.world_transform = x_transform;
         processed.depth = arg->depth;
 
-        v2_f32 remapped_mouse = g_ui->frame.cursor_world;
         box_2d box = ui_box_transform( arg->bounding_box, processed.world_transform );
-        bool collision = ui_point_box_collision( remapped_mouse, box.position, box.size );
+        bool collision = ui_point_box_collision( g_ui->frame.input.cursor, box.position, box.size );
         processed.world_bounding_box = box;
         // TYON_LOGF(
         //     "Mouse collision test with widget {} {} AABB pos: {}  size: {}",
@@ -509,8 +507,7 @@ namespace tyon
                 // NOTE: Don't log toggle stage actions, on transitions, its juts noisy
                 if (arg.toggle_state == false)
                 {   arg.triggered = false;
-                    cstring keycode_string = SDL_GetScancodeName( arg.keyscan );
-                    keycode_string = (keycode_string ? keycode_string : "unbound" );
+                    fstring keycode_string = sdl_scancode_string( arg.keyscan );
                     TYON_LOGF( "Action triggered, keycode '{}', name {}", keycode_string, arg.name );
                 }
 
@@ -530,29 +527,6 @@ namespace tyon
         if (! args.trigger_state.error)
         {   action->triggered = args.trigger_state.value; result = true; }
         return result;
-    }
-
-    PROC ui_sdl_mouse_button_update_down( SDL_MouseButtonEvent arg ) -> void
-    {
-        // NOTE: A failed lock is a missed events, we absolutely cannot miss events.
-        std::unique_lock _lock { g_ui->actions_lock };
-        g_ui->actions_bound.map_procedure( [button_event = arg](ui_temp_action& arg) {
-            if (arg.sdl_mouse_button == button_event.button)
-            {
-                arg.triggered = true;
-            }
-        });
-    }
-
-    PROC ui_sdl_mouse_button_update_up( SDL_MouseButtonEvent arg ) -> void
-    {
-        std::unique_lock _lock { g_ui->actions_lock };
-        g_ui->actions_bound.map_procedure( [e = arg](ui_temp_action& arg){
-            if (arg.sdl_mouse_button == e.button && arg.toggle_state)
-            {   arg.triggered = false;
-                TYON_LOGF( "Action released: '{}'", arg.name );
-            }
-        });
     }
 
     PROC ui_console_init( ui_console* arg ) -> fresult

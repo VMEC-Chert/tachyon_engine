@@ -121,7 +121,10 @@ PROC render_init( render_args* args ) -> fresult
 
     bool vulkan_ok = false;
     bool opengl_ok = false;
-
+    // NOTE: We used to initialize UI after Vulkan, but I don't know why that
+    // was the case, because its completely independant from Vulkan and only
+    // depends on render and sdl
+    ui_init();
     switch (global->render_backend)
     {
         case e_render_backend::vulkan:
@@ -136,8 +139,6 @@ PROC render_init( render_args* args ) -> fresult
         default: break;
 
     }
-    // Should be good to start the UI now
-    ui_init();
     return true;
 }
 

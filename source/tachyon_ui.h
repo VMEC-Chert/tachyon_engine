@@ -584,6 +584,7 @@ struct ui_select_state
 struct ui_frame_state
 {
     ui_select_state select;
+    transform_3d cursor_target_original_transform;
 };
 
 /** A snapshot of state take at the start of a UI tick
@@ -602,7 +603,6 @@ struct ui_frame
 
     array<ui_widget_processed> widgets_processed;
     array<ui_widget_processed> widget_cursor_collisions;
-    transform_3d cursor_target_original_transform;
 };
 
 struct ui_context
@@ -621,6 +621,7 @@ struct ui_context
     uid entity_print_names;
 
     // SECTION: Other stuff
+    window* main_window {};
     /** Action layer */
     uid layer_text_input;
     entity_uid<ui_widget> canvas;
@@ -693,10 +694,6 @@ PROC ui_action_create( ui_temp_action* arg ) -> uid;
 PROC ui_action_triggered( uid action ) -> fresult;
 
 PROC ui_action_update_state( ui_action_update_args args ) -> fresult;
-
-/** This is primarily for event processing*/
-PROC ui_sdl_mouse_button_update_down( SDL_MouseButtonEvent arg ) -> void;
-PROC ui_sdl_mouse_button_update_up( SDL_MouseButtonEvent arg ) -> void;
 
 PROC ui_console_init( ui_console* arg ) -> fresult;
 

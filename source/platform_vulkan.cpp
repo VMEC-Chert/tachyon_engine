@@ -3187,7 +3187,7 @@ PROC vulkan_init() -> fresult
     {
         auto sdl = tyon::sdl_create_platform_subsystem();
         bool surface_ok = sdl.vulkan_surface_create(
-            g_sdl->main_window,
+            g_ui->main_window,
             g_vulkan->instance,
             g_vulkan->vk_allocator,
             &g_vulkan->surface
@@ -3845,7 +3845,7 @@ PROC vulkan_start_frame() -> void
     vulkan_frame* frame = g_vulkan->frames_inflight.address( inflight_frame_i );
     // NOTE: We should wait on fence of the previous set of frames before trying to acquire a new one
 
-    auto& window_size = g_sdl->main_window->size;
+    auto& window_size = g_ui->main_window->size;
     auto& vk_present_size = g_vulkan->swapchain.vk_present_size;
     bool window_sized_changed = (
         absolute(window_size.x - f32(vk_present_size.width)) > 1.0 ||

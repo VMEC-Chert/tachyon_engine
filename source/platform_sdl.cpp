@@ -12,6 +12,10 @@ namespace sdl
 
 namespace tyon
 {
+    /** This is primarily for event processing*/
+    PROC ui_sdl_mouse_button_update_down( SDL_MouseButtonEvent arg ) -> void;
+    PROC ui_sdl_mouse_button_update_up( SDL_MouseButtonEvent arg ) -> void;
+
     struct sdl_window
     {
         uid id;
@@ -155,7 +159,7 @@ namespace tyon
             return false;
         }
         // TODO: Hardcoded main window
-        g_sdl->main_window = arg;
+        g_ui->main_window = arg;
         (void)&g_sdl->windows.push_tail( platform_window );
 
         // NOTE: Do this before showing the window so you don't see the ugly default platform icon
@@ -413,7 +417,7 @@ namespace tyon
                     g_ui->frame.input.cursor_update_time = e.timestamp;
                     // Automatically update the cursor into center origin world space
                     auto cursor_sdl = v2_f32{ e.x, e.y };
-                    g_ui->frame.input.cursor = ui_cursor_window_to_world( cursor_sdl ).yz();
+                    g_ui->frame.input.cursor = sdl_cursor_window_to_world( cursor_sdl ).yz();
                     g_ui->frame.input.cursor_delta = v2_f32{ e.xrel, e.yrel };
                     /* timestamp, windowID, SDL_MouseID which (unique mouse id),
                           SDL_MouseButtonFlags state, x, y, xrel, yrel */
@@ -444,19 +448,19 @@ namespace tyon
     }
 
     PROC sdl_vulkan_surface_create(
-        window* arg,
+        window* window,
         VkInstance vk_instance,
         const struct VkAllocationCallbacks* vk_allocator,
         VkSurfaceKHR* surface
     ) -> fresult
     {
         PROFILE_SCOPE_FUNCTION();
-        if (arg == nullptr)
+        if (window == nullptr)
         {   TYON_ERROR( "Window is nullptr" );
             return false;
         }
         auto search = g_sdl->windows.linear_search( [=]( sdl_window& x ) {
-            return x.id == arg->id; } );
+            return x.id == window->id; } );
         if (search.match_found == false)
         {   return false;
         }
@@ -506,8 +510,9 @@ namespace tyon
         if (skip_rendering)
         {   return false; }
 
-        props.sdl_text = sdl::TTF_CreateText(
+        sdl::TTF_Text* sdl_text = sdl::TTF_CreateText(
             g_sdl->text_engine, g_sdl->default_font, props.text.data(), props.text.size() );
+        props.sdl_text = sdl_text;
         text_ok = bool(props.sdl_text);
         // TYON_LOG( "Rendering text" );
         ERROR_GUARD( props.sdl_text, "Major issue if false" );
@@ -516,35 +521,36 @@ namespace tyon
         {
             i32 wrap_pixels = 0;
             // NOTE: zero means wrap on newline
-            bool wrap_ok = TTF_SetTextWrapWidth( props.sdl_text, wrap_pixels );
+            bool wrap_ok = sdl::TTF_SetTextWrapWidth( (sdl::TTF_Text*)(props.sdl_text), wrap_pixels );
         }
 
         // Have to do this after changing settings like wrap length
-        bool size_ok = sdl::TTF_GetTextSize( props.sdl_text, &width, &height );
+        bool size_ok = sdl::TTF_GetTextSize( sdl_text, &width, &height );
         // Use BGRA format to save round trip convertion in Vulkan
         /** NOTE: We're going to be confining the text to within a predefined
             bounding box generally limited to the size of the widget, if it goes
             over the bounds, oh well, it gets clipped, but its generally a bug
             if this does happen. */
-        props.surface = SDL_CreateSurface(
+        SDL_Surface* sdl_surface = SDL_CreateSurface(
             i32(props.bounding_box.x), i32(props.bounding_box.y), SDL_PIXELFORMAT_BGRA8888 );
+        props.sdl_surface = sdl_surface;
 
-        if (props.surface && text_ok)
+        if (sdl_surface && text_ok)
         {
             props.rendered_size = { f32(width), f32(height) };
-            text_ok = sdl::TTF_DrawSurfaceText( props.sdl_text, 0, 0, props.surface );
+            text_ok = sdl::TTF_DrawSurfaceText(sdl_text, 0, 0, sdl_surface );
             // Update text state
             props.previous_text = props.text;
         }
 
-        if (props.surface)
+        if (sdl_surface)
         {
-            ERROR_GUARD( props.surface->format == SDL_PIXELFORMAT_BGRA8888,
+            ERROR_GUARD( sdl_surface->format == SDL_PIXELFORMAT_BGRA8888,
                          "Our internal API must have changed." );
             image<rgba> surface_view;
-            surface_view.data = raw_pointer(props.surface->pixels);
-            surface_view.size = { props.surface->w, props.surface->h };
-            surface_view.stride_bytes_ = props.surface->pitch;
+            surface_view.data = raw_pointer(sdl_surface->pixels);
+            surface_view.size = { sdl_surface->w, sdl_surface->h };
+            surface_view.stride_bytes_ = sdl_surface->pitch;
             surface_view.format = color_format::bgra8;
 
             arg->image_.image = image_packed_from_simd( surface_view );
@@ -552,9 +558,13 @@ namespace tyon
             // NOTE: We're going to move the image into the correct format
             // straight up to save on formatting performance
             arg->image_.image.format = e_color_format::bgra8;
-            /* NOTE: We destroyed the surface here previously but it's
+            /* NOTE: We destroyed the sdl_surface here previously but it's
              * convenient to keep it around for now */
         }
+        // NOTE: Not caching many results, destroy everything
+        // NOTE: Safe to pass nullptr to SDL destroy functions
+        SDL_DestroySurface( (SDL_Surface*)(props.sdl_surface ));
+        SDL_DestroySurface( (SDL_Surface*)(props.sdl_surface ));
         return false;
     }
 
@@ -573,7 +583,7 @@ namespace tyon
 
     PROC sdl_window_size_refresh() -> fresult
     {
-        window* main_window = g_sdl->main_window;
+        window* main_window = g_ui->main_window;
         sdl_window* sdl_main_window  = &g_sdl->windows[0];
         i32 window_width = 0;
         i32 window_height = 0;
@@ -582,15 +592,53 @@ namespace tyon
         return false;
     }
 
-    PROC sd_cursor_window_to_world( v2_f32 cursor ) -> v3_f32
+    PROC sdl_cursor_window_to_world( v2_f32 cursor ) -> v3_f32
     {
         v3_f32 result = {
             0.0,
-            (cursor.x - g_sdl->main_window->size.x / 2),
-            -(cursor.y - g_sdl->main_window->size.y / 2),
+            (cursor.x - g_ui->main_window->size.x / 2),
+            -(cursor.y - g_ui->main_window->size.y / 2),
         };
         // TYON_LOG( "transformed cursor {}", result );
         return result;
+    }
+
+    PROC ui_sdl_mouse_button_update_down( SDL_MouseButtonEvent arg ) -> void
+    {
+        // NOTE: A failed lock is a missed events, we absolutely cannot miss events.
+        std::unique_lock _lock { g_ui->actions_lock };
+        g_ui->actions_bound.map_procedure( [button_event = arg](ui_temp_action& arg) {
+            if (arg.sdl_mouse_button == button_event.button)
+            {
+                arg.triggered = true;
+            }
+        });
+    }
+
+    PROC ui_sdl_mouse_button_update_up( SDL_MouseButtonEvent arg ) -> void
+    {
+        std::unique_lock _lock { g_ui->actions_lock };
+        g_ui->actions_bound.map_procedure( [e = arg](ui_temp_action& arg){
+            if (arg.sdl_mouse_button == e.button && arg.toggle_state)
+            {   arg.triggered = false;
+                TYON_LOGF( "Action released: '{}'", arg.name );
+            }
+        });
+    }
+
+    PROC sdl_cursor_show( bool shown ) -> void
+    {   if (shown) { SDL_ShowCursor(); }  else { SDL_HideCursor(); } }
+
+    PROC sdl_keycode_string( SDL_Keycode arg ) -> fstring
+    {
+        cstring name = SDL_GetKeyName( arg );
+        return (name ? name : "");
+    }
+
+    PROC sdl_scancode_string( SDL_Scancode arg ) -> fstring
+    {
+        cstring name = SDL_GetScancodeName( ::SDL_Scancode(i32(arg)) );
+        return (name ? name : "");
     }
 
 

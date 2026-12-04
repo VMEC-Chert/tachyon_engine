@@ -403,6 +403,306 @@ typedef enum SDL_Scancode
 
 } SDL_Scancode;
 
+#include <cstdint>
+
+// u32 / u16 etc. — assume your project has typedef'd these (u32 = std::uint32_t, ...)
+// If not: using u32 = std::uint32_t; using u16 = std::uint16_t; etc.
+
+using SDL_Keycode = u32;
+using SDL_Keymod   = u16;
+
+inline constexpr u32 SDLK_EXTENDED_MASK = 1u << 29;   // 0x20000000u
+inline constexpr u32 SDLK_SCANCODE_MASK = 1u << 30;   // 0x40000000u
+
+constexpr u32 SDLK_SCANCODE_TO_KEYCODE(u32 scancode) noexcept {
+    return scancode | SDLK_SCANCODE_MASK;
+}
+
+// --- Unicode / ASCII-ish keys (no scancode mask) ---
+inline constexpr SDL_Keycode SDLK_UNKNOWN        = 0x00000000u;   // 0
+inline constexpr SDL_Keycode SDLK_RETURN         = 0x0000000du;   // '\r'
+inline constexpr SDL_Keycode SDLK_ESCAPE         = 0x0000001bu;   // '\x1B'
+inline constexpr SDL_Keycode SDLK_BACKSPACE      = 0x00000008u;   // '\b'
+inline constexpr SDL_Keycode SDLK_TAB            = 0x00000009u;   // '\t'
+inline constexpr SDL_Keycode SDLK_SPACE          = 0x00000020u;   // ' '
+inline constexpr SDL_Keycode SDLK_EXCLAIM        = 0x00000021u;
+inline constexpr SDL_Keycode SDLK_DBLAPOSTROPHE  = 0x00000022u;
+inline constexpr SDL_Keycode SDLK_HASH           = 0x00000023u;
+inline constexpr SDL_Keycode SDLK_DOLLAR         = 0x00000024u;
+inline constexpr SDL_Keycode SDLK_PERCENT        = 0x00000025u;
+inline constexpr SDL_Keycode SDLK_AMPERSAND      = 0x00000026u;
+inline constexpr SDL_Keycode SDLK_APOSTROPHE     = 0x00000027u;
+inline constexpr SDL_Keycode SDLK_LEFTPAREN      = 0x00000028u;
+inline constexpr SDL_Keycode SDLK_RIGHTPAREN     = 0x00000029u;
+inline constexpr SDL_Keycode SDLK_ASTERISK       = 0x0000002au;
+inline constexpr SDL_Keycode SDLK_PLUS           = 0x0000002bu;
+inline constexpr SDL_Keycode SDLK_COMMA          = 0x0000002cu;
+inline constexpr SDL_Keycode SDLK_MINUS          = 0x0000002du;
+inline constexpr SDL_Keycode SDLK_PERIOD         = 0x0000002eu;
+inline constexpr SDL_Keycode SDLK_SLASH          = 0x0000002fu;
+inline constexpr SDL_Keycode SDLK_0              = 0x00000030u;
+inline constexpr SDL_Keycode SDLK_1              = 0x00000031u;
+inline constexpr SDL_Keycode SDLK_2              = 0x00000032u;
+inline constexpr SDL_Keycode SDLK_3              = 0x00000033u;
+inline constexpr SDL_Keycode SDLK_4              = 0x00000034u;
+inline constexpr SDL_Keycode SDLK_5              = 0x00000035u;
+inline constexpr SDL_Keycode SDLK_6              = 0x00000036u;
+inline constexpr SDL_Keycode SDLK_7              = 0x00000037u;
+inline constexpr SDL_Keycode SDLK_8              = 0x00000038u;
+inline constexpr SDL_Keycode SDLK_9              = 0x00000039u;
+inline constexpr SDL_Keycode SDLK_COLON          = 0x0000003au;
+inline constexpr SDL_Keycode SDLK_SEMICOLON      = 0x0000003bu;
+inline constexpr SDL_Keycode SDLK_LESS           = 0x0000003cu;
+inline constexpr SDL_Keycode SDLK_EQUALS         = 0x0000003du;
+inline constexpr SDL_Keycode SDLK_GREATER        = 0x0000003eu;
+inline constexpr SDL_Keycode SDLK_QUESTION       = 0x0000003fu;
+inline constexpr SDL_Keycode SDLK_AT             = 0x00000040u;
+inline constexpr SDL_Keycode SDLK_LEFTBRACKET    = 0x0000005bu;
+inline constexpr SDL_Keycode SDLK_BACKSLASH      = 0x0000005cu;
+inline constexpr SDL_Keycode SDLK_RIGHTBRACKET   = 0x0000005du;
+inline constexpr SDL_Keycode SDLK_CARET          = 0x0000005eu;
+inline constexpr SDL_Keycode SDLK_UNDERSCORE     = 0x0000005fu;
+inline constexpr SDL_Keycode SDLK_GRAVE          = 0x00000060u;
+inline constexpr SDL_Keycode SDLK_A              = 0x00000061u;
+inline constexpr SDL_Keycode SDLK_B              = 0x00000062u;
+inline constexpr SDL_Keycode SDLK_C              = 0x00000063u;
+inline constexpr SDL_Keycode SDLK_D              = 0x00000064u;
+inline constexpr SDL_Keycode SDLK_E              = 0x00000065u;
+inline constexpr SDL_Keycode SDLK_F              = 0x00000066u;
+inline constexpr SDL_Keycode SDLK_G              = 0x00000067u;
+inline constexpr SDL_Keycode SDLK_H              = 0x00000068u;
+inline constexpr SDL_Keycode SDLK_I              = 0x00000069u;
+inline constexpr SDL_Keycode SDLK_J              = 0x0000006au;
+inline constexpr SDL_Keycode SDLK_K              = 0x0000006bu;
+inline constexpr SDL_Keycode SDLK_L              = 0x0000006cu;
+inline constexpr SDL_Keycode SDLK_M              = 0x0000006du;
+inline constexpr SDL_Keycode SDLK_N              = 0x0000006eu;
+inline constexpr SDL_Keycode SDLK_O              = 0x0000006fu;
+inline constexpr SDL_Keycode SDLK_P              = 0x00000070u;
+inline constexpr SDL_Keycode SDLK_Q              = 0x00000071u;
+inline constexpr SDL_Keycode SDLK_R              = 0x00000072u;
+inline constexpr SDL_Keycode SDLK_S              = 0x00000073u;
+inline constexpr SDL_Keycode SDLK_T              = 0x00000074u;
+inline constexpr SDL_Keycode SDLK_U              = 0x00000075u;
+inline constexpr SDL_Keycode SDLK_V              = 0x00000076u;
+inline constexpr SDL_Keycode SDLK_W              = 0x00000077u;
+inline constexpr SDL_Keycode SDLK_X              = 0x00000078u;
+inline constexpr SDL_Keycode SDLK_Y              = 0x00000079u;
+inline constexpr SDL_Keycode SDLK_Z              = 0x0000007au;
+inline constexpr SDL_Keycode SDLK_LEFTBRACE      = 0x0000007bu;
+inline constexpr SDL_Keycode SDLK_PIPE           = 0x0000007cu;
+inline constexpr SDL_Keycode SDLK_RIGHTBRACE     = 0x0000007du;
+inline constexpr SDL_Keycode SDLK_TILDE          = 0x0000007eu;
+inline constexpr SDL_Keycode SDLK_DELETE         = 0x0000007fu;   // '\x7F'
+inline constexpr SDL_Keycode SDLK_PLUSMINUS      = 0x000000b1u;
+
+// --- scancode-masked keys ---
+inline constexpr SDL_Keycode SDLK_CAPSLOCK       = 0x40000039u;
+inline constexpr SDL_Keycode SDLK_F1             = 0x4000003au;
+inline constexpr SDL_Keycode SDLK_F2             = 0x4000003bu;
+inline constexpr SDL_Keycode SDLK_F3             = 0x4000003cu;
+inline constexpr SDL_Keycode SDLK_F4             = 0x4000003du;
+inline constexpr SDL_Keycode SDLK_F5             = 0x4000003eu;
+inline constexpr SDL_Keycode SDLK_F6             = 0x4000003fu;
+inline constexpr SDL_Keycode SDLK_F7             = 0x40000040u;
+inline constexpr SDL_Keycode SDLK_F8             = 0x40000041u;
+inline constexpr SDL_Keycode SDLK_F9             = 0x40000042u;
+inline constexpr SDL_Keycode SDLK_F10            = 0x40000043u;
+inline constexpr SDL_Keycode SDLK_F11            = 0x40000044u;
+inline constexpr SDL_Keycode SDLK_F12            = 0x40000045u;
+inline constexpr SDL_Keycode SDLK_PRINTSCREEN    = 0x40000046u;
+inline constexpr SDL_Keycode SDLK_SCROLLLOCK     = 0x40000047u;
+inline constexpr SDL_Keycode SDLK_PAUSE          = 0x40000048u;
+inline constexpr SDL_Keycode SDLK_INSERT         = 0x40000049u;
+inline constexpr SDL_Keycode SDLK_HOME           = 0x4000004au;
+inline constexpr SDL_Keycode SDLK_PAGEUP         = 0x4000004bu;
+inline constexpr SDL_Keycode SDLK_END            = 0x4000004du;
+inline constexpr SDL_Keycode SDLK_PAGEDOWN       = 0x4000004eu;
+inline constexpr SDL_Keycode SDLK_RIGHT          = 0x4000004fu;
+inline constexpr SDL_Keycode SDLK_LEFT           = 0x40000050u;
+inline constexpr SDL_Keycode SDLK_DOWN           = 0x40000051u;
+inline constexpr SDL_Keycode SDLK_UP             = 0x40000052u;
+inline constexpr SDL_Keycode SDLK_NUMLOCKCLEAR   = 0x40000053u;
+inline constexpr SDL_Keycode SDLK_KP_DIVIDE      = 0x40000054u;
+inline constexpr SDL_Keycode SDLK_KP_MULTIPLY    = 0x40000055u;
+inline constexpr SDL_Keycode SDLK_KP_MINUS       = 0x40000056u;
+inline constexpr SDL_Keycode SDLK_KP_PLUS        = 0x40000057u;
+inline constexpr SDL_Keycode SDLK_KP_ENTER       = 0x40000058u;
+inline constexpr SDL_Keycode SDLK_KP_1           = 0x40000059u;
+inline constexpr SDL_Keycode SDLK_KP_2           = 0x4000005au;
+inline constexpr SDL_Keycode SDLK_KP_3           = 0x4000005bu;
+inline constexpr SDL_Keycode SDLK_KP_4           = 0x4000005cu;
+inline constexpr SDL_Keycode SDLK_KP_5           = 0x4000005du;
+inline constexpr SDL_Keycode SDLK_KP_6           = 0x4000005eu;
+inline constexpr SDL_Keycode SDLK_KP_7           = 0x4000005fu;
+inline constexpr SDL_Keycode SDLK_KP_8           = 0x40000060u;
+inline constexpr SDL_Keycode SDLK_KP_9           = 0x40000061u;
+inline constexpr SDL_Keycode SDLK_KP_0           = 0x40000062u;
+inline constexpr SDL_Keycode SDLK_KP_PERIOD      = 0x40000063u;
+inline constexpr SDL_Keycode SDLK_APPLICATION    = 0x40000065u;
+inline constexpr SDL_Keycode SDLK_POWER          = 0x40000066u;
+inline constexpr SDL_Keycode SDLK_KP_EQUALS      = 0x40000067u;
+inline constexpr SDL_Keycode SDLK_F13            = 0x40000068u;
+inline constexpr SDL_Keycode SDLK_F14            = 0x40000069u;
+inline constexpr SDL_Keycode SDLK_F15            = 0x4000006au;
+inline constexpr SDL_Keycode SDLK_F16            = 0x4000006bu;
+inline constexpr SDL_Keycode SDLK_F17            = 0x4000006cu;
+inline constexpr SDL_Keycode SDLK_F18            = 0x4000006du;
+inline constexpr SDL_Keycode SDLK_F19            = 0x4000006eu;
+inline constexpr SDL_Keycode SDLK_F20            = 0x4000006fu;
+inline constexpr SDL_Keycode SDLK_F21            = 0x40000070u;
+inline constexpr SDL_Keycode SDLK_F22            = 0x40000071u;
+inline constexpr SDL_Keycode SDLK_F23            = 0x40000072u;
+inline constexpr SDL_Keycode SDLK_F24            = 0x40000073u;
+inline constexpr SDL_Keycode SDLK_EXECUTE        = 0x40000074u;
+inline constexpr SDL_Keycode SDLK_HELP           = 0x40000075u;
+inline constexpr SDL_Keycode SDLK_MENU           = 0x40000076u;
+inline constexpr SDL_Keycode SDLK_SELECT         = 0x40000077u;
+inline constexpr SDL_Keycode SDLK_STOP           = 0x40000078u;
+inline constexpr SDL_Keycode SDLK_AGAIN          = 0x40000079u;
+inline constexpr SDL_Keycode SDLK_UNDO           = 0x4000007au;
+inline constexpr SDL_Keycode SDLK_CUT            = 0x4000007bu;
+inline constexpr SDL_Keycode SDLK_COPY           = 0x4000007cu;
+inline constexpr SDL_Keycode SDLK_PASTE          = 0x4000007du;
+inline constexpr SDL_Keycode SDLK_FIND           = 0x4000007eu;
+inline constexpr SDL_Keycode SDLK_MUTE           = 0x4000007fu;
+inline constexpr SDL_Keycode SDLK_VOLUMEUP       = 0x40000080u;
+inline constexpr SDL_Keycode SDLK_VOLUMEDOWN     = 0x40000081u;
+inline constexpr SDL_Keycode SDLK_KP_COMMA       = 0x40000085u;
+inline constexpr SDL_Keycode SDLK_KP_EQUALSAS400 = 0x40000086u;
+inline constexpr SDL_Keycode SDLK_ALTERASE       = 0x40000099u;
+inline constexpr SDL_Keycode SDLK_SYSREQ         = 0x4000009au;
+inline constexpr SDL_Keycode SDLK_CANCEL         = 0x4000009bu;
+inline constexpr SDL_Keycode SDLK_CLEAR          = 0x4000009cu;
+inline constexpr SDL_Keycode SDLK_PRIOR          = 0x4000009du;
+inline constexpr SDL_Keycode SDLK_RETURN2        = 0x4000009eu;
+inline constexpr SDL_Keycode SDLK_SEPARATOR      = 0x4000009fu;
+inline constexpr SDL_Keycode SDLK_OUT            = 0x400000a0u;
+inline constexpr SDL_Keycode SDLK_OPER           = 0x400000a1u;
+inline constexpr SDL_Keycode SDLK_CLEARAGAIN     = 0x400000a2u;
+inline constexpr SDL_Keycode SDLK_CRSEL          = 0x400000a3u;
+inline constexpr SDL_Keycode SDLK_EXSEL          = 0x400000a4u;
+inline constexpr SDL_Keycode SDLK_KP_00          = 0x400000b0u;
+inline constexpr SDL_Keycode SDLK_KP_000         = 0x400000b1u;
+inline constexpr SDL_Keycode SDLK_THOUSANDSSEPARATOR = 0x400000b2u;
+inline constexpr SDL_Keycode SDLK_DECIMALSEPARATOR  = 0x400000b3u;
+inline constexpr SDL_Keycode SDLK_CURRENCYUNIT      = 0x400000b4u;
+inline constexpr SDL_Keycode SDLK_CURRENCYSUBUNIT   = 0x400000b5u;
+inline constexpr SDL_Keycode SDLK_KP_LEFTPAREN   = 0x400000b6u;
+inline constexpr SDL_Keycode SDLK_KP_RIGHTPAREN  = 0x400000b7u;
+inline constexpr SDL_Keycode SDLK_KP_LEFTBRACE   = 0x400000b8u;
+inline constexpr SDL_Keycode SDLK_KP_RIGHTBRACE  = 0x400000b9u;
+inline constexpr SDL_Keycode SDLK_KP_TAB         = 0x400000bau;
+inline constexpr SDL_Keycode SDLK_KP_BACKSPACE   = 0x400000bbu;
+inline constexpr SDL_Keycode SDLK_KP_A           = 0x400000bcu;
+inline constexpr SDL_Keycode SDLK_KP_B           = 0x400000bdu;
+inline constexpr SDL_Keycode SDLK_KP_C           = 0x400000beu;
+inline constexpr SDL_Keycode SDLK_KP_D           = 0x400000bfu;
+inline constexpr SDL_Keycode SDLK_KP_E           = 0x400000c0u;
+inline constexpr SDL_Keycode SDLK_KP_F           = 0x400000c1u;
+inline constexpr SDL_Keycode SDLK_KP_XOR         = 0x400000c2u;
+inline constexpr SDL_Keycode SDLK_KP_POWER       = 0x400000c3u;
+inline constexpr SDL_Keycode SDLK_KP_PERCENT     = 0x400000c4u;
+inline constexpr SDL_Keycode SDLK_KP_LESS        = 0x400000c5u;
+inline constexpr SDL_Keycode SDLK_KP_GREATER     = 0x400000c6u;
+inline constexpr SDL_Keycode SDLK_KP_AMPERSAND   = 0x400000c7u;
+inline constexpr SDL_Keycode SDLK_KP_DBLAMPERSAND = 0x400000c8u;
+inline constexpr SDL_Keycode SDLK_KP_VERTICALBAR = 0x400000c9u;
+inline constexpr SDL_Keycode SDLK_KP_DBLVERTICALBAR = 0x400000cau;
+inline constexpr SDL_Keycode SDLK_KP_COLON      = 0x400000cbu;
+inline constexpr SDL_Keycode SDLK_KP_HASH       = 0x400000ccu;
+inline constexpr SDL_Keycode SDLK_KP_SPACE      = 0x400000cdu;
+inline constexpr SDL_Keycode SDLK_KP_AT         = 0x400000ceu;
+inline constexpr SDL_Keycode SDLK_KP_EXCLAM     = 0x400000cfu;
+inline constexpr SDL_Keycode SDLK_KP_MEMSTORE   = 0x400000d0u;
+inline constexpr SDL_Keycode SDLK_KP_MEMRECALL  = 0x400000d1u;
+inline constexpr SDL_Keycode SDLK_KP_MEMCLEAR   = 0x400000d2u;
+inline constexpr SDL_Keycode SDLK_KP_MEMADD     = 0x400000d3u;
+inline constexpr SDL_Keycode SDLK_KP_MEMSUBTRACT = 0x400000d4u;
+inline constexpr SDL_Keycode SDLK_KP_MEMMULTIPLY = 0x400000d5u;
+inline constexpr SDL_Keycode SDLK_KP_MEMDIVIDE  = 0x400000d6u;
+inline constexpr SDL_Keycode SDLK_KP_PLUSMINUS  = 0x400000d7u;
+inline constexpr SDL_Keycode SDLK_KP_CLEAR      = 0x400000d8u;
+inline constexpr SDL_Keycode SDLK_KP_CLEARENTRY = 0x400000d9u;
+inline constexpr SDL_Keycode SDLK_KP_BINARY     = 0x400000dau;
+inline constexpr SDL_Keycode SDLK_KP_OCTAL      = 0x400000dbu;
+inline constexpr SDL_Keycode SDLK_KP_DECIMAL    = 0x400000dcu;
+inline constexpr SDL_Keycode SDLK_KP_HEXADECIMAL = 0x400000ddu;
+inline constexpr SDL_Keycode SDLK_LCTRL         = 0x400000e0u;
+inline constexpr SDL_Keycode SDLK_LSHIFT        = 0x400000e1u;
+inline constexpr SDL_Keycode SDLK_LALT          = 0x400000e2u;
+inline constexpr SDL_Keycode SDLK_LGUI          = 0x400000e3u;
+inline constexpr SDL_Keycode SDLK_RCTRL         = 0x400000e4u;
+inline constexpr SDL_Keycode SDLK_RSHIFT        = 0x400000e5u;
+inline constexpr SDL_Keycode SDLK_RALT          = 0x400000e6u;
+inline constexpr SDL_Keycode SDLK_RGUI          = 0x400000e7u;
+inline constexpr SDL_Keycode SDLK_MODE          = 0x40000101u;
+inline constexpr SDL_Keycode SDLK_SLEEP         = 0x40000102u;
+inline constexpr SDL_Keycode SDLK_WAKE          = 0x40000103u;
+inline constexpr SDL_Keycode SDLK_CHANNEL_INCREMENT = 0x40000104u;
+inline constexpr SDL_Keycode SDLK_CHANNEL_DECREMENT = 0x40000105u;
+inline constexpr SDL_Keycode SDLK_MEDIA_PLAY    = 0x40000106u;
+inline constexpr SDL_Keycode SDLK_MEDIA_PAUSE   = 0x40000107u;
+inline constexpr SDL_Keycode SDLK_MEDIA_RECORD  = 0x40000108u;
+inline constexpr SDL_Keycode SDLK_MEDIA_FAST_FORWARD = 0x40000109u;
+inline constexpr SDL_Keycode SDLK_MEDIA_REWIND  = 0x4000010au;
+inline constexpr SDL_Keycode SDLK_MEDIA_NEXT_TRACK = 0x4000010bu;
+inline constexpr SDL_Keycode SDLK_MEDIA_PREVIOUS_TRACK = 0x4000010cu;
+inline constexpr SDL_Keycode SDLK_MEDIA_STOP    = 0x4000010du;
+inline constexpr SDL_Keycode SDLK_MEDIA_EJECT   = 0x4000010eu;
+inline constexpr SDL_Keycode SDLK_MEDIA_PLAY_PAUSE = 0x4000010fu;
+inline constexpr SDL_Keycode SDLK_MEDIA_SELECT  = 0x40000110u;
+inline constexpr SDL_Keycode SDLK_AC_NEW        = 0x40000111u;
+inline constexpr SDL_Keycode SDLK_AC_OPEN       = 0x40000112u;
+inline constexpr SDL_Keycode SDLK_AC_CLOSE      = 0x40000113u;
+inline constexpr SDL_Keycode SDLK_AC_EXIT       = 0x40000114u;
+inline constexpr SDL_Keycode SDLK_AC_SAVE       = 0x40000115u;
+inline constexpr SDL_Keycode SDLK_AC_PRINT      = 0x40000116u;
+inline constexpr SDL_Keycode SDLK_AC_PROPERTIES = 0x40000117u;
+inline constexpr SDL_Keycode SDLK_AC_SEARCH     = 0x40000118u;
+inline constexpr SDL_Keycode SDLK_AC_HOME       = 0x40000119u;
+inline constexpr SDL_Keycode SDLK_AC_BACK       = 0x4000011au;
+inline constexpr SDL_Keycode SDLK_AC_FORWARD    = 0x4000011bu;
+inline constexpr SDL_Keycode SDLK_AC_STOP       = 0x4000011cu;
+inline constexpr SDL_Keycode SDLK_AC_REFRESH    = 0x4000011du;
+inline constexpr SDL_Keycode SDLK_AC_BOOKMARKS  = 0x4000011eu;
+inline constexpr SDL_Keycode SDLK_SOFTLEFT      = 0x4000011fu;
+inline constexpr SDL_Keycode SDLK_SOFTRIGHT     = 0x40000120u;
+inline constexpr SDL_Keycode SDLK_CALL          = 0x40000121u;
+inline constexpr SDL_Keycode SDLK_ENDCALL       = 0x40000122u;
+
+// --- extended keys (EXTENDED_MASK only, no scancode) ---
+inline constexpr SDL_Keycode SDLK_LEFT_TAB      = 0x20000001u;
+inline constexpr SDL_Keycode SDLK_LEVEL5_SHIFT  = 0x20000002u;
+inline constexpr SDL_Keycode SDLK_MULTI_KEY_COMPOSE = 0x20000003u;
+inline constexpr SDL_Keycode SDLK_LMETA         = 0x20000004u;
+inline constexpr SDL_Keycode SDLK_RMETA         = 0x20000005u;
+inline constexpr SDL_Keycode SDLK_LHYPER        = 0x20000006u;
+inline constexpr SDL_Keycode SDLK_RHYPER        = 0x20000007u;
+
+// --- key modifiers ---
+inline constexpr SDL_Keymod SDL_KMOD_NONE   = 0x0000u;
+inline constexpr SDL_Keymod SDL_KMOD_LSHIFT = 0x0001u;
+inline constexpr SDL_Keymod SDL_KMOD_RSHIFT = 0x0002u;
+inline constexpr SDL_Keymod SDL_KMOD_LEVEL5 = 0x0004u;
+inline constexpr SDL_Keymod SDL_KMOD_LCTRL  = 0x0040u;
+inline constexpr SDL_Keymod SDL_KMOD_RCTRL  = 0x0080u;
+inline constexpr SDL_Keymod SDL_KMOD_LALT   = 0x0100u;
+inline constexpr SDL_Keymod SDL_KMOD_RALT   = 0x0200u;
+inline constexpr SDL_Keymod SDL_KMOD_LGUI   = 0x0400u;
+inline constexpr SDL_Keymod SDL_KMOD_RGUI   = 0x0800u;
+inline constexpr SDL_Keymod SDL_KMOD_NUM    = 0x1000u;
+inline constexpr SDL_Keymod SDL_KMOD_CAPS   = 0x2000u;
+inline constexpr SDL_Keymod SDL_KMOD_MODE   = 0x4000u;
+inline constexpr SDL_Keymod SDL_KMOD_SCROLL = 0x8000u;
+
+// derived masks
+inline constexpr SDL_Keymod SDL_KMOD_CTRL  = SDL_KMOD_LCTRL | SDL_KMOD_RCTRL;   // 0x00c0u
+inline constexpr SDL_Keymod SDL_KMOD_SHIFT = SDL_KMOD_LSHIFT | SDL_KMOD_RSHIFT; // 0x0003u
+inline constexpr SDL_Keymod SDL_KMOD_ALT   = SDL_KMOD_LALT | SDL_KMOD_RALT;     // 0x0300u
+inline constexpr SDL_Keymod SDL_KMOD_GUI   = SDL_KMOD_LGUI | SDL_KMOD_RGUI;     // 0x0c00u
+
+
     FORWARD struct ui_drawable;
     FORWARD struct sdl_context;
 
@@ -423,6 +723,12 @@ typedef enum SDL_Scancode
     PROC sdl_window_size_refresh() -> fresult;
 
     PROC sdl_cursor_window_to_world( v2_f32 cursor ) -> v3_f32;
+
+    PROC sdl_cursor_show( bool shown ) -> void;
+
+    PROC sdl_keycode_string( SDL_Keycode arg ) -> fstring;
+
+    PROC sdl_scancode_string( SDL_Scancode arg ) -> fstring;
 
     extern sdl_context* g_sdl;
 
