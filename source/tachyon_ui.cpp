@@ -105,11 +105,12 @@ namespace tyon
         {
             if (ui_action_triggered( g_ui->custom_cursor ))
             {   bool_flip(cursor->inactive);
-                sdl_cursor_show( ! cursor->inactive );
+                sdl_cursor_show( cursor->inactive == true );
             }
             // TODO: Doesn't handle 3D cursors
             auto c = g_ui->frame.input.cursor;
-            cursor->transform.translation = { 0.0, c.x, c.y };
+            cursor->transform.translation.y = c.x;
+            cursor->transform.translation.z = c.y;
         }
 
         // Widgets first to update transforms, then drawables
@@ -262,7 +263,6 @@ namespace tyon
         frame.input.cursor = frame_prev.input.cursor;
         frame.input.cursor_monitor = frame_prev.input.cursor_monitor;
         frame.input.cursor_world_3d = frame_prev.input.cursor_world_3d;
-        frame = {};
 
         // SECTION: Re-setup frame
         push_allocator _al1( g_thread->scratch );
@@ -670,7 +670,7 @@ namespace tyon
         cursor.drawable->color = rgba_color::black;
         auto test_box = ui_drawable_create_box(
             "test_square_box", uid(), {400.0f, 400.0f}, 0, 10 );
-        test_box.widget->inactive = false;
+        test_box.widget->inactive = true;
 
         auto cube = ui_drawable_create_cube(
             "test_ui_cube", {}, 200.f, 0, 200 );
