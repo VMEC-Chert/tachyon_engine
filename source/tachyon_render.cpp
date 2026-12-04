@@ -100,8 +100,6 @@ PROC render_init( render_args* args ) -> fresult
     // SDL needs to setup after the render context but before vulkan init
     sdl->init();
 
-    sdl->window_open( &g_render->args.default_window );
-
     /* This "camera" is for UI usage... So the sensor size should be the window
      * size, and all the primitives exactly on the near clip or slightly
      * behind. */
@@ -125,6 +123,9 @@ PROC render_init( render_args* args ) -> fresult
     // was the case, because its completely independant from Vulkan and only
     // depends on render and sdl
     ui_init();
+    /** NOTE: the SDL window should be opened after the UI starts, it's baffling
+        it was ever like this before.  */
+    sdl->window_open( &g_render->args.default_window );
     switch (global->render_backend)
     {
         case e_render_backend::vulkan:
