@@ -1,10 +1,36 @@
 
 #include "include_core.h"
+
+
+#include <SDL3/SDL.h>
+namespace sdl
+{
+    #include <SDL3_ttf/SDL_ttf.h>
+}
 #include <SDL3/SDL_keycode.h>
 #include <SDL3/SDL_vulkan.h>
 
 namespace tyon
 {
+    struct sdl_window
+    {
+        uid id;
+        fstring name;
+        SDL_Window* handle = nullptr;
+    };
+
+    struct sdl_context
+    {
+        window* main_window = nullptr;
+        sdl_window* main_window_sdl = nullptr;
+        /** This is a text rendering subsystem that does font atlas
+         * caching. This is required for performant text rendering. */
+        sdl::TTF_TextEngine* text_engine;
+        array<sdl_window> windows;
+        sdl::TTF_Font* default_font = nullptr;
+        f32 default_font_size = 16;
+    };
+
     sdl_context* g_sdl = nullptr;
 
     // Platform Hooks
@@ -377,16 +403,18 @@ namespace tyon
                 case SDL_EVENT_MOUSE_WHEEL:
                 {
                     SDL_MouseWheelEvent e = x_event.wheel;
-                    g_ui->input.mouse_scroll = v2_f32 { e.x, e.y };
+                    g_ui->frame.input.cursor_scroll = v2_f32 { e.x, e.y };
                     TYON_LOGF( "SDL 2-Axis Mouse Scroll: {} {}", e.x, e.y );
                     break;
                 }
                 case SDL_EVENT_MOUSE_MOTION:
                 {
                     SDL_MouseMotionEvent e = x_event.motion;
-                    g_ui->input.mouse_update_time = e.timestamp;
-                    g_ui->input.mouse_window = v2_f32{ e.x, e.y };
-                    g_ui->input.mouse_delta = v2_f32{ e.xrel, e.yrel };
+                    g_ui->frame.input.cursor_update_time = e.timestamp;
+                    // Automatically update the cursor into center origin world space
+                    auto cursor_sdl = v2_f32{ e.x, e.y };
+                    g_ui->frame.input.cursor = ui_cursor_window_to_world( cursor_sdl ).yz();
+                    g_ui->frame.input.cursor_delta = v2_f32{ e.xrel, e.yrel };
                     /* timestamp, windowID, SDL_MouseID which (unique mouse id),
                           SDL_MouseButtonFlags state, x, y, xrel, yrel */
                     // TYON_LOGF( "Mouse motion: [{} {}] Relative Motion: [{} {}]",
@@ -553,5 +581,17 @@ namespace tyon
         main_window->size = { f32(window_width), f32(window_height) };
         return false;
     }
+
+    PROC sd_cursor_window_to_world( v2_f32 cursor ) -> v3_f32
+    {
+        v3_f32 result = {
+            0.0,
+            (cursor.x - g_sdl->main_window->size.x / 2),
+            -(cursor.y - g_sdl->main_window->size.y / 2),
+        };
+        // TYON_LOG( "transformed cursor {}", result );
+        return result;
+    }
+
 
 }

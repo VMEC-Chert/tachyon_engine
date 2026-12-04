@@ -107,12 +107,11 @@ namespace tyon
             {   bool_flip(cursor->inactive);
                 if (cursor->inactive == false) { SDL_HideCursor(); } else { SDL_ShowCursor(); }
             }
-            cursor->transform.translation = ui_cursor_window_to_world( g_ui->input.mouse_window );
+            cursor->transform.translation = ui_cursor_window_to_world( g_ui->frame.input.cursor );
         }
 
         // Widgets first to update transforms, then drawables
         // NOTE:: Widgets have no data dependences on drawables at all
-        g_ui->frame.cursor_world = ui_cursor_window_to_world( g_ui->input.mouse_window ).yz();
         entity_tick_all( &g_ui->widgets, ui_widget_tick );
         entity_tick_all( &g_ui->drawables, ui_drawable_tick );
 
@@ -142,31 +141,38 @@ namespace tyon
 
         bool collisions_exist = (frame.widget_cursor_collisions.size() > 0);
         i64 i_limit_widgets = frame.widgets_processed.size();
-        frame.i_cursor_target = std::clamp<i64>( frame.cursor_target_layer, 0, i_limit_widgets );
-        bool widget_move_triggered = ui_action_triggered( g_ui->widget_move);
-
+        ui_select_state& select = g_ui->frame.state.select;
+        bool widget_move_triggered = false;
         if (collisions_exist)
         {
-            pointer<ui_widget_processed> collision_widget =
-                &frame.widget_cursor_collisions[ frame.i_cursor_target ];
+            /** NOTE: This is not strictly correct, clampig to size() - 1 may
+             * yield -1 on 0 size, this is not a huge issue as it will not be
+             * valid and will trigger an assertion or UB on clamp, so this has
+             * to be within the collisions_exist branch
+             */
+            select.target_widget_depth_stack_i =
+                std::clamp<i64>( select.target_widget_depth_stack_i, 0, i_limit_widgets - 1 );
+            widget_move_triggered = ui_action_triggered( g_ui->widget_move);
 
-            bool first_down = frame.cursor_target_down.valid() == false;
+            pointer<ui_widget_processed> collision_widget =
+                &frame.widget_cursor_collisions[ select.target_widget_depth_stack_i ];
+
+            bool first_down = select.selected_widget.valid() == false;
             if (widget_move_triggered && first_down)
             {
-                frame.cursor_target = collision_widget->id;
+                select.selected_widget = collision_widget->id;
                 pointer<ui_widget> real_widget =
                     entity_search_id( &g_ui->widgets, collision_widget->id ).match;
                 // TYON_LOGF( "Mouse collision with widget {} {}",
                 // real_widget->name, real_widget->id );
-                frame.cursor_target_down = collision_widget->id;
-                frame.cursor_target_down_position = frame.cursor_world;
+                select.cursor_select_start_position = frame.input.cursor;
                 frame.cursor_target_original_transform = real_widget->transform;
                 // TYON_LOGF( "Widget move action first_down start",
                 // frame.cursor_target_original_transform.translation );
             }
         }
 
-        bool widget_selected_mode = frame.cursor_target_down.valid();
+        bool widget_selected_mode = select.selected_widget.valid();
         // TYON_LOGF( "widget_selected_mode {} uuid {} widget move action {} ",
                    // widget_selected_mode, frame.cursor_target_down.valid(), widget_move_triggered );
         if (widget_move_triggered && widget_selected_mode)
@@ -174,13 +180,14 @@ namespace tyon
             // static auto break_timer = time_periodic{ 2s };
             // if (break_timer) { TYON_BREAK(); }
             pointer<ui_widget> real_widget =
-                entity_search_id( &g_ui->widgets, frame.cursor_target_down ).match;
+                entity_search_id( &g_ui->widgets, select.selected_widget.untyped() );
             // TODO: Will break with scaling / deep nestwork hierarhy due to
             // not reverse transforming the cursor back into local space
 
             // NOTE: Find the difference between action start and current cursor
             // and recombine it with the original transform
-            v2_f32 cursor_delta = frame.cursor_world - frame.cursor_target_down_position;
+            // TODO: Needs to be changed with something more generic
+            v2_f32 cursor_delta = frame.input.cursor - select.cursor_select_start_position;
             v2_f32 new_pos = frame.cursor_target_original_transform.translation.yz() + cursor_delta;
             real_widget->transform.translation = { 0.0, new_pos.x, new_pos.y };
             // TYON_LOGF(
@@ -193,10 +200,13 @@ namespace tyon
         else if (widget_selected_mode)
         {
             // Move triggered must have ended, reset state
-            frame.cursor_target = uid{};
-            frame.cursor_target_down = uid{};
-            frame.i_cursor_target = {};
-            frame.cursor_target_layer = 0;
+            select.target_widget = uid{};
+            select.selected_widget = uid{};
+            select.target_widget = {};
+            select.target_widget_depth_stack_i = 0;
+            select.target_widget_layer = 0;
+            select.target_widget_depth = 0;
+            select.cursor_select_start_position = {};
             // TYON_LOG( "Cleared widget selection state" );
         }
 
@@ -212,7 +222,7 @@ namespace tyon
         {
             x_interact = &g_ui->interactables.entities[i];
             pointer<ui_widget_processed> collision_widget =
-                &frame.widget_cursor_collisions[ frame.i_cursor_target ];
+                &frame.widget_cursor_collisions[ select.target_widget_depth_stack_i ];
             bool target_matches_interact = (x_interact->widget == collision_widget->id);
             if (target_matches_interact)
             {   fstring_view widget_name = entity_lookup_name( collision_widget->id );
@@ -234,13 +244,16 @@ namespace tyon
         PROFILE_SCOPE_FUNCTION();
         // Copy state to old frame
         g_ui->frame_prev = g_ui->frame;
-        g_ui->frame_prev.input = g_ui->input;
-        // Reset State
-        g_ui->frame.input = {};
-        g_ui->input = {};
-        // Restore absolute mouse since we want persistence for absolute input across frames
-        g_ui->input.mouse_window = g_ui->frame_prev.input.mouse_window;
-        g_ui->frame.input = g_ui->input;
+        // Clear clear current frame
+        g_ui->frame = {};
+        // Restore persistent state
+        g_ui->frame.state = g_ui->frame_prev.state;
+        // Restore absolute position input state since we want persistence for
+        // absolute input across frames and it's not updated meaningfully every
+        // frame
+        g_ui->frame.input.cursor = g_ui->frame_prev.input.cursor;
+        g_ui->frame.input.cursor_monitor = cursor_monitor;
+        g_ui->frame.input.cursor_world_3d = cursor_monitor;
         g_ui->frame = {};
 
         // SECTION: Copy long-llife state from old frame and re-setup frame
@@ -892,18 +905,6 @@ namespace tyon
             default: TYON_ERROR( "Gave invalid anchor value to transform_2d" );
         }
         result = matrix_transform( shifted ) * parent;
-        return result;
-    }
-
-    /** NOTE: Asumes SDL window coordinate system */
-    PROC ui_cursor_window_to_world( v2_f32 cursor ) -> v3_f32
-    {
-        v3_f32 result = {
-            0.0,
-            (cursor.x - g_sdl->main_window->size.x / 2),
-            -(cursor.y - g_sdl->main_window->size.y / 2),
-        };
-        // TYON_LOG( "transformed cursor {}", result );
         return result;
     }
 

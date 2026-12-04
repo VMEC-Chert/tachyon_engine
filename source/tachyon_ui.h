@@ -173,9 +173,9 @@ struct text_drawable
     fstring text = "";
     transform_2d transform;
     e_ui_anchor anchor = e_ui_anchor::center;
-    sdl::TTF_Font* font = nullptr;
-    sdl::TTF_Text* sdl_text {};
-    SDL_Surface* surface;
+    uid font;
+    void* sdl_text;
+    void* sdl_surface;
     rgba color = { 0xFFFFFF };
     rgba background_color;
     /** The maximum region the drawable must fit into */
@@ -497,19 +497,41 @@ p
     NOTE: Pagination is bad, its really inconvenient UX
 */
 
+/**
+   NOTE: Cursor is not called "mouse" due to virtual mouse input, touchpads, and touch.
+
+   NOTE: Canvas cursors has been omitted as there may be more than one
+   cursor. Making it incoherent to use until a proper system is in place.
+*/
 struct ui_input_state
 {
-    time_date_ns mouse_update_time;
-    v2_f32 mouse_delta = 0;
-    v2_f32 mouse_window = 0;
+    time_date_ns cursor_update_time;
+    // Change in mouse motions since the last frame
+    v2_f32 cursor_delta = 0;
+    /**  Absolute cursor position.
+
+     NOTE: This used to be "mouse_window" but these now have
+     the same coordinate system, so long as you correctly map xy to xy in
+     v3_f32 */
+    v2_f32 cursor;
     /** Where the mouse is on the logical monitor
         NOTE: Has no meaning in Wayland, global portal is not widely supported
-        NOTE: Has skewed meaning in Wayland where the "screen" spans multiple monitors */
-    v2_f32 mouse_screen = 0;
-    /** Where the mouse is on the physical monitor */
-    v2_f32 mouse_monitor = 0;
+        NOTE: Has skewed meaning in Wayland where the "screen" spans multiple monitors
+        TODO: Unimplemented */
+    v2_f32 cursor_monitor = 0;
+
+    /** Where the cursor lands in 3D space
+        TODO: Idea. Can we make the cursor 3D using scroll wheel and other buttons?
+        TODO: Unimplemented */
+    v3_f32 cursor_world_3d;
+
+    /** Where the mouse is on the physical monitor
+     NOTE: Really tricky to use on wayland */
+    // v2_f32 cursor_monitor = 0;
     /** NOTE: This has 2 axis because horizontal scroll is a thing. Particularly true of touchpads */
-    v2_f32 mouse_scroll = 0;
+    v2_f32 cursor_scroll = 0;
+
+    f_mouse_button mouse_button_state;
 };
 
 struct ui_config
@@ -551,8 +573,11 @@ struct ui_select_state
         this will be stored separately. target_width_layer
     */
     i64 target_widget_depth_stack_i;
-    // i64 target_widget_layer = 0;
-    // i64 target_widget_depth = 0;
+    // TODO: Unused
+    i64 target_widget_layer = 0;
+    // TODO: Unused
+    i64 target_widget_depth = 0;
+    v2_f32 cursor_select_start_position;
 };
 
 /** Temporary data but carried between frames */
@@ -569,29 +594,12 @@ struct ui_frame
     ui_input_state input;
     vector<u8> scancode_states;
     vector<u8> scancode_single_press;
-    f_mouse_button mouse_button_state;
-    f_mouse_button mouse_button_single_press;
 
     v2_f32 window_size = 0;
     v2_f32 window_halfsize = 0;
 
     time_monotonic tooltip_hover_time = time_now();
-    v2_f32 cursor;
-    // TODO: Currently unused
-    v2_f32 cursor_canvas;
-    /** Cursor remapped into center origin worldspace, does not carry depth */
-    v2_f32 cursor_world;
-    v3_f32 cursor_world_3d;
 
-    f32 canvas_scale;
-    v2_f32 canvas_position;
-    v2_f32 canvas_origin = 0;
-    v2_f32 mouse_delta = 0;
-    v2_f32 mouse_delta_canvas = 0;
-    f32 scroll_x = 0;
-    f32 scroll_y = 0;
-    // if scroll has been read this frame
-    bool scroll_consumed = false;
     array<ui_widget_processed> widgets_processed;
     array<ui_widget_processed> widget_cursor_collisions;
     transform_3d cursor_target_original_transform;
@@ -618,8 +626,6 @@ struct ui_context
     entity_uid<ui_widget> canvas;
     memory_heap_allocator permanant;
     ui_font default_font;
-    // Dynamically updating window state
-    ui_input_state input;
     array<ui_temp_action> actions_bound;
     std::timed_mutex actions_lock;
 
@@ -733,11 +739,9 @@ PROC ui_tick_prototyping() -> void;
 PROC ui_anchor_transform_2d( e_ui_anchor anchor, box_2d box, transform_3d target, matrix4_f32 parent )
     -> matrix4_f32;
 
-/** NOTE: Asumes SDL window coordinate system */
-PROC ui_cursor_window_to_world( v2_f32 cursor ) -> v3_f32;
-
 PROC ui_box_transform( box_2d box, matrix4_f32 transform ) -> box_2d;
 
 PROC ui_interactable_create( ui_interactable_args )
     -> pointer<ui_interactable>;
+
 }
