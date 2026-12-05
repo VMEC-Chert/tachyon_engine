@@ -907,4 +907,34 @@ namespace tyon
         result->tick = args.tick_function;
         return result;
     }
+
+    PROC ui_button_create( ui_button_args args )
+    {
+        pointer<ui_button> result = entity_allocate( &g_ui->buttons );
+        pointer<ui_widget> widget = entity_allocate( &g_ui->widgets );
+        pointer drawable = entity_allocate( &g_ui->drawables );
+        pointer action = entity_allocate( &g_ui->actions );
+        pointer interact = entity_allocate( &g_ui->interactables );
+        entity_register_name( result->id, args.name );
+        entity_register_name( widget->id, "ui_widget.button.root."+ args.name );
+        entity_register_name( drawable->id, "ui_drawable.button." + args.name );
+        entity_register_name( interact->id, "ui_interactable.button." + args.name );
+        // Make this the exact name so it gets registered verbatim what te user asked
+        // The rest are auxillary entities that should get semi-unique names
+        entity_register_name( action->id, args.name );
+
+        action->trigger_function = args.trigger_function;
+        result->root_widget = widget->id;
+        result->drawable = drawable->id;
+
+        drawable->geometry = {
+            .name = args.name,
+            .vertexes = geometry_rectangle( {50., 50.0} )
+        };
+        drawable->type = e_ui_drawable::mesh;
+        drawable->widget = widget->id;
+        // box_widget->transform.translation.y = position.x;
+        // box_widget->transform.translation.z = position.y;
+        // box_widget->depth = 1000;
+    }
 }

@@ -102,6 +102,8 @@ struct ui_action_layer
     bool inactive = false;
 };
 
+using ui_action_proc = generic_procedure<void()>;
+
 struct ui_temp_action
 {
     uid id;
@@ -122,6 +124,7 @@ struct ui_temp_action
 
     // Runtime State
     bool triggered = false;
+    ui_action_proc trigger_function;
 };
 
 struct ui_action_update_args
@@ -226,6 +229,13 @@ struct ui_interactable_args
     fstring name;
     ui_interactable_proc tick_function;
     uid target_widget;
+};
+
+struct ui_button_args
+{
+    fstring name;
+    uid parent;
+    ui_action_proc trigger_function;
 };
 
 /** Base UI component
@@ -359,9 +369,11 @@ struct ui_console
 
 struct ui_button
 {
+    uid id;
     entity_uid<ui_widget> root_widget;
     entity_uid<ui_drawable> drawable;
     uid action;
+    uid ui_interactable;
 };
 
 // (subwindows)
@@ -612,6 +624,8 @@ struct ui_context
     entity_list<ui_drawable> drawables;
     entity_list<ui_action_layer> action_layers;
     entity_list<ui_interactable> interactables;
+    entity_list<ui_button> buttons;
+    entity_list<ui_temp_action> actions;
 
     // SECTION: Actions
     uid command_console_open;
