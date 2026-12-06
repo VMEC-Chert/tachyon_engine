@@ -57,6 +57,13 @@ namespace tyon
         };
         g_ui->widget_move = ui_action_create( &widget_move );
 
+        ui_temp_action cursor_select {
+            .name = "ui_cursor_select",
+            .keyscan = SDL_SCANCODE_RETURN,
+            .sdl_mouse_button = i32(e_ui_mouse_button::left),
+        };
+        g_ui->cursor_select = ui_action_create( &cursor_select );
+
         ui_init_prototyping();
 
         // Initialize graphical command console stuff
@@ -221,16 +228,22 @@ namespace tyon
 
         i64 i_limit_interact = g_ui->interactables.entities.size();
         pointer<ui_interactable> x_interact = nullptr;
-        for (i64 i=0; i < i_limit_interact; ++i)
+        if (collisions_exist)
         {
-            x_interact = &g_ui->interactables.entities[i];
-            pointer<ui_widget_processed> collision_widget =
+            for (i64 i=0; i < i_limit_interact; ++i)
+            {
+                x_interact = &g_ui->interactables.entities[i];
+                pointer<ui_widget_processed> collision_widget =
                 &frame.widget_cursor_collisions[ select.target_widget_depth_stack_i ];
-            bool target_matches_interact = (x_interact->widget == collision_widget->id);
-            if (target_matches_interact)
-            {   fstring_view widget_name = entity_lookup_name( collision_widget->id );
-                TYON_LOGF( "Interacted with widget '{}'", widget_name );
-                x_interact->tick.invoke();
+                bool target_matches_interact = (x_interact->widget == collision_widget->id);
+                ui_interact_info interact_info;
+                if (target_matches_interact)
+                {   fstring_view widget_name = entity_lookup_name( collision_widget->id );
+                    TYON_LOGF( "Interacted with widget '{}'", widget_name );
+                    interact_info.focused = true;
+                }
+                // NOTE: Can make this save performance by making it event-driven
+                x_interact->tick.invoke( x_interact->tick_context, interact_info );
             }
         }
         ui_tick_end();
@@ -836,11 +849,12 @@ namespace tyon
         );
         chevron.drawable->color = rgba_color::orange;
 
-        ui_interactable_create( {
-                "exit_button",
-                []{ TYON_LOG( "Interaction"); },
-                g_ui->tmp_bar
-            });
+        ui_button_create( {
+                "test_exit_button", uid{}, [](uid args)
+                {
+                    ui_action_update_state( { .target_name = "exit", .trigger_state = {true, false} } );
+                }
+                } );
     }
 
     PROC ui_tick_prototyping() -> void
@@ -908,7 +922,32 @@ namespace tyon
         return result;
     }
 
-    PROC ui_button_create( ui_button_args args )
+    PROC ui_button_interact_event( uid button_, ui_interact_info interact_info ) -> void
+    {
+        pointer<ui_button> button = entity_search_id( &g_ui->buttons, button_ ).match;
+        if (! button) { return; }
+
+        pointer drawable = entity_search_id( &g_ui->drawables, button->drawable.untyped() ).match;
+        if (interact_info.focused && ui_action_triggered( g_ui->cursor_select ))
+        {
+            // TODO: Testing only
+            ui_action_update_state( { .target_name = "exit", .trigger_state = {true, false} } );
+        }
+        else
+        {
+            if (interact_info.focused)
+            {
+                drawable->color = rgba_color::white;
+            }
+            else
+            {
+                drawable->color = 0x666666FF;
+            }
+        }
+
+    }
+
+    PROC ui_button_create( ui_button_args args ) -> void
     {
         pointer<ui_button> result = entity_allocate( &g_ui->buttons );
         pointer<ui_widget> widget = entity_allocate( &g_ui->widgets );
@@ -923,9 +962,13 @@ namespace tyon
         // The rest are auxillary entities that should get semi-unique names
         entity_register_name( action->id, args.name );
 
+        // Bind uid to context of generic_procedure
         action->trigger_function = args.trigger_function;
         result->root_widget = widget->id;
         result->drawable = drawable->id;
+        interact->tick = ui_button_interact_event;
+        interact->tick_context = result->id;
+        interact->widget = result->root_widget.untyped();
 
         drawable->geometry = {
             .name = args.name,

@@ -51,6 +51,11 @@ enum class f_mouse_button : i32
     side2  = (1 << 4),
 };
 
+enum class e_ui_mouse_button : i32
+{
+    none = 0,
+    left, middle, right, extra_4, extra_5, extra_6, extra_7, extra_8, any
+};
 
 enum class e_ui_drawable : i32
 {
@@ -102,7 +107,7 @@ struct ui_action_layer
     bool inactive = false;
 };
 
-using ui_action_proc = generic_procedure<void()>;
+using ui_action_proc = generic_procedure<void(uid)>;
 
 struct ui_temp_action
 {
@@ -202,7 +207,13 @@ struct text_drawable
     fstring previous_text = "stub";
 };
 
-using ui_interactable_proc = generic_procedure<void()>;
+struct ui_interact_info
+{
+    bool focused = false;
+};
+
+// uid context; ui_interact_info interact_info
+using ui_interactable_proc = generic_procedure<void(uid, ui_interact_info)>;
 
 struct ui_interactable
 {
@@ -222,6 +233,7 @@ struct ui_interactable
         geometry, then later do complex collision for accuracy.
 
         TODO: We can look at disabling complex collision later but I don't think it'll be needed */
+    uid tick_context;
 };
 
 struct ui_interactable_args
@@ -633,6 +645,7 @@ struct ui_context
     uid mesh_debug_cycle;
     uid widget_move;
     uid entity_print_names;
+    uid cursor_select;
 
     // SECTION: Other stuff
     window* main_window {};
@@ -754,5 +767,7 @@ PROC ui_box_transform( box_2d box, matrix4_f32 transform ) -> box_2d;
 
 PROC ui_interactable_create( ui_interactable_args )
     -> pointer<ui_interactable>;
+
+    PROC ui_button_create( ui_button_args args ) -> void;
 
 }
