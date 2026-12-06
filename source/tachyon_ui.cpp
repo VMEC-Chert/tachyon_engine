@@ -207,7 +207,7 @@ namespace tyon
                 // new_pos, cursor_delta, frame.cursor_world
             // );
         }
-        else if (widget_selected_mode && widget_selected_mode == false)
+        else if (widget_selected_mode)
         {
             // Move triggered must have ended, reset state
             select.target_widget = uid{};
