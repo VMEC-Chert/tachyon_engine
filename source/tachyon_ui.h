@@ -210,6 +210,7 @@ struct text_drawable
 struct ui_interact_info
 {
     bool focused = false;
+    bool selected = false;
 };
 
 // uid context; ui_interact_info interact_info

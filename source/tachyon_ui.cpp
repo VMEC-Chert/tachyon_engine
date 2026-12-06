@@ -153,6 +153,7 @@ namespace tyon
         i64 i_limit_widgets = frame.widgets_processed.size();
         ui_select_state& select = g_ui->frame.state.select;
         bool widget_move_triggered = false;
+        widget_move_triggered = ui_action_triggered( g_ui->widget_move);
         if (collisions_exist)
         {
             /** NOTE: This is not strictly correct, clampig to size() - 1 may
@@ -162,7 +163,6 @@ namespace tyon
              */
             select.target_widget_depth_stack_i =
                 std::clamp<i64>( select.target_widget_depth_stack_i, 0, i_limit_widgets - 1 );
-            widget_move_triggered = ui_action_triggered( g_ui->widget_move);
 
             pointer<ui_widget_processed> collision_widget =
                 &frame.widget_cursor_collisions[ select.target_widget_depth_stack_i ];
@@ -207,7 +207,7 @@ namespace tyon
                 // new_pos, cursor_delta, frame.cursor_world
             // );
         }
-        else if (widget_selected_mode)
+        else if (widget_selected_mode && widget_selected_mode == false)
         {
             // Move triggered must have ended, reset state
             select.target_widget = uid{};
@@ -228,6 +228,13 @@ namespace tyon
 
         i64 i_limit_interact = g_ui->interactables.entities.size();
         pointer<ui_interactable> x_interact = nullptr;
+        /** NOTE if cursor select is triggered then we must consume it on the
+         * frame where it is relevant. Failing to consume it leads to delayed
+         * triggers which is erroneous behaviour and will lead to the user
+         * triggering things they didn't mean.
+         *
+         * NOTE: This is act-on-press */
+        bool select_triggered = ui_action_triggered( g_ui->cursor_select );
         if (collisions_exist)
         {
             for (i64 i=0; i < i_limit_interact; ++i)
@@ -241,6 +248,7 @@ namespace tyon
                 {   fstring_view widget_name = entity_lookup_name( collision_widget->id );
                     TYON_LOGF( "Interacted with widget '{}'", widget_name );
                     interact_info.focused = true;
+                    interact_info.selected = select_triggered;
                 }
                 // NOTE: Can make this save performance by making it event-driven
                 x_interact->tick.invoke( x_interact->tick_context, interact_info );
@@ -928,7 +936,7 @@ namespace tyon
         if (! button) { return; }
 
         pointer drawable = entity_search_id( &g_ui->drawables, button->drawable.untyped() ).match;
-        if (interact_info.focused && ui_action_triggered( g_ui->cursor_select ))
+        if (interact_info.focused && interact_info.selected)
         {
             // TODO: Testing only
             ui_action_update_state( { .target_name = "exit", .trigger_state = {true, false} } );
