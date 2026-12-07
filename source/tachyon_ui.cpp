@@ -123,7 +123,6 @@ namespace tyon
         // Widgets first to update transforms, then drawables
         // NOTE:: Widgets have no data dependences on drawables at all
         entity_tick_all( &g_ui->widgets, ui_widget_tick );
-        entity_tick_all( &g_ui->drawables, ui_drawable_tick );
 
         // Post-Tick Input Handlings
         ui_frame& frame = g_ui->frame;
@@ -254,6 +253,7 @@ namespace tyon
                 x_interact->tick.invoke( x_interact->tick_context, interact_info );
             }
         }
+        entity_tick_all( &g_ui->drawables, ui_drawable_tick );
         ui_tick_end();
     }
 
@@ -365,6 +365,10 @@ namespace tyon
 
                 sdl_render_text( arg );
                 // NOTE: We're kind of just borrowing usage of the image here, dual purpose
+                // NOTE: Should never fail
+                pointer widget_processed =
+                    entity_search_id_array( &g_ui->frame.widgets_processed, arg->widget ).match;
+                arg->image_.transform = widget_processed->world_transform;
                 g_render->draw_queue_image.push_tail( &arg->image_ );
                 break;
             }
@@ -863,6 +867,8 @@ namespace tyon
                     ui_action_update_state( { .target_name = "exit", .trigger_state = {true, false} } );
                 }
                 } );
+
+        ui_property_create( { "test_number_property", uid{}, uid{}} );
     }
 
     PROC ui_tick_prototyping() -> void
@@ -957,6 +963,10 @@ namespace tyon
 
     PROC ui_button_create( ui_button_args args ) -> void
     {
+        /**  NOTE:: This is a simple example of what it take sto create a UI
+         *  element, it looks like a lot but all of it is really simple and its
+         *  really hard to minimize this without introducing mechanical problems
+         *  with lifetimes and user-searchable and debuggable entities */
         pointer<ui_button> result = entity_allocate( &g_ui->buttons );
         pointer<ui_widget> widget = entity_allocate( &g_ui->widgets );
         pointer drawable = entity_allocate( &g_ui->drawables );
@@ -987,5 +997,56 @@ namespace tyon
         // box_widget->transform.translation.y = position.x;
         // box_widget->transform.translation.z = position.y;
         // box_widget->depth = 1000;
+    }
+
+    PROC ui_property_create( ui_property_args args ) -> void
+    {
+        pointer result = entity_allocate( &g_ui->properties );
+        pointer widget = entity_allocate( &g_ui->widgets );
+        pointer drawable_background = entity_allocate( &g_ui->drawables );
+        pointer drawable_value = entity_allocate( &g_ui->drawables );
+        pointer drawable_label = entity_allocate( &g_ui->drawables );
+        pointer interact = entity_allocate( &g_ui->interactables );
+
+        entity_register_name( result->id, args.name );
+        entity_register_name( widget->id,   "ui_widget.ui_property.root."+ args.name );
+        entity_register_name(
+            drawable_background->id, "ui_drawable.ui_property.background" + args.name );
+        entity_register_name( drawable_label->id, "ui_drawable.ui_property.label" + args.name );
+        entity_register_name( drawable_value->id, "ui_drawable.ui_property.value" + args.name );
+        entity_register_name( interact->id, "ui_interact.ui_property." + args.name );
+        // TODO: Add action entity
+        *result = {
+            .id = result->id,
+            .property = uid{},
+            .widget_root = widget->id,
+            .drawable_value = drawable_value->id,
+            .drawable_label = drawable_label->id
+        };
+
+        drawable_background->widget = widget->id;
+        drawable_background->type = e_ui_drawable::mesh;
+        drawable_background->geometry = {
+            .name = args.name,
+            .vertexes = geometry_rectangle( {200., 50.0} )
+        };
+        drawable_value->widget = widget->id;
+        drawable_value->type = e_ui_drawable::text;
+        drawable_value->text.text = "0.0";
+        drawable_value->text.bounding_box = { 200, 50.0 };
+
+        drawable_label->widget = widget->id;
+        drawable_label->type = e_ui_drawable::text;
+        drawable_label->text.text = "test property";
+        drawable_label->text.bounding_box = { 200.0, 50.0 };
+
+        ui_drawable_init( drawable_background );
+        ui_drawable_init( drawable_value );
+        ui_drawable_init( drawable_label );
+
+        interact->widget = widget->id;
+        // TODO
+        // interact->tick = ui_property_interact_tick();
+        interact->tick_context = result->id;
     }
 }

@@ -2828,9 +2828,11 @@ PROC vulkan_image_prepare( render_image* arg, vulkan_frame* frame ) -> fresult
         vk_draw_image->last_frame_used = frame->draw_index;
 
         // We can update this every time its just display configuration data
+        // Copy data from render_image to vulkan_image
         vk_draw_image->draw_size = arg->draw_box.size;
         vk_draw_image->position = arg->draw_box.position;
         vk_draw_image->depth = arg->depth;
+        vk_draw_image->transform = arg->transform;
 
         if (update_image)
         {
@@ -4564,6 +4566,7 @@ PROC vulkan_ui_blit_command_update_data(
         auto draw_size = draw_image->draw_size;
         f32 tolerance = 0.1;
         bool custom_draw_size = ((draw_size.x > tolerance) && (draw_size.y > tolerance));
+        uniform_data.transform = matrix_convert_unreal_to_vulkan( draw_image->transform );
         uniform_data.size = draw_image->size;
         uniform_data.draw_size = (custom_draw_size ? draw_size : draw_image->size);
         uniform_data.position = draw_image->position;

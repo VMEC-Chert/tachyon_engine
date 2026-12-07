@@ -564,7 +564,7 @@ namespace tyon
         // NOTE: Not caching many results, destroy everything
         // NOTE: Safe to pass nullptr to SDL destroy functions
         SDL_DestroySurface( (SDL_Surface*)(props.sdl_surface ));
-        SDL_DestroySurface( (SDL_Surface*)(props.sdl_surface ));
+        sdl::TTF_DestroyText( sdl_text );
         return false;
     }
 

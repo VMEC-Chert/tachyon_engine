@@ -87,6 +87,7 @@ struct render_image
     uid id;
     fstring name;
     image<rgba> image;
+    matrix4_f32 transform;
     /** The subportion of the image that will be drawn as coordinates from the bottom left XY */
     box_2d clip_region;
     box_2d draw_box;

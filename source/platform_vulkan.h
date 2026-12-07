@@ -337,9 +337,9 @@ struct vulkan_image
     // TODO: These two are temporary
     v2_f32 draw_size;
     v2_f32 position;
+    matrix4_f32 transform;
     i32 depth;
 
-    transform_3d transform;
     time_monotonic_ns update_timestamp = 0;
     /** When the DescriptorSet was last updated.
 

@@ -42,6 +42,16 @@ vec3 quad[6] = {           //      1,6              4
     { -1.0,-1.0, 0.0 },    //        +------------\+
 };                         //       2              3,4
 
+vec3 quad_fru[6] = {
+    { -1.0f, -1.0f, 0.0f },
+    { -1.0f,  1.0f, 0.0f },
+    {  1.0f,  1.0f, 0.0f },
+
+    {  1.0f,  1.0f, 0.0f },
+    {  1.0f, -1.0f, 0.0f },
+    { -1.0f, -1.0f, 0.0f },
+};
+
 vec2 triangle_uvs[3] = {
     vec2( 0.0, 0.0 ),
     vec2( 0.0, 2.0 ),
@@ -63,25 +73,24 @@ void main()
 {
     vulkan_ui_blit_uniform global = globals.data[ push.uniform_index ];
     int vertex_id = gl_VertexIndex;
-    vec4 vert = vec4( quad[ vertex_id ], 1.0 );
-    vec2 uv = quad_uvs[ vertex_id ];
+    vec4 vert = vec4( quad_fru[ vertex_id ], 1.0 );
 
-    // Remap draw_size into into -1 - 1.0 (2 length) NDC coordinates and rescale to draw_size
-    // NOTE: I thought this was supposed to 1 / a but this seems to give the wrong result
-    float x_ratio = (1.0 / global.surface_size.x);
-    float y_ratio = (1.0 / global.surface_size.y);
-    // Have to translate last to stop scaling pushing around the triangles
-    // NOTE: Flip y so we have normal y up coordinates
-    float x_scaled = vert.x * (x_ratio * global.draw_size.x);
-    float y_scaled = vert.y * (y_ratio * global.draw_size.y);
+    // // Remap draw_size into into -1 - 1.0 (2 length) NDC coordinates and rescale to draw_size
+    // // NOTE: I thought this was supposed to 1 / a but this seems to give the wrong result
+    // float x_ratio = (1.0 / global.surface_size.x);
+    // float y_ratio = (1.0 / global.surface_size.y);
+    // // Have to translate last to stop scaling pushing around the triangles
+    // // NOTE: Flip y so we have normal y up coordinates
+    // float x_scaled = vert.x * (x_ratio * global.draw_size.x);
+    // float y_scaled = vert.y * (y_ratio * global.draw_size.y);
 
-    float x_translated = x_scaled + (global.position.x * 2.0 * x_ratio);
-    float y_translated = y_scaled + (global.position.y * 2.0 * y_ratio);
-    vert.x = x_translated;
-    vert.y = y_translated;
+    // float x_translated = x_scaled + (global.position.x * 2.0 * x_ratio);
+    // float y_translated = y_scaled + (global.position.y * 2.0 * y_ratio);
+    // vert.x = x_translated;
+    // vert.y = y_translated;
     // Rescale depth -1e6 to +1e6 into 0.0 to 1.0
     vert.z = (global.depth / 2e6) + 0.5;
 
     gl_Position = vert;
-    uv_coord = uv;
+    uv_coord = quad_uvs[ vertex_id ];;
 }

@@ -251,6 +251,21 @@ struct ui_button_args
     ui_action_proc trigger_function;
 };
 
+struct ui_property_args
+{
+    fstring name;
+    uid parent;
+    uid property;
+};
+
+struct ui_slider_args
+{
+    fstring name;
+    uid parent;
+    uid property;
+    // ui_action_proc trigger_function;
+};
+
 /** Base UI component
  *
  * Widgets have an id, a parent widget, a tarnsform, and a drawable. Widgets
@@ -387,6 +402,17 @@ struct ui_button
     entity_uid<ui_drawable> drawable;
     uid action;
     uid ui_interactable;
+};
+
+struct ui_property
+{
+    uid id;
+    uid property;
+    entity_uid<ui_widget> widget_root;
+    entity_uid<ui_drawable> drawable_background;
+    entity_uid<ui_drawable> drawable_value;
+    entity_uid<ui_drawable> drawable_label;
+    entity_uid<ui_interactable> interactable;
 };
 
 // (subwindows)
@@ -639,6 +665,7 @@ struct ui_context
     entity_list<ui_interactable> interactables;
     entity_list<ui_button> buttons;
     entity_list<ui_temp_action> actions;
+    entity_list<ui_property> properties;
 
     // SECTION: Actions
     uid command_console_open;
@@ -769,6 +796,8 @@ PROC ui_box_transform( box_2d box, matrix4_f32 transform ) -> box_2d;
 PROC ui_interactable_create( ui_interactable_args )
     -> pointer<ui_interactable>;
 
-    PROC ui_button_create( ui_button_args args ) -> void;
+PROC ui_button_create( ui_button_args args ) -> void;
+
+PROC ui_property_create( ui_property_args args ) -> void;
 
 }
