@@ -1040,12 +1040,12 @@ namespace tyon
             .name = args.name,
             .vertexes = geometry_rectangle( {200., 50.0} )
         };
-        drawable_value->widget = widget->id;
+        drawable_value->widget = widget_value->id;
         drawable_value->type = e_ui_drawable::text;
         drawable_value->text.text = "0.0";
         drawable_value->text.bounding_box = { 200, 50.0 };
 
-        drawable_label->widget = widget->id;
+        drawable_label->widget = widget_label->id;
         drawable_label->type = e_ui_drawable::text;
         drawable_label->text.text = "test property";
         drawable_label->text.bounding_box = { 200.0, 50.0 };

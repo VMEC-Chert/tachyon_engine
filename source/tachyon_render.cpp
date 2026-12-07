@@ -105,16 +105,17 @@ PROC render_init( render_args* args ) -> fresult
      * behind. */
     g_render->ui_camera = scene_camera {
         .transform {
-            /* Move it back a bit */
-            .translation = { -500.0, 0.0, 0.0 },
+            /* Move it back to remap into depth -1 million + 1 million */
+            .translation = { -1e6, 0.0, 0.0 },
             .rotation = { 0.0, 0.0, 0.0 * 6.28 }
         },
         // TODO: Good size for UI, needs to be updated on the fly though...
         // This has been done for Vulkan, but no other backend
         .sensor_size = g_render->args.default_window.size,
         .near_clip = 1.0f,
-        // Fairly generous far clip for random 3D UI effects if we want that
-        .far_clip = 2000.0f
+        /* NOTE: Fairly generous far clip for random 3D UI effects if we want that
+           NOTE: remap into depth -1 million + 1 million */
+        .far_clip = 2.0e6f - 1.0f
     };
 
     bool vulkan_ok = false;
