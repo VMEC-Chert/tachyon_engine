@@ -4297,6 +4297,9 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
             case e_vulkan_draw::image:
             {
                 vulkan_image* draw_image = draw_command->draw_image;
+                fstring_view debug_name = entity_lookup_name( draw_image->associated_image );
+                vulkan_command_annotate_begin(
+                    frame->command, fmt::format( "{}_{}", draw_image->associated_image, debug_name ));
                 // TODO: Update this is we start using a whole array of resoruces
                 bool bad_resource = (draw_command->platform_sets[0] == VK_NULL_HANDLE ||
                                      draw_image->resource_update_timestamp == 0);
@@ -4348,6 +4351,7 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
 
                 // Do actual draw
                 vkCmdDraw( frame->command, 6, 1, 0, 0 );
+                vulkan_command_annotate_end( frame->command );
                 break;
             }
             default: break;
@@ -4566,7 +4570,8 @@ PROC vulkan_ui_blit_command_update_data(
         auto draw_size = draw_image->draw_size;
         f32 tolerance = 0.1;
         bool custom_draw_size = ((draw_size.x > tolerance) && (draw_size.y > tolerance));
-        uniform_data.transform = matrix_convert_unreal_to_vulkan( draw_image->transform );
+        uniform_data.transform = transpose_matrix(
+            matrix_convert_unreal_to_vulkan( draw_image->transform ));
         uniform_data.size = draw_image->size;
         uniform_data.draw_size = (custom_draw_size ? draw_size : draw_image->size);
         uniform_data.position = draw_image->position;

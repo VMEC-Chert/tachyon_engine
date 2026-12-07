@@ -368,7 +368,13 @@ namespace tyon
                 // NOTE: Should never fail
                 pointer widget_processed =
                     entity_search_id_array( &g_ui->frame.widgets_processed, arg->widget ).match;
-                arg->image_.transform = widget_processed->world_transform;
+                arg->image_.transform = (
+                    matrix_projection_orthographic( g_render->ui_camera ) *
+                    matrix_view( g_render->ui_camera.transform ) *
+                    widget_processed->world_transform *
+                    matrix_scale( v2_fru_v3( widget_processed->world_bounding_box.size ) )
+                );
+
                 g_render->draw_queue_image.push_tail( &arg->image_ );
                 break;
             }

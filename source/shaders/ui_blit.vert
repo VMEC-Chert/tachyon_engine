@@ -31,49 +31,39 @@ vec3 triangle[3] = {                    //    |      |  /--
     { 3.0, -1.0, 0.0 },                 //    | /--
 };                                      //   2+
 
-// Fullscreen exact size quad
-vec3 quad[6] = {           //      1,6              4
-    { -1.0, -1.0, 0.0 },   //       o+-------------+
-    { -1.0, 1.0, 0.0 },    //        | \-          |
-    { 1.0,  1.0, 0.0 },    //        |   \-        |
-                           //        |     \--     |
-    {  1.0, 1.0, 0.0 },    //        |        \-   |
-    {  1.0,-1.0, 0.0 },    //        |          \- |
-    { -1.0,-1.0, 0.0 },    //        +------------\+
-};                         //       2              3,4
-
-vec3 quad_fru[6] = {
-    { -1.0f, -1.0f, 0.0f },
-    { -1.0f,  1.0f, 0.0f },
-    {  1.0f,  1.0f, 0.0f },
-
-    {  1.0f,  1.0f, 0.0f },
-    {  1.0f, -1.0f, 0.0f },
-    { -1.0f, -1.0f, 0.0f },
-};
-
 vec2 triangle_uvs[3] = {
     vec2( 0.0, 0.0 ),
     vec2( 0.0, 2.0 ),
     vec2( 2.0, 0.0 ),
 };
 
-// Already flipped Y in the image transfer, don't need to do it again
-vec2 quad_uvs[6] = {
-    vec2( 0.0, 0.0 ),
-    vec2( 0.0, 1.0 ),
-    vec2( 1.0, 1.0 ),
-
-    vec2( 1.0, 1.0 ),
-    vec2( 1.0, 0.0 ),
-    vec2( 0.0, 0.0 ),
+// Fullscreen exact size quad in FRU coordinates
+vec3 quad_fru[6] = {
+    { 0.0, -1.0, -1.0 },   // 0 bottom-left
+    { 0.0,  1.0,  1.0 },   // 1 top-right
+    { 0.0, -1.0,  1.0 },   // 2 top-left
+    { 0.0,  1.0,  1.0 },   // 3 top-right (dup)
+    { 0.0, -1.0, -1.0 },   // 4 bottom-left (dup)
+    { 0.0,  1.0, -1.0 }    // 5 bottom-right
 };
+
+// NOTE: Flip Y axis to major Vulkan Y down sampling
+vec2 quad_fru_uvs[6] = {
+    vec2( 0.0, 1.0 ),   // 0 bottom-left
+    vec2( 1.0, 0.0 ),   // 1 top-right
+    vec2( 0.0, 0.0 ),   // 2 top-left
+    vec2( 1.0, 0.0 ),   // 3 top-right (dup)
+    vec2( 0.0, 1.0 ),   // 4 bottom-left (dup)
+    vec2( 1.0, 1.0 )    // 5 bottom-right
+};
+
+// Already flipped Y in the image transfer, don't need to do it again
 
 void main()
 {
     vulkan_ui_blit_uniform global = globals.data[ push.uniform_index ];
     int vertex_id = gl_VertexIndex;
-    vec4 vert = vec4( quad_fru[ vertex_id ], 1.0 );
+    vec4 vert = global.transform * vec4( quad_fru[ vertex_id ], 1.0 );
 
     // // Remap draw_size into into -1 - 1.0 (2 length) NDC coordinates and rescale to draw_size
     // // NOTE: I thought this was supposed to 1 / a but this seems to give the wrong result
@@ -92,5 +82,5 @@ void main()
     vert.z = (global.depth / 2e6) + 0.5;
 
     gl_Position = vert;
-    uv_coord = quad_uvs[ vertex_id ];;
+    uv_coord = quad_fru_uvs[ vertex_id ];
 }
