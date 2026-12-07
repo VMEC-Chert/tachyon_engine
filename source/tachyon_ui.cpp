@@ -403,6 +403,7 @@ namespace tyon
         pointer<ui_widget> x_parent = nullptr;
         // Top down and bottom up matrix transform construction should give the sam result
         auto x_transform = matrix_transform( arg->transform );
+        i64 x_depth = arg->depth;
         for (i64 i=0; i<i_limit; ++i)
         {
             if (! x_widget) { break; }
@@ -411,14 +412,16 @@ namespace tyon
             x_parent = entity_search_id( &g_ui->widgets, x_widget->parent ).match;
             if (x_parent == nullptr) { break; }
 
+            // Combine transform and depth
             x_transform = ui_anchor_transform_2d(
                 x_widget->anchor, x_parent->bounding_box, x_parent->transform, x_transform );
+            x_depth += x_parent->depth;
             x_widget = x_parent;
         }
         // bool no_parents = (arg->parent.valid() == false);
         // processed.world_transform = (no_parents ? matrix_transform( arg->transform ) : x_transform);
         processed.world_transform = x_transform;
-        processed.depth = arg->depth;
+        processed.depth = x_depth;
 
         box_2d box = ui_box_transform( arg->bounding_box, processed.world_transform );
         bool collision = ui_point_box_collision( g_ui->frame.input.cursor, box.position, box.size );
@@ -571,6 +574,8 @@ namespace tyon
         console_widget->name = "console_root";
         // Start console invisible/inactive
         console_widget->inactive = true;
+        // Consoles should generally be above everything
+        console_widget->depth = -1000;
         // Bind drawable to widget
         input->widget = console_widget->id;
 
@@ -623,7 +628,7 @@ namespace tyon
         box_drawable->widget = box_widget->id;
         box_widget->transform.translation.y = position.x;
         box_widget->transform.translation.z = position.y;
-        box_widget->depth = 1000;
+        box_widget->depth = 0;
 
         result = { box_widget, box_drawable };
         entity_register_name( result.drawable->id, name );

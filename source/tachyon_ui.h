@@ -279,8 +279,8 @@ struct ui_widget
     // fstring type;
 
     uid parent = -1;
-    /// What order to draw widgets in, default to drawing child widgets above parents
-    /// Lower depth values are more likely to draw above other widgets
+    /** What order to draw widgets in, this is a depth relative to the parent
+        Lower depth values are more likely to draw above other widgets */
     i32 depth = 0;
     box_2d bounding_box;
 
