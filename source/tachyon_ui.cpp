@@ -368,11 +368,12 @@ namespace tyon
                 // NOTE: Should never fail
                 pointer widget_processed =
                     entity_search_id_array( &g_ui->frame.widgets_processed, arg->widget ).match;
+                auto fitted_scale = v2_fru_v3( widget_processed->world_bounding_box.size );
                 arg->image_.transform = (
                     matrix_projection_orthographic( g_render->ui_camera ) *
                     matrix_view( g_render->ui_camera.transform ) *
-                    widget_processed->world_transform *
-                    matrix_scale( v2_fru_v3( widget_processed->world_bounding_box.size ) )
+                    widget_processed->world_transform
+                    * matrix_scale( fitted_scale )
                 );
 
                 g_render->draw_queue_image.push_tail( &arg->image_ );
@@ -1009,6 +1010,8 @@ namespace tyon
     {
         pointer result = entity_allocate( &g_ui->properties );
         pointer widget = entity_allocate( &g_ui->widgets );
+        pointer widget_value = entity_allocate( &g_ui->widgets );
+        pointer widget_label = entity_allocate( &g_ui->widgets );
         pointer drawable_background = entity_allocate( &g_ui->drawables );
         pointer drawable_value = entity_allocate( &g_ui->drawables );
         pointer drawable_label = entity_allocate( &g_ui->drawables );
@@ -1029,6 +1032,7 @@ namespace tyon
             .drawable_value = drawable_value->id,
             .drawable_label = drawable_label->id
         };
+        widget->depth = 10;
 
         drawable_background->widget = widget->id;
         drawable_background->type = e_ui_drawable::mesh;

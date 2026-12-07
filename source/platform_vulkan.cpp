@@ -835,8 +835,8 @@ PROC vulkan_pipeline_blit_init( vulkan_pipeline* arg ) -> fresult
     VkSampler& image_sampler = arg->base_sampler;
     VkSamplerCreateInfo sampler_args{};
     sampler_args.sType                   = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
-    sampler_args.magFilter               = VK_FILTER_LINEAR;
-    sampler_args.minFilter               = VK_FILTER_LINEAR;
+    sampler_args.magFilter               = VK_FILTER_NEAREST;
+    sampler_args.minFilter               = VK_FILTER_NEAREST;
     // NOTE: CLAMP_TO_EDGE is different to CLAMP_TO_BORDER, do not make m mistake.
     sampler_args.addressModeU            = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER;
     sampler_args.addressModeV            = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER;
@@ -4167,7 +4167,7 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
     // Set render pass start information
     // NOTE: We need 1 clear color for every attachment in the pass, currently 2
     array<VkClearValue> clear_values {
-        g_vulkan->config.clear_purple,
+        g_vulkan->config.clear_color,
         g_vulkan->config.clear_depth
     };
     // VkClearValue clear_values[] = { clear_value, clear_value };
