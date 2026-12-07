@@ -1037,7 +1037,6 @@ namespace tyon
             .drawable_value = drawable_value->id,
             .drawable_label = drawable_label->id
         };
-        widget->depth = 10;
 
         drawable_background->widget = widget->id;
         drawable_background->type = e_ui_drawable::mesh;
@@ -1045,11 +1044,16 @@ namespace tyon
             .name = args.name,
             .vertexes = geometry_rectangle( {200., 50.0} )
         };
+        widget_value->parent = widget->id;
+        widget_value->depth = -10;
+        widget_value->transform.translation.y = -100;
         drawable_value->widget = widget_value->id;
         drawable_value->type = e_ui_drawable::text;
         drawable_value->text.text = "0.0";
         drawable_value->text.bounding_box = { 200, 50.0 };
 
+        widget_label->parent = widget->id;
+        widget_label->depth = widget_value->depth;
         drawable_label->widget = widget_label->id;
         drawable_label->type = e_ui_drawable::text;
         drawable_label->text.text = "test property";
