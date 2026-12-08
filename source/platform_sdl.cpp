@@ -538,7 +538,7 @@ namespace tyon
         if (sdl_surface && text_ok)
         {
             props.rendered_size = { f32(width), f32(height) };
-            text_ok = sdl::TTF_DrawSurfaceText(sdl_text, 0, 20, sdl_surface );
+            text_ok = sdl::TTF_DrawSurfaceText(sdl_text, 0, 0, sdl_surface );
             // Update text state
             props.previous_text = props.text;
         }
