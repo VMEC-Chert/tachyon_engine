@@ -234,24 +234,27 @@ namespace tyon
          *
          * NOTE: This is act-on-press */
         bool select_triggered = ui_action_triggered( g_ui->cursor_select );
+        pointer<ui_widget_processed> collision_widget;
+        uid collision_id;
         if (collisions_exist)
         {
-            for (i64 i=0; i < i_limit_interact; ++i)
-            {
-                x_interact = &g_ui->interactables.entities[i];
-                pointer<ui_widget_processed> collision_widget =
-                &frame.widget_cursor_collisions[ select.target_widget_depth_stack_i ];
-                bool target_matches_interact = (x_interact->widget == collision_widget->id);
-                ui_interact_info interact_info;
-                if (target_matches_interact)
-                {   fstring_view widget_name = entity_lookup_name( collision_widget->id );
-                    TYON_LOGF( "Interacted with widget '{}'", widget_name );
-                    interact_info.focused = true;
-                    interact_info.selected = select_triggered;
-                }
-                // NOTE: Can make this save performance by making it event-driven
-                x_interact->tick.invoke( x_interact->tick_context, interact_info );
+            collision_widget = &frame.widget_cursor_collisions[ select.target_widget_depth_stack_i ];
+            collision_id = collision_widget->id;
+        }
+
+        for (i64 i=0; i < i_limit_interact; ++i)
+        {
+            x_interact = &g_ui->interactables.entities[i];
+            bool target_matches_interact = (x_interact->widget == collision_id);
+            ui_interact_info interact_info;
+            if (target_matches_interact)
+            {   fstring_view widget_name = entity_lookup_name( collision_widget->id );
+                TYON_LOGF( "Interacted with widget '{}'", widget_name );
+                interact_info.focused = true;
+                interact_info.selected = select_triggered;
             }
+            // NOTE: Can make this save performance by making it event-driven
+            x_interact->tick.invoke( x_interact->tick_context, interact_info );
         }
         entity_tick_all( &g_ui->drawables, ui_drawable_tick );
         ui_tick_end();
@@ -346,7 +349,8 @@ namespace tyon
             {
                 widget->bounding_box = geometry_bounding_box_2d( arg->geometry.vertexes );
                 arg->geometry.base_color = arg->color;
-                arg->geometry.transform_ = widget_processed->world_transform;
+                arg->geometry.transform_ = (matrix_translation( {widget_processed->depth, 0.0, 0.0 })
+                                            * widget_processed->world_transform);
                 arg->geometry.depth = widget_processed->depth;
 
                 // Queue the drawable for drawing
