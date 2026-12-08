@@ -347,6 +347,7 @@ namespace tyon
                 widget->bounding_box = geometry_bounding_box_2d( arg->geometry.vertexes );
                 arg->geometry.base_color = arg->color;
                 arg->geometry.transform_ = widget_processed->world_transform;
+                arg->geometry.depth = widget_processed->depth;
 
                 // Queue the drawable for drawing
                 g_render->draw_queue_mesh.push_tail( &arg->geometry );
@@ -699,9 +700,14 @@ namespace tyon
     PROC ui_init_prototyping() -> void
     {
         auto cursor = ui_drawable_create_box( "test_ui_cursor", {}, 5.0f, 0, 0 );
-
+        auto cursor_2 = ui_drawable_create_box( "test_ui_cursor_white", cursor.widget->id, 7.0f, 0, 0 );
         cursor.widget->collisions_enabled = false;
+        cursor.widget->depth = -500000;
         cursor.drawable->color = rgba_color::black;
+        cursor_2.drawable->color = rgba_color::white;
+        cursor_2.widget->collisions_enabled = false;
+        cursor_2.widget->depth = 10;
+
         auto test_box = ui_drawable_create_box(
             "test_square_box", uid(), {400.0f, 400.0f}, 0, 10 );
         test_box.widget->inactive = true;
@@ -710,6 +716,7 @@ namespace tyon
             "test_ui_cube", {}, 200.f, 0, 200 );
         cube.widget->transform.rotation.z = 1./8. * tau_;
         cube.widget->transform.rotation.x = 1./8. * tau_;
+        cube.widget->inactive = true;
 
         auto lines = ui_drawable_create_lines(
             "test_ui_lines",
@@ -722,6 +729,8 @@ namespace tyon
              { 0.0, -100, -400.0}, { 0.0, -200, -300.0}, { 0.0, -300, -200.0}, { 0.0, -400, -450.0},
              { 0.0, -500, 0.0 }}
         );
+        lines.widget->inactive = true;
+
         // SECTION: Create some text test
         fstring quick_brown_fox = "The quick brown fox jumped over the lazy dog.";
         fstring quick_brown_fox_lower = "the quick brown fox jumped over the lazy dog";
@@ -791,6 +800,7 @@ namespace tyon
              { 0.0, -120, -120 }}
         );
         square.drawable->color = rgba_color::tomato;
+        square.widget->inactive = true;
 
         auto hexagon = ui_drawable_create_lines(
             "ui_test_hexagon", {}, { 0, -370 }, 1, 20.0,
@@ -800,6 +810,7 @@ namespace tyon
              { 0.0, 120, 0 }}
         );
         hexagon.drawable->color = rgba_color::lawngreen;
+        hexagon.widget->inactive = true;
 
         auto ring = ui_drawable_create_lines(
             "ui_test_ring", {}, { 620, -370 }, 2, 20.0,
@@ -814,6 +825,7 @@ namespace tyon
              { 0.0, 120, 0 }}
         );
         ring.drawable->color = rgba_color::dodgerblue;
+        ring.widget->inactive = true;
 
         auto triangle = ui_drawable_create_lines(
             "ui_test_triangle", {}, { -620, 0 }, 3, 20.0,
@@ -821,6 +833,7 @@ namespace tyon
              { 0.0, -60, -103.92 }, { 0.0, 120, 0 }}
         );
         triangle.drawable->color = rgba_color::ivory;
+        triangle.widget->inactive = true;
 
         auto diamond = ui_drawable_create_lines(
             "ui_test_diamond", {}, { 0, 0 }, 4, 20.0,
@@ -829,6 +842,7 @@ namespace tyon
              { 0.0, 120, 0 }}
         );
         diamond.drawable->color = rgba_color::hotpink;
+        diamond.widget->inactive = true;
 
         auto octagon = ui_drawable_create_lines(
             "ui_test_octagon", {}, { 620, 0 }, 5, 20.0,
@@ -839,6 +853,7 @@ namespace tyon
              { 0.0, 120, 0 }}
         );
         octagon.drawable->color = rgba_color::turquoise;
+        octagon.widget->inactive = true;
 
         auto star = ui_drawable_create_lines(
             "ui_test_star", {}, { -620, 370 }, 6, 20.0,
@@ -850,7 +865,8 @@ namespace tyon
              { 0.0, 120, 0 }}
         );
         star.drawable->color = rgba_color::gold;
-
+        star.widget->inactive = true;
+        
         auto cross = ui_drawable_create_lines(
             "ui_test_cross", star.widget->id, { 0, 370 }, 7, 20.0,
             {{ 0.0, -40, 120 }, { 0.0, 40, 120 },
@@ -862,7 +878,8 @@ namespace tyon
              { 0.0, -40, 120 }}
         );
         cross.drawable->color = rgba_color::magenta;
-
+        cross.widget->inactive = true;
+        
         auto chevron = ui_drawable_create_lines(
             "ui_test_chevron", star.widget->id, { 620, 370 }, 8, 20.0,
             {{ 0.0, 110, 0 }, { 0.0, -110, 110 },
