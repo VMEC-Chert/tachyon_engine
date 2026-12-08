@@ -4212,7 +4212,7 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
     auto depth_sort_comparator = []( vulkan_draw_command& lhs, vulkan_draw_command& rhs ) {
         return lhs.depth > rhs.depth;
     };
-    std::sort( frame->draw_queue_command.begin(), frame->draw_queue_command.begin(),
+    std::sort( frame->draw_queue_command.begin(), frame->draw_queue_command.end(),
                depth_sort_comparator );
 
     // SECTION: Iterate over all draw commands
