@@ -878,6 +878,7 @@ namespace tyon
                 } );
 
         ui_property_create( { "test_number_property", uid{}, uid{}} );
+        ui_property_create( { "test_string_property", uid{}, uid{}} );
     }
 
     PROC ui_tick_prototyping() -> void
@@ -1058,7 +1059,7 @@ namespace tyon
         widget_label->collisions_enabled = false;
         drawable_label->widget = widget_label->id;
         drawable_label->type = e_ui_drawable::text;
-        drawable_label->text.text = "test property";
+        drawable_label->text.text = "TEST PROPERTY";
         drawable_label->text.bounding_box = widget_label->bounding_box.size;
 
         ui_drawable_init( drawable_background );

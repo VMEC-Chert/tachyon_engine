@@ -517,11 +517,20 @@ namespace tyon
         // TYON_LOG( "Rendering text" );
         ERROR_GUARD( props.sdl_text, "Major issue if false" );
 
+        v3_f32 draw_position;
         if (props.wrapped && text_ok)
         {
             i32 wrap_pixels = 0;
             // NOTE: zero means wrap on newline
             bool wrap_ok = sdl::TTF_SetTextWrapWidth( (sdl::TTF_Text*)(props.sdl_text), wrap_pixels );
+        }
+        else
+        {
+            // NOTE: If we're not wrapping we're going to try to center the text
+            i32 ascent = sdl::TTF_GetFontAscent( g_sdl->default_font );
+            i32 descent = sdl::TTF_GetFontDescent( g_sdl->default_font );
+            i32 line_skip = sdl::TTF_GetFontLineSkip( g_sdl->default_font );
+            draw_position.y = (props.bounding_box.y - line_skip) / 2.0;
         }
 
         // Have to do this after changing settings like wrap length
@@ -538,7 +547,7 @@ namespace tyon
         if (sdl_surface && text_ok)
         {
             props.rendered_size = { f32(width), f32(height) };
-            text_ok = sdl::TTF_DrawSurfaceText(sdl_text, 0, 0, sdl_surface );
+            text_ok = sdl::TTF_DrawSurfaceText(sdl_text, draw_position.x, draw_position.y, sdl_surface );
             // Update text state
             props.previous_text = props.text;
         }
