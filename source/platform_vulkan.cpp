@@ -2903,7 +2903,7 @@ PROC vulkan_mesh_prepare( mesh* draw_mesh, vulkan_frame* frame ) -> fresult
         draw_command, frame, draw_command->pipeline, 1 );
 
     // SECTION: Update any transient data from mesh
-    vk_draw_mesh->transform = draw_mesh->transform;
+    vk_draw_mesh->transform = draw_mesh->transform_;
     vk_draw_mesh->base_color = draw_mesh->base_color;
 
     // SECTION: Update any cached data from mesh
@@ -3495,42 +3495,40 @@ PROC vulkan_init() -> fresult
     // file whale_file = file_load_binary( "data/geometry/articulated_whale_shark.stl" );
     // fmesh teapot = read_stl_file( teapot_file.filename );
     // fmesh whale = read_stl_file( whale_file.filename );
-    fmesh teapot;
-    fmesh whale;
-    g_vulkan->test_teapot = {
-        .name = "test_utah_teapot",
-        .vertexes {},
-        .vertex_normals {},
-        .faces_n = i32(teapot.face_count),
-        .vertexes_n = i32(teapot.vertex_count),
-        .vertex_indexes_n = i32(teapot.index_count)
-    };
+    // g_vulkan->test_teapot = {
+    //     .name = "test_utah_teapot",
+    //     .vertexes {},
+    //     .vertex_normals {},
+    //     .faces_n = i32(teapot.face_count),
+    //     .vertexes_n = i32(teapot.vertex_count),
+    //     .vertex_indexes_n = i32(teapot.index_count)
+    // };
 
-    g_vulkan->test_whale = {
-        .name = "test_articulated_whale",
-        .vertexes {},
-        .vertex_normals {},
-        .faces_n = i32(whale.face_count),
-        .vertexes_n = i32(whale.vertex_count),
-        .vertex_indexes_n = i32(whale.index_count)
-    };
+    // g_vulkan->test_whale = {
+    //     .name = "test_articulated_whale",
+    //     .vertexes {},
+    //     .vertex_normals {},
+    //     .faces_n = i32(whale.face_count),
+    //     .vertexes_n = i32(whale.vertex_count),
+    //     .vertex_indexes_n = i32(whale.index_count)
+    // };
 
-    {
-        mesh& teapot_ = g_vulkan->test_teapot;
-        mesh& whale_ = g_vulkan->test_whale;
-        teapot_.vertexes.resize( teapot.vertex_count );
-        teapot_.vertex_indexes.resize( teapot.vertex_count );
-        whale_.vertexes.resize( whale.vertex_count );
-        whale_.vertex_indexes.resize( whale.vertex_count );
-        for (int i_vertex=0; i_vertex < teapot.vertex_count; ++i_vertex)
-        {   teapot_.vertexes[ i_vertex ] = teapot.vertex_buffer[ i_vertex *2 +1 ];
-            teapot_.vertex_normals[ i_vertex ] = teapot.vertex_buffer[ i_vertex *2 ];
-        }
-        for (int i_vertex=0; i_vertex < whale.vertex_count; ++i_vertex)
-        {   whale_.vertexes[ i_vertex ] = whale.vertex_buffer[ i_vertex *2 +1 ];
-            whale_.vertex_normals[ i_vertex ] = whale.vertex_buffer[ i_vertex *2 ];
-        }
-    }
+    // {
+    //     mesh& teapot_ = g_vulkan->test_teapot;
+    //     mesh& whale_ = g_vulkan->test_whale;
+    //     teapot_.vertexes.resize( teapot.vertex_count );
+    //     teapot_.vertex_indexes.resize( teapot.vertex_count );
+    //     whale_.vertexes.resize( whale.vertex_count );
+    //     whale_.vertex_indexes.resize( whale.vertex_count );
+    //     for (int i_vertex=0; i_vertex < teapot.vertex_count; ++i_vertex)
+    //     {   teapot_.vertexes[ i_vertex ] = teapot.vertex_buffer[ i_vertex *2 +1 ];
+    //         teapot_.vertex_normals[ i_vertex ] = teapot.vertex_buffer[ i_vertex *2 ];
+    //     }
+    //     for (int i_vertex=0; i_vertex < whale.vertex_count; ++i_vertex)
+    //     {   whale_.vertexes[ i_vertex ] = whale.vertex_buffer[ i_vertex *2 +1 ];
+    //         whale_.vertex_normals[ i_vertex ] = whale.vertex_buffer[ i_vertex *2 ];
+    //     }
+    // }
 
     /* NOTE: I  previous tried  to use  HOST_COHERENT /  HOST_VISIBLE memory
      * here but it's  not actually very well supported,  especially in older
@@ -4271,7 +4269,7 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
 
                 // Pass push constants with basic mesh data
                 vulkan_mesh_shader_push mesh_push;
-                mesh_push.local_space = transpose_matrix(matrix_transform( vk_draw_mesh->transform ) );
+                mesh_push.local_space = transpose_matrix( vk_draw_mesh->transform );
                 mesh_push.debug_mode = g_vulkan->mesh_debug_mode;
                 // Convert from u8 rgba to v4_f32
                 rgba x = vk_draw_mesh->base_color;

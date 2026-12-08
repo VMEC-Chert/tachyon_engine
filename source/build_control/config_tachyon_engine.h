@@ -33,3 +33,5 @@
 // NOTE: This is an internal fix provided in my fork of the Vulkan headers.
 // TODO: This should really be served as a part tachyon library at some point
 #define VK_VMEC_APPLY_MODULE_FIX 1
+
+#define TRACY_ENABLE 1

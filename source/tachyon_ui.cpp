@@ -346,7 +346,7 @@ namespace tyon
             {
                 widget->bounding_box = geometry_bounding_box_2d( arg->geometry.vertexes );
                 arg->geometry.base_color = arg->color;
-                arg->geometry.transform = widget->transform;
+                arg->geometry.transform_ = widget_processed->world_transform;
 
                 // Queue the drawable for drawing
                 g_render->draw_queue_mesh.push_tail( &arg->geometry );
@@ -852,7 +852,7 @@ namespace tyon
         star.drawable->color = rgba_color::gold;
 
         auto cross = ui_drawable_create_lines(
-            "ui_test_cross", {}, { 0, 370 }, 7, 20.0,
+            "ui_test_cross", star.widget->id, { 0, 370 }, 7, 20.0,
             {{ 0.0, -40, 120 }, { 0.0, 40, 120 },
              { 0.0, 40, 40 }, { 0.0, 120, 40 },
              { 0.0, 120, -40 }, { 0.0, 40, -40 },
@@ -864,7 +864,7 @@ namespace tyon
         cross.drawable->color = rgba_color::magenta;
 
         auto chevron = ui_drawable_create_lines(
-            "ui_test_chevron", {}, { 620, 370 }, 8, 20.0,
+            "ui_test_chevron", star.widget->id, { 620, 370 }, 8, 20.0,
             {{ 0.0, 110, 0 }, { 0.0, -110, 110 },
              { 0.0, -110, -110 }}
         );
@@ -1044,7 +1044,7 @@ namespace tyon
         widget_value->parent = widget->id;
         widget_value->depth = -200;
         widget_value->transform.translation.y = -200;
-        widget_value->bounding_box.size = { 200, 20.0 };
+        widget_value->bounding_box.size = { 200, 40.0 };
         widget_value->collisions_enabled = false;
         drawable_value->widget = widget_value->id;
         drawable_value->type = e_ui_drawable::text;
@@ -1054,7 +1054,7 @@ namespace tyon
         widget_label->parent = widget->id;
         widget_label->depth = widget_value->depth;
         widget_value->transform.translation.y = 200;
-        widget_label->bounding_box.size = { 200, 20.0 };
+        widget_label->bounding_box.size = { 200, 40.0 };
         widget_label->collisions_enabled = false;
         drawable_label->widget = widget_label->id;
         drawable_label->type = e_ui_drawable::text;

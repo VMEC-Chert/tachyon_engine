@@ -306,7 +306,7 @@ struct vulkan_buffer
 struct vulkan_mesh
 {
     uid id;
-    ftransform transform;
+    matrix4_f32 transform;
     rgba base_color;
     // Number of faces
     i32 faces_n = 0;
@@ -394,6 +394,7 @@ struct vulkan_draw_command
     /** Draw ordering depth, pretty important for alpha blending / visualization
      * stability / minimize z fighting. So we'll give it to all draw commands */
     i32 depth = 0;
+    matrix4_f32 transform;
     vulkan_mesh* draw_mesh {};
     vulkan_image* draw_image {};
 };

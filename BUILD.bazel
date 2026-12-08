@@ -200,6 +200,9 @@ cc_library(
     ],
     cxxopts = [
         "-w", # Disable warnings for external_ tracy library
+        # "-fvisibility=default",
+         "-DTRACY_ENABLE=1"
+        # "-DTRACY_EXPORTS",   # whatever the guard in TracyClient.h actually is
     ],
     visibility = ["//visibility:public"],
     deps = [ ":tracy_headers" ]
@@ -275,8 +278,9 @@ pkg_files(
     # TODO: Add any runtime binary / library C++ C ABI dependencies we need
     # tachyon_engine target is itself not a runtime dependency, shared libraries / binaries would be
     srcs = [
-        # ":tachyon_engine_shared",
-        # "@tachyon_library//:tachyon_library_shared",
+        ":tachyon_engine_shared",
+        "@tachyon_library//:tachyon_library_shared",
+        ":tracy_shared"
     ],
 
     visibility = ["//visibility:public" ]
@@ -313,6 +317,7 @@ pkg_files(
     srcs = [
         # Disabled for speed
         # ":prototyping_main"
+        ":tracy_shared"
     ],
     prefix = "runtime",
     # Give executable files executable permission

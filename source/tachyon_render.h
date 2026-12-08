@@ -39,6 +39,7 @@ struct mesh
     uid id;
     fstring name;
     ftransform transform;
+    matrix4_f32 transform_;
     rgba base_color;
     i32 depth = 0;
     array<v3_f32> vertexes;
