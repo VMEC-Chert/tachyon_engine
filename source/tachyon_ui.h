@@ -369,7 +369,6 @@ struct ui_drawable
     fstring name;
     /** Parent widget */
     uid widget;
-    bool inactive = false;
 
     e_ui_drawable type = e_ui_drawable::none;
     render_image image_;
@@ -674,6 +673,7 @@ struct ui_context
     uid widget_move;
     uid entity_print_names;
     uid cursor_select;
+    uid hide_widget;
 
     // SECTION: Other stuff
     window* main_window {};

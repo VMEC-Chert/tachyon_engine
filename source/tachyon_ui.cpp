@@ -64,6 +64,12 @@ namespace tyon
         };
         g_ui->cursor_select = ui_action_create( &cursor_select );
 
+        ui_temp_action hide_widget {
+            .name = "ui_hide_widget",
+            .keyscan = SDL_SCANCODE_F4,
+        };
+        g_ui->hide_widget = ui_action_create( &hide_widget );
+
         ui_init_prototyping();
 
         // Initialize graphical command console stuff
@@ -179,11 +185,23 @@ namespace tyon
                 // TYON_LOGF( "Widget move action first_down start",
                 // frame.state.cursor_target_original_transform.translation );
             }
+
+            // SECTION: Focus Action handling
+            pointer focus_widget = &frame.widget_cursor_collisions[ select.target_widget_depth_stack_i ];
+            pointer<ui_widget> real_focus = entity_search_id(
+                &g_ui->widgets, focus_widget->id ).match;
+            bool hide_widget = (focus_widget && real_focus && ui_action_triggered( g_ui->hide_widget ));
+            if (hide_widget)
+            {
+                bool_flip(real_focus->inactive);
+            }
         }
 
-        bool widget_selected_mode = select.selected_widget.valid();
         // TYON_LOGF( "widget_selected_mode {} uuid {} widget move action {} ",
-                   // widget_selected_mode, frame.cursor_target_down.valid(), widget_move_triggered );
+        // widget_selected_mode, frame.cursor_target_down.valid(), widget_move_triggered );
+        pointer<ui_widget> real_widget = entity_search_id(
+            &g_ui->widgets, select.selected_widget.untyped() ).match;
+        bool widget_selected_mode = (select.selected_widget.valid()) && real_widget;
         if (widget_move_triggered && widget_selected_mode)
         {
             // static auto break_timer = time_periodic{ 2s };
@@ -326,23 +344,21 @@ namespace tyon
 
     PROC ui_drawable_tick( ui_drawable* arg ) -> void
     {
-        if (arg->inactive)
-        {   return; }
-
         // SECTION: Regenerate appropriate variables
         ui_widget* widget = entity_search_id( &g_ui->widgets, arg->widget ).match;
         if (widget == nullptr)
         {   TYON_ERROR( "Failed to find base widget associated with drawable widget" );
             return;
         }
-
-        // If we inherit inactive then this drawable is inactive too so we skip the tick entirely.
-        bool inactive_inherited = widget->inactive;
-        if (inactive_inherited || arg->inactive) { return; }
-
-        // NOTE: Should never fail
         pointer widget_processed =
             entity_search_id_array( &g_ui->frame.widgets_processed, arg->widget ).match;
+
+        // If we inherit inactive then this drawable is inactive too so we skip the tick entirely.
+        bool inactive_widget = (widget_processed == nullptr);
+        if (inactive_widget) { return; }
+
+        // NOTE: Should never fail
+
         switch (arg->type)
         {
             case e_ui_drawable::mesh:
@@ -413,6 +429,8 @@ namespace tyon
 
             x_parent = entity_search_id( &g_ui->widgets, x_widget->parent ).match;
             if (x_parent == nullptr) { break; }
+            // One of the parents is inactive, kill the whole tree
+            if (x_parent->inactive) { return; }
 
             // Combine transform and depth
             x_transform = ui_anchor_transform_2d(
@@ -709,6 +727,7 @@ namespace tyon
         cursor.widget->depth = -500000;
         cursor.drawable->color = rgba_color::black;
         cursor_2.drawable->color = rgba_color::white;
+        cursor_2.widget->parent = cursor.widget->id;;
         cursor_2.widget->collisions_enabled = false;
         cursor_2.widget->depth = 10;
 
@@ -763,7 +782,7 @@ namespace tyon
         };
         // TODO temporary false
         test_status_bar->name = "test_status_bar";
-        test_status_bar->inactive = false;
+        test_status_widget->inactive = false;
         test_status_bar->type = e_ui_drawable::mesh;
         test_status_bar->widget = test_status_widget->id;
         test_status_widget->transform.translation.z = 528 - 12;
@@ -1057,6 +1076,7 @@ namespace tyon
             .drawable_label = drawable_label->id
         };
 
+        widget->depth = -100;
         drawable_background->widget = widget->id;
         drawable_background->type = e_ui_drawable::mesh;
         drawable_background->geometry = {
