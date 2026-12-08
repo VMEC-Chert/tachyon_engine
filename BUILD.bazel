@@ -201,8 +201,9 @@ cc_library(
     cxxopts = [
         "-w", # Disable warnings for external_ tracy library
         # "-fvisibility=default",
-         "-DTRACY_ENABLE=1"
-        # "-DTRACY_EXPORTS",   # whatever the guard in TracyClient.h actually is
+         "-DTRACY_ENABLE=1",
+         # for win32
+         "-DTRACY_EXPORTS=1"
     ],
     visibility = ["//visibility:public"],
     deps = [ ":tracy_headers" ]
