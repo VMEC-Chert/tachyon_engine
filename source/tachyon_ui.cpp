@@ -336,23 +336,16 @@ namespace tyon
         // If we inherit inactive then this drawable is inactive too so we skip the tick entirely.
         bool inactive_inherited = widget->inactive;
         if (inactive_inherited || arg->inactive) { return; }
-        // TODO: Calculate depth based on widget hierarchy match widget, treat it as widget-local
-        arg->image_.depth = widget->depth;
 
-        // TODO: Propagate depth for parent hierarchy, depth should not apply to
-        // meshes as that changes the shape of the mesh
+        pointer widget_processed =
+        entity_search_id_array( &g_ui->frame.widgets_processed, arg->widget ).match;
+        auto fitted_scale = v2_fru_v3( widget_processed->world_bounding_box.size );
         switch (arg->type)
         {
             case e_ui_drawable::mesh:
             {
                 widget->bounding_box = geometry_bounding_box_2d( arg->geometry.vertexes );
                 arg->geometry.base_color = arg->color;
-
-                // TODO: Construct transform from widget hierarchy
-                arg->geometry.transform = widget->transform;
-
-                // TODO: 2D draw plane depth, not sure if this should be seperated for true 3D objects
-
                 // Queue the drawable for drawing
                 g_render->draw_queue_mesh.push_tail( &arg->geometry );
                 break;
@@ -366,9 +359,7 @@ namespace tyon
                 sdl_render_text( arg );
                 // NOTE: We're kind of just borrowing usage of the image here, dual purpose
                 // NOTE: Should never fail
-                pointer widget_processed =
-                    entity_search_id_array( &g_ui->frame.widgets_processed, arg->widget ).match;
-                auto fitted_scale = v2_fru_v3( widget_processed->world_bounding_box.size );
+                arg->image_.depth = widget_processed->depth;
                 arg->image_.transform = (
                     matrix_projection_orthographic( g_render->ui_camera ) *
                     matrix_view( g_render->ui_camera.transform ) *
@@ -377,6 +368,11 @@ namespace tyon
                 );
 
                 g_render->draw_queue_image.push_tail( &arg->image_ );
+                break;
+            }
+            case e_ui_drawable::image:
+            {
+                arg->image_.depth = widget_processed->depth;
                 break;
             }
             default:
@@ -1045,19 +1041,22 @@ namespace tyon
             .vertexes = geometry_rectangle( {200., 50.0} )
         };
         widget_value->parent = widget->id;
-        widget_value->depth = -10;
+        widget_value->depth = -100;
         widget_value->transform.translation.y = -100;
+        widget_value->bounding_box = { 200, 50.0 };
         drawable_value->widget = widget_value->id;
         drawable_value->type = e_ui_drawable::text;
         drawable_value->text.text = "0.0";
-        drawable_value->text.bounding_box = { 200, 50.0 };
+        drawable_value->text.bounding_box = widget_value->bounding_box.size;
 
         widget_label->parent = widget->id;
         widget_label->depth = widget_value->depth;
+        widget_value->transform.translation.y = 100;
+        widget_label->bounding_box = { 200, 50.0 };
         drawable_label->widget = widget_label->id;
         drawable_label->type = e_ui_drawable::text;
         drawable_label->text.text = "test property";
-        drawable_label->text.bounding_box = { 200.0, 50.0 };
+        drawable_label->text.bounding_box = widget_label->bounding_box.size;
 
         ui_drawable_init( drawable_background );
         ui_drawable_init( drawable_value );

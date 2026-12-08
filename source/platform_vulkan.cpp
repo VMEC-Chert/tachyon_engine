@@ -2831,7 +2831,6 @@ PROC vulkan_image_prepare( render_image* arg, vulkan_frame* frame ) -> fresult
         // Copy data from render_image to vulkan_image
         vk_draw_image->draw_size = arg->draw_box.size;
         vk_draw_image->position = arg->draw_box.position;
-        vk_draw_image->depth = arg->depth;
         vk_draw_image->transform = arg->transform;
 
         if (update_image)
@@ -2862,6 +2861,7 @@ PROC vulkan_image_prepare( render_image* arg, vulkan_frame* frame ) -> fresult
         draw_command->type = e_vulkan_draw::image;
         draw_command->pipeline = &g_vulkan->ui_blit_pipeline;
         draw_command->draw_image = vk_draw_image;
+        draw_command->depth = current_image->depth;
         vulkan_draw_command_acquire_resource(
             draw_command, frame, draw_command->pipeline, 1 );
         if (draw_command->platform_sets[0] == VK_NULL_HANDLE)
@@ -2898,6 +2898,7 @@ PROC vulkan_mesh_prepare( mesh* draw_mesh, vulkan_frame* frame ) -> fresult
     // TODO: Needs to change when we have multiple pipelines per mesh
     draw_command->pipeline = &g_vulkan->ui_mesh_pipeline;
     draw_command->draw_mesh = vk_draw_mesh;
+    draw_command->depth = draw_mesh->depth;
     vulkan_draw_command_acquire_resource(
         draw_command, frame, draw_command->pipeline, 1 );
 
@@ -4205,6 +4206,14 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
         vkCmdSetViewport( frame->command, 0, 1, &viewport_config );
         vkCmdSetScissor( frame->command, 0, 1, &scissor_config );
     }
+
+    // Do draw command depth and alpha sorting
+    // NOTE: Higher or "deeper" draws are at the bottom and need to be drawn first
+    auto depth_sort_comparator = []( vulkan_draw_command& lhs, vulkan_draw_command& rhs ) {
+        return lhs.depth > rhs.depth;
+    };
+    std::sort( frame->draw_queue_command.begin(), frame->draw_queue_command.begin(),
+               depth_sort_comparator );
 
     // SECTION: Iterate over all draw commands
     i32 i_limit = clamp_u32( frame->draw_queue_command.size() );

@@ -391,6 +391,9 @@ struct vulkan_draw_command
     i32 set_index {};
     /** Index into the frame's uniform buffers */
     i32 uniform_index {};
+    /** Draw ordering depth, pretty important for alpha blending / visualization
+     * stability / minimize z fighting. So we'll give it to all draw commands */
+    i32 depth = 0;
     vulkan_mesh* draw_mesh {};
     vulkan_image* draw_image {};
 };

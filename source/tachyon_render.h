@@ -40,6 +40,7 @@ struct mesh
     fstring name;
     ftransform transform;
     rgba base_color;
+    i32 depth = 0;
     array<v3_f32> vertexes;
     array<v3_f32> vertex_normals;
     array<i32> vertex_indexes;
