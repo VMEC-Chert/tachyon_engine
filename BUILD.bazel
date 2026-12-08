@@ -8,6 +8,18 @@ load("@rules_pkg//pkg:mappings.bzl", "pkg_attributes", "pkg_files", "pkg_filegro
 shader_files = glob(["source/shaders/*"])
 
 # SECTION: targets
+
+cc_library(
+    name = "tachyon_engine_headers",
+    visibility = ["//visibility:public"],
+    hdrs = glob([
+        "source/**/*.h",
+        "source/**/*.hpp",
+    ]),
+    includes = [
+        "source",
+    ],
+)
 cc_library(
     name = "tachyon_engine",
     visibility = ["//visibility:public"],
@@ -22,13 +34,6 @@ cc_library(
         "source/tachyon_ui.cpp",
         "source/tachyon_render.cpp",
         "source/time.cpp",
-    ],
-    hdrs = glob([
-        "source/**/*.h",
-        "source/**/*.hpp",
-    ]),
-    includes = [
-        "source",
     ],
     defines = [
         "TYON_REFLECTION_BAZEL_BUILD",
@@ -155,12 +160,13 @@ cc_library(
         ],
     deps = [
         # internal dependencies
-        "@tachyon_library//:tachyon_library",
+        ":tachyon_engine_headers",
+        "@tachyon_library//:tachyon_library_headers",
         "@vulkan_headers",
         # external dependencies
         "@sdl3",
         "@sdl_ttf//:sdl_ttf",
-        ":tracy",
+        ":tracy_headers"
     ],
 )
 
@@ -169,16 +175,14 @@ cc_library(
 cc_shared_library(
     name = "tachyon_engine_shared",
     shared_lib_name = "libtachyon_engine.so",
-    dynamic_deps = ["@tachyon_library//:tachyon_library_shared"],
+    dynamic_deps = ["@tachyon_library//:tachyon_library_shared", "tracy_shared"],
     deps = [":tachyon_engine"],
     visibility = ["//visibility:public"],
 )
 
 cc_library(
-    name = "tracy",
-    srcs = [
-        "external_/tracy/public/TracyClient.cpp",
-    ],
+    name = "tracy_headers",
+    visibility = ["//visibility:public"],
     hdrs = glob([
         "external_/tracy/public/**/*.h",
         "external_/tracy/public/**/*.hpp",
@@ -188,10 +192,24 @@ cc_library(
         "external_/tracy/public",
         "external_/tracy/public/tracy",
     ],
+)
+cc_library(
+    name = "tracy",
+    srcs = [
+        "external_/tracy/public/TracyClient.cpp",
+    ],
     cxxopts = [
         "-w", # Disable warnings for external_ tracy library
     ],
     visibility = ["//visibility:public"],
+    deps = [ ":tracy_headers" ]
+)
+
+cc_shared_library(
+    name = "tracy_shared",
+    shared_lib_name = "libtracy_profiler.so",
+    visibility = ["//visibility:public"],
+    deps = [":tracy"]
 )
 
 # For freetype configuration
@@ -214,8 +232,8 @@ cc_binary(
     visibility = [ "//visibility:public" ],
     srcs = [ "source/prototyping/tachyon_prototyping_main.cpp" ],
     # Use dynamic linkage to speed up compilation time for many test units
-    dynamic_deps = [  "//:tachyon_engine_shared", "@tachyon_library//:tachyon_library_shared", ],
-    deps = [ "//:tachyon_engine", '@catch2//:catch2_main' ],
+    dynamic_deps = [  "//:tachyon_engine_shared", ],
+    deps = [ '@catch2//:catch2_main' ],
     cxxopts = [
         "-std=c++20"
     ],
@@ -256,7 +274,10 @@ pkg_files(
     attributes = pkg_attributes(mode = "0755"),
     # TODO: Add any runtime binary / library C++ C ABI dependencies we need
     # tachyon_engine target is itself not a runtime dependency, shared libraries / binaries would be
-    srcs = [ ":tachyon_engine_shared", "@tachyon_library//:tachyon_library_shared", ],
+    srcs = [
+        # ":tachyon_engine_shared",
+        # "@tachyon_library//:tachyon_library_shared",
+    ],
 
     visibility = ["//visibility:public" ]
 )
@@ -289,7 +310,10 @@ pkg_files(
 
 pkg_files(
     name = "package_development_runtime",
-    srcs = [  ":prototyping_main" ],
+    srcs = [
+        # Disabled for speed
+        # ":prototyping_main"
+    ],
     prefix = "runtime",
     # Give executable files executable permission
     attributes = pkg_attributes(mode = "0755"),
