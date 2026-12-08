@@ -338,7 +338,7 @@ namespace tyon
         if (inactive_inherited || arg->inactive) { return; }
 
         pointer widget_processed =
-        entity_search_id_array( &g_ui->frame.widgets_processed, arg->widget ).match;
+            entity_search_id_array( &g_ui->frame.widgets_processed, arg->widget ).match;
         auto fitted_scale = v2_fru_v3( widget_processed->world_bounding_box.size );
         switch (arg->type)
         {
@@ -346,6 +346,8 @@ namespace tyon
             {
                 widget->bounding_box = geometry_bounding_box_2d( arg->geometry.vertexes );
                 arg->geometry.base_color = arg->color;
+                arg->geometry.transform = widget->transform;
+
                 // Queue the drawable for drawing
                 g_render->draw_queue_mesh.push_tail( &arg->geometry );
                 break;
