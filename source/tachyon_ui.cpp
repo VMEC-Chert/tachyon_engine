@@ -337,9 +337,9 @@ namespace tyon
         bool inactive_inherited = widget->inactive;
         if (inactive_inherited || arg->inactive) { return; }
 
+        // NOTE: Should never fail
         pointer widget_processed =
             entity_search_id_array( &g_ui->frame.widgets_processed, arg->widget ).match;
-        auto fitted_scale = v2_fru_v3( widget_processed->world_bounding_box.size );
         switch (arg->type)
         {
             case e_ui_drawable::mesh:
@@ -360,13 +360,12 @@ namespace tyon
 
                 sdl_render_text( arg );
                 // NOTE: We're kind of just borrowing usage of the image here, dual purpose
-                // NOTE: Should never fail
                 arg->image_.depth = widget_processed->depth;
                 arg->image_.transform = (
                     matrix_projection_orthographic( g_render->ui_camera ) *
                     matrix_view( g_render->ui_camera.transform ) *
                     widget_processed->world_transform
-                    * matrix_scale( fitted_scale )
+                    * matrix_scale( v2_fru_v3( arg->text.bounding_box ) )
                 );
 
                 g_render->draw_queue_image.push_tail( &arg->image_ );
@@ -1040,12 +1039,13 @@ namespace tyon
         drawable_background->type = e_ui_drawable::mesh;
         drawable_background->geometry = {
             .name = args.name,
-            .vertexes = geometry_rectangle( {200., 50.0} )
+            .vertexes = geometry_rectangle( {400., 30.0} )
         };
         widget_value->parent = widget->id;
-        widget_value->depth = -100;
-        widget_value->transform.translation.y = -100;
-        widget_value->bounding_box = { 200, 50.0 };
+        widget_value->depth = -200;
+        widget_value->transform.translation.y = -200;
+        widget_value->bounding_box.size = { 200, 20.0 };
+        widget_value->collisions_enabled = false;
         drawable_value->widget = widget_value->id;
         drawable_value->type = e_ui_drawable::text;
         drawable_value->text.text = "0.0";
@@ -1053,8 +1053,9 @@ namespace tyon
 
         widget_label->parent = widget->id;
         widget_label->depth = widget_value->depth;
-        widget_value->transform.translation.y = 100;
-        widget_label->bounding_box = { 200, 50.0 };
+        widget_value->transform.translation.y = 200;
+        widget_label->bounding_box.size = { 200, 20.0 };
+        widget_label->collisions_enabled = false;
         drawable_label->widget = widget_label->id;
         drawable_label->type = e_ui_drawable::text;
         drawable_label->text.text = "test property";
