@@ -393,8 +393,8 @@ struct ui_console
 
     bool focused;
     bool inactive;
-    string input;
-    string output;
+    fstring input;
+    fstring output;
 };
 
 struct ui_button
