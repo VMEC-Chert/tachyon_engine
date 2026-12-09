@@ -153,6 +153,8 @@ cc_library(
 
         # Newer clang error, is an issue in a 3rd party library
         "-Wno-error=character-conversion",
+        # Gets in the way of prototyping
+        "-Wunused-private-field"
     ],
         linkopts = [
             "-lvulkan",

@@ -137,6 +137,7 @@ namespace tyon
         return true;
     }
 
+
     PROC sdl_window_open( window* arg ) -> fresult
     {   PROFILE_SCOPE_FUNCTION();
         TYON_LOG( "Opening Window using SDL platform" );
@@ -185,7 +186,29 @@ namespace tyon
 
         // TODO: Temporary
         SDL_StartTextInput( platform_window.handle );
+        // SDL_SetWindowRelativeMouseMode( platform_window.handle, true );
 
+        // if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "x11") == 0)
+        // {
+            // Display *xdisplay = (Display *)SDL_GetPointerProperty(
+            //     SDL_GetWindowProperties(window), SDL_PROP_WINDOW_X11_DISPLAY_POINTER, NULL);
+            // Window xwindow = (Window)SDL_GetNumberProperty(
+            //     SDL_GetWindowProperties(window), SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
+            // if (xdisplay && xwindow)
+            // {
+            // }
+        // } else if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0)
+        // {
+        //     auto window = platform_window.handle;
+        //     auto window_props = SDL_GetWindowProperties( window );
+        //     struct wl_display *display = (struct wl_display *)SDL_GetPointerProperty(
+        //         window_props, SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, NULL);
+        //     struct wl_surface *surface = (struct wl_surface *)SDL_GetPointerProperty(
+        //         window_props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, NULL);
+        //     if (display && surface) {
+        //         static WaylandRawInput input { display, surface };
+        //     }
+        // }
 
         return true;
     }
