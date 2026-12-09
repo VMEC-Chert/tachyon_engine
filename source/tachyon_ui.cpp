@@ -276,6 +276,11 @@ namespace tyon
         }
         // NOTE We're done with input handling, regenerate processed widgets to list to try
         // to achieve 0 frame input latency
+        pointer console_output =  entity_search_id(
+            &g_ui->drawables, g_ui->console.output_drawable ).match;
+        // Fetch last entries from the log
+        g_ui->console.output = g_logger->entries.tail().message;
+        console_output->text.text = g_ui->console.output;
         g_ui->frame.widgets_processed.reset();
         entity_tick_all( &g_ui->widgets, ui_widget_tick );
         entity_tick_all( &g_ui->drawables, ui_drawable_tick );
@@ -592,10 +597,14 @@ namespace tyon
 
     PROC ui_console_init( ui_console* arg ) -> fresult
     {
-        ui_widget* console_widget = entity_allocate<ui_widget>( &g_ui->widgets );
-        ui_drawable* input = entity_allocate<ui_drawable>( &g_ui->drawables );
+        ui_widget* console_widget = entity_allocate( &g_ui->widgets );
+        pointer input = entity_allocate( &g_ui->drawables );
+        pointer output_widget = entity_allocate( &g_ui->widgets );
+        pointer output_drawable = entity_allocate( &g_ui->drawables );
         arg->input_drawable = input->id;
         arg->root_widget = console_widget->id;
+        arg->output_widget = output_widget->id;
+        arg->output_drawable = output_drawable->id;
 
         console_widget->name = "console_root";
         // Start console invisible/inactive
@@ -613,13 +622,20 @@ namespace tyon
         input->text.bounding_box = { 960.0, 720.0 };
         input->image_.draw_box.position = { 0.0, 0.0 };
 
+        output_widget->parent = arg->root_widget;
+        output_drawable->widget = output_widget->id;
+        output_drawable->type = e_ui_drawable::text;
+        output_drawable->text.text = g_logger->entries.tail().message;
+        output_drawable->text.bounding_box = { 960.0, 690.0 };
+
         auto background = ui_drawable_create_box(
             "console_background", arg->root_widget, {960.0f, 720.0f}, 0, 10 );
         background.drawable->widget = arg->root_widget;
         background.drawable->color = 0x00000033;
         arg->background_drawable = background.drawable->id;
-        ui_drawable_init( input );
-        ui_drawable_init( background.drawable );
+        ui_drawable_init( input, "ui_drawable_init.ui_console.input" );
+        ui_drawable_init( background.drawable, "ui_drawable.ui_console.input" );
+        ui_drawable_init( output_drawable, "ui_drawable.ui_console.input" );
         // ui_wdiget_init( console_widget );
 
         return false;

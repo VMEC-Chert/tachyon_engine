@@ -387,11 +387,14 @@ struct ui_console
     uid log_widget;
     uid input_drawable;
     uid input_widget;
+    uid output_widget;
+    uid output_drawable;
     entity_uid<ui_drawable> background_drawable;
 
     bool focused;
     bool inactive;
     string input;
+    string output;
 };
 
 struct ui_button
