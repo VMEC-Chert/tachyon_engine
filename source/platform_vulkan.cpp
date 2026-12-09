@@ -4587,7 +4587,7 @@ PROC vulkan_ui_blit_command_update_data(
             so we need to use that instead */
         VkExtent2D vk_present_size = g_vulkan->render_target->swapchain->vk_present_size;
         uniform_data.surface_size = { vk_present_size.width, vk_present_size.height };
-        uniform_data.depth = -draw_image->depth;
+        uniform_data.depth = draw_command->depth;
     }
 }
 

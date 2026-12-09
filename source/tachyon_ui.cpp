@@ -429,8 +429,10 @@ namespace tyon
 
             x_parent = entity_search_id( &g_ui->widgets, x_widget->parent ).match;
             if (x_parent == nullptr) { break; }
-            // One of the parents is inactive, kill the whole tree
-            if (x_parent->inactive) { return; }
+            // One of the parents is inactive, kill the whole tree by preventing
+            // it from reaching the widgets_processed list
+            bool disable_entire_tree = x_parent->inactive;
+            if (disable_entire_tree) { return; }
 
             // Combine transform and depth
             x_transform = ui_anchor_transform_2d(
@@ -1063,9 +1065,9 @@ namespace tyon
         entity_register_name( result->id, args.name );
         entity_register_name( widget->id,   "ui_widget.ui_property.root."+ args.name );
         entity_register_name(
-            drawable_background->id, "ui_drawable.ui_property.background" + args.name );
-        entity_register_name( drawable_label->id, "ui_drawable.ui_property.label" + args.name );
-        entity_register_name( drawable_value->id, "ui_drawable.ui_property.value" + args.name );
+            drawable_background->id, "ui_drawable.ui_property.background." + args.name );
+        entity_register_name( drawable_label->id, "ui_drawable.ui_property.label." + args.name );
+        entity_register_name( drawable_value->id, "ui_drawable.ui_property.value." + args.name );
         entity_register_name( interact->id, "ui_interact.ui_property." + args.name );
         // TODO: Add action entity
         *result = {

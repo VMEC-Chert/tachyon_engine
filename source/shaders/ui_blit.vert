@@ -66,7 +66,7 @@ void main()
     vec4 vert = global.transform * vec4( unit_quad[ vertex_id ], 1.0 );
 
     // Rescale depth -1e6 to +1e6 into 0.0 to 1.0
-    vert.z = (-global.depth / 2e6) + 0.5;
+    vert.z = (global.depth / 2e6) + 0.5;
 
     // remap vertex into pixel-exact surface space then align the square to pixels
     vec2 pixel_unaligned_vertex = ((vert.xy + 1.0) * 0.5 * global.surface_size);
