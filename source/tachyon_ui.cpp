@@ -274,6 +274,10 @@ namespace tyon
             // NOTE: Can make this save performance by making it event-driven
             x_interact->tick.invoke( x_interact->tick_context, interact_info );
         }
+        // NOTE We're done with input handling, regenerate processed widgets to list to try
+        // to achieve 0 frame input latency
+        g_ui->frame.widgets_processed.reset();
+        entity_tick_all( &g_ui->widgets, ui_widget_tick );
         entity_tick_all( &g_ui->drawables, ui_drawable_tick );
         ui_tick_end();
     }
@@ -724,7 +728,7 @@ namespace tyon
     PROC ui_init_prototyping() -> void
     {
         auto cursor = ui_drawable_create_box( "test_ui_cursor", {}, 5.0f, 0, 0 );
-        auto cursor_2 = ui_drawable_create_box( "test_ui_cursor_white", cursor.widget->id, 7.0f, 0, 0 );
+        auto cursor_2 = ui_drawable_create_box( "test_ui_cursor_white", cursor.widget->id, 8.0f, 0, 0 );
         cursor.widget->collisions_enabled = false;
         cursor.widget->depth = -500000;
         cursor.drawable->color = rgba_color::black;
