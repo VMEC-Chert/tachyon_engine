@@ -182,8 +182,8 @@ struct text_drawable
     transform_2d transform;
     e_ui_anchor anchor = e_ui_anchor::center;
     uid font;
-    void* sdl_text;
-    void* sdl_surface;
+    raw_pointer sdl_text;
+    raw_pointer sdl_surface;
     rgba color = { 0xFFFFFF };
     rgba background_color;
     /** The maximum region the drawable must fit into */

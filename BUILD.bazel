@@ -204,6 +204,7 @@ cc_library(
         "-w", # Disable warnings for external_ tracy library
         # "-fvisibility=default",
          "-DTRACY_ENABLE=1",
+         "-DTRACY_ON_DEMAND=1",
          # for win32
          "-DTRACY_EXPORTS=1"
     ],

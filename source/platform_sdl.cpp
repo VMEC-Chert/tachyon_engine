@@ -533,9 +533,12 @@ namespace tyon
         if (skip_rendering)
         {   return false; }
 
-        sdl::TTF_Text* sdl_text = sdl::TTF_CreateText(
-            g_sdl->text_engine, g_sdl->default_font, props.text.data(), props.text.size() );
-        props.sdl_text = sdl_text;
+        sdl::TTF_Text* sdl_text = raw_pointer(props.sdl_text);
+        if (props.sdl_text == nullptr)
+        {   sdl_text = sdl::TTF_CreateText(
+                g_sdl->text_engine, g_sdl->default_font, props.text.data(), props.text.size() );
+            props.sdl_text = sdl_text;
+        }
         text_ok = bool(props.sdl_text);
         // TYON_LOG( "Rendering text" );
         ERROR_GUARD( props.sdl_text, "Major issue if false" );
@@ -585,6 +588,8 @@ namespace tyon
             surface_view.stride_bytes_ = sdl_surface->pitch;
             surface_view.format = color_format::bgra8;
 
+            // Deallocate old image
+            g_allocator->deallocate( arg->image_.image.data );
             arg->image_.image = image_packed_from_simd( surface_view );
             arg->image_.write_timestamp = time_now_ns();
             // NOTE: We're going to move the image into the correct format
@@ -595,9 +600,9 @@ namespace tyon
         }
         // NOTE: Not caching many results, destroy everything
         // NOTE: Safe to pass nullptr to SDL destroy functions
-        SDL_DestroySurface( (SDL_Surface*)(props.sdl_surface ));
-        sdl::TTF_DestroyText( sdl_text );
-        return false;
+        // SDL_DestroySurface( (SDL_Surface*)(props.sdl_surface ));
+        // sdl::TTF_DestroyText( sdl_text );
+        return true;
     }
 
     PROC sdl_is_window_visible( sdl_window* arg ) -> fresult

@@ -619,7 +619,7 @@ namespace tyon
         console_widget->inactive = true;
         // Consoles should generally be above everything
         console_widget->depth = -1000;
-        console_widget->text.bounding_box.size = { 960.0, 720.0 };
+        console_widget->bounding_box.size = { 960.0, 720.0 };
         // Bind drawable to widget
         input_widget->parent = console_widget->id;
         input_widget->depth = -100;
