@@ -546,7 +546,7 @@ namespace tyon
         v3_f32 draw_position;
         if (props.wrapped && text_ok)
         {
-            i32 wrap_pixels = 0;
+            i32 wrap_pixels = i32(props.bounding_box.x);
             // NOTE: zero means wrap on newline
             bool wrap_ok = sdl::TTF_SetTextWrapWidth( (sdl::TTF_Text*)(props.sdl_text), wrap_pixels );
         }
@@ -573,6 +573,7 @@ namespace tyon
         if (sdl_surface && text_ok)
         {
             props.rendered_size = { f32(width), f32(height) };
+            TTF_SetTextString( sdl_text, props.text.data(), props.text.size() );
             text_ok = sdl::TTF_DrawSurfaceText(sdl_text, draw_position.x, draw_position.y, sdl_surface );
             // Update text state
             props.previous_text = props.text;
@@ -600,7 +601,8 @@ namespace tyon
         }
         // NOTE: Not caching many results, destroy everything
         // NOTE: Safe to pass nullptr to SDL destroy functions
-        // SDL_DestroySurface( (SDL_Surface*)(props.sdl_surface ));
+        SDL_DestroySurface( (SDL_Surface*)(props.sdl_surface ));
+        // Defer it to another time
         // sdl::TTF_DestroyText( sdl_text );
         return true;
     }

@@ -281,12 +281,14 @@ namespace tyon
         // Fetch last entries from the log
         i64 i_limit = g_logger->entries.size();
         i64 i_first = (i_limit - 20);
+        std::clamp<i64>( i_first, 0, i_limit );
         g_ui->console.output = "";
         for (i64 i = i_first; i < i_limit; ++i)
         {
             g_ui->console.output += g_logger->entries[i].message;
             g_ui->console.output += "\n";
         }
+        TYON_LOG( "i_first: ", i_first );
         console_output->text.text = g_ui->console.output;
         g_ui->frame.widgets_processed.reset();
         entity_tick_all( &g_ui->widgets, ui_widget_tick );
