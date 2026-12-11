@@ -79,7 +79,9 @@ namespace tyon
         SDL_IOStream* noto_sans_io = SDL_IOFromMem(
             noto_sans_file->memory.data, noto_sans_file->memory.size );
         sdl::TTF_Font* noto_sans = sdl::TTF_OpenFontIO( noto_sans_io, true, 18 );
-        sdl::TTF_SetFontHinting( noto_sans, sdl::TTF_HINTING_LIGHT_SUBPIXEL );
+        // TODO: Very bad assumption that the subpixel layout is LCD vertical grid
+        // sdl::TTF_SetFontHinting( noto_sans, sdl::TTF_HINTING_LIGHT_SUBPIXEL );
+        sdl::TTF_SetFontHinting( noto_sans, sdl:: TTF_HINTING_LIGHT );
 
         g_sdl->default_font = noto_sans;
         if (g_sdl->default_font)
