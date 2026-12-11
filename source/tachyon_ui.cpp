@@ -91,7 +91,7 @@ namespace tyon
         // Update console commands
         auto console_s = entity_search_id( &g_ui->drawables, g_ui->console.input_drawable );
         if (console_s.match_found)
-        {   console_s.match->text.text = g_ui->console_input; }
+        {   console_s.match->text.text = g_ui->console.input; }
 
         ui_tick_prototyping();
 

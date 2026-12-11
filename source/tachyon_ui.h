@@ -698,7 +698,6 @@ struct ui_context
 
     bool console_input_on = false;
     bool text_input_on = false;
-    fstring console_input;
 
     const f32 depth_constant = 10000.0;
     ui_config config;

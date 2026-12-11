@@ -300,8 +300,8 @@ namespace tyon
                         bool key_ctrl_modifier = (e.mod & SDL_KMOD_CTRL);
                         bool backward_delete_word = (key_backspace && key_ctrl_modifier);
 
-                        fstring& input = g_ui->console_input;
-                        i64 size = g_ui->console_input.size();
+                        fstring& input = g_ui->console.input;
+                        i64 size = g_ui->console.input.size();
                         constexpr i64 command_size_limit = 500;
                         bool size_valid = (size > 0 && size < command_size_limit);
                         if (backward_delete_word && size_valid)
@@ -460,7 +460,7 @@ namespace tyon
                     SDL_TextInputEvent e = x_event.text;
                     if (g_ui->text_input_on && g_ui->console_input_on)
                     {
-                        g_ui->console_input += e.text;
+                        g_ui->console.input += e.text;
                     }
                     break;
                 }
