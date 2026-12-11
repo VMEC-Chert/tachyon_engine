@@ -474,7 +474,7 @@ struct vulkan_render_target
         This tracks if a frame has been acquired.
 
         WARNING: This will be quite tricky to track state correctly.*/
-    vulkan_swapchain* swapchain;
+    pointer<vulkan_swapchain> swapchain;
     /** NOTE: The image acquired is not related to the current frame we're
      * working on and this can cause overlapping semaphore usage if this is not
      * taken into account, because of this it cannot be put in vulkan_frame
@@ -520,6 +520,7 @@ struct vulkan_config
      * Windows/X11 window managers where the swapchain subsystem is really
      * ancient and is brittle */
     VkPresentModeKHR present_mode = VK_PRESENT_MODE_FIFO_KHR;
+    i32 frames_inflight_target = 3;
 };
 
 using vulkan_result_stats = std::unordered_map<VkResult, i32>;

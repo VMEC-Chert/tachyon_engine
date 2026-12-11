@@ -2287,6 +2287,7 @@ PROC vulkan_render_target_init( vulkan_render_target* arg ) -> fresult
     i32 i_limit_frames = arg->frames_inflight;
     // Allocate and size arrays
     arg->queue_submit_semaphores.resize( i_limit_frames );
+    arg->frames_inflight = g_vulkan->frames_inflight_count;
 
     if (arg->swapchain == nullptr)
     {   arg->swapchain = &g_vulkan->swapchain;
@@ -2997,8 +2998,8 @@ PROC vulkan_init() -> fresult
     g_vulkan = memory_allocate<vulkan_context>( 1 );
 
     g_vulkan->allocator = &g_vulkan->default_allocator;
-    g_vulkan->render_target = entity_allocate( &g_vulkan->render_targets );
     g_vulkan->render_targets.entities.change_allocation( 5 );
+    g_vulkan->render_target = entity_allocate( &g_vulkan->render_targets );
     g_vulkan->meshes.change_allocation( 500 );
     g_vulkan->images.change_allocation( 500 );
     g_vulkan->buffers.change_allocation( 2000 );
