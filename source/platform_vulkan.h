@@ -100,7 +100,6 @@ struct vulkan_swapchain
     array<VkSemaphore> image_acquire_semaphores {};
     array<VkFence> end_fences {};
 
-    // TODO: What are these images for????
     array<VkImage> images;
     /** Views describe how to interpret VkImage's, VkImages are related to
         textures and framebuffers */
@@ -569,8 +568,6 @@ struct vulkan_context
 
     // Section: Entities
     entity_list<vulkan_render_target> render_targets;
-    entity_list<vulkan_frame*> frames;
-
 
     array<mesh*> tmp_meshes;
     array<vulkan_mesh> meshes;

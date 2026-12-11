@@ -1015,6 +1015,13 @@ PROC vulkan_swapchain_init( vulkan_swapchain* arg, VkSwapchainKHR reuse_swapchai
     arg->id = uuid_generate();
     entity_register_name( arg->id, arg->name );
 
+    i32 frames_inflight = g_vulkan->render_target->frames_inflight;
+    arg->depth_images.resize( frames_inflight );
+    arg->depth_image_views.resize( frames_inflight );
+    arg->image_acquire_semaphores.resize( 3 );
+    arg->end_fences.resize( frames_inflight );
+    arg->images.resize( 3 );
+
     VkAllocationCallbacks allocator = vulkan_allocator_create_callbacks(
         g_vulkan->allocator );
 
@@ -1068,15 +1075,11 @@ PROC vulkan_swapchain_init( vulkan_swapchain* arg, VkSwapchainKHR reuse_swapchai
             g_vulkan->device, g_vulkan->surface, &n_surfaces, surface_formats.data );
     }
 
-    arg->image_acquire_semaphores.resize( 3 );
     VkSemaphoreCreateInfo semaphore_args {
         .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
         .pNext = nullptr
     };
     i32 i_limit = g_vulkan->render_target->frames_inflight;
-    arg->end_fences.resize( i_limit );
-    arg->depth_images.resize( i_limit );
-    arg->depth_image_views.resize( i_limit );
     for (i32 i = 0; i < i_limit; ++i)
     {
         VkResult acquire_sempahore_bad = vkCreateSemaphore(
@@ -1206,6 +1209,9 @@ PROC vulkan_swapchain_init( vulkan_swapchain* arg, VkSwapchainKHR reuse_swapchai
     swapchain_images.resize( n_swapchain_images );
     vkGetSwapchainImagesKHR( g_vulkan->logical_device, arg->platform_swapchain,
                              &n_swapchain_images_, swapchain_images.data );
+    arg->image_views.resize( n_swapchain_images );
+    arg->framebuffers.resize( n_swapchain_images );
+
 
 
 /** Views describe how to interpret VkImage's, VkImages are related to
@@ -1215,8 +1221,6 @@ PROC vulkan_swapchain_init( vulkan_swapchain* arg, VkSwapchainKHR reuse_swapchai
     array<VkResult> view_errors;
     array<VkResult> framebuffer_errors;
     array<VkResult> fence_errors;
-    swapchain_image_views.resize( n_swapchain_images );
-    swapchain_buffers.resize( n_swapchain_images );
 
     view_errors.resize( n_swapchain_images );
     framebuffer_errors.resize( n_swapchain_images );
@@ -2994,6 +2998,12 @@ PROC vulkan_init() -> fresult
 
     g_vulkan->allocator = &g_vulkan->default_allocator;
     g_vulkan->render_target = entity_allocate( &g_vulkan->render_targets );
+    g_vulkan->render_targets.entities.change_allocation( 5 );
+    g_vulkan->meshes.change_allocation( 500 );
+    g_vulkan->images.change_allocation( 500 );
+    g_vulkan->buffers.change_allocation( 2000 );
+    g_vulkan->buffers.change_allocation( 500 );
+    g_vulkan->frames_inflight.resize( g_vulkan->frames_inflight_count );
 
     // Early load any config option so we can use it for initialization
     vulkan_config_reload();
@@ -3736,7 +3746,6 @@ PROC vulkan_init() -> fresult
 
     /* Create per-frame data, we may have more than one frame going at once and per-frame resources
      NOTE: Dependant on descriptor resource data and pipeline data, must run afterwards */
-    g_vulkan->frames_inflight.resize( g_vulkan->frames_inflight_count );
     i32 i_frame_limit = g_vulkan->frames_inflight.size();
     for (i32 i=0; i < i_frame_limit; ++i)
     {
@@ -4143,7 +4152,7 @@ PROC vulkan_command_annotate_begin(
     VkCommandBuffer command, fstring label, rgba color = rgba_color::white )
     -> void
 {
-    if (! vkCmdBeginDebugUtilsLabelEXT) { return; }
+    if (! dyn::vkCmdBeginDebugUtilsLabelEXT) { return; }
     VkDebugUtilsLabelEXT label_args = {
         .sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_LABEL_EXT,
         .pNext = nullptr,
