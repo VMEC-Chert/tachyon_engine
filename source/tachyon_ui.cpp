@@ -1145,7 +1145,6 @@ namespace tyon
         if (interact_info.focused && interact_info.selected)
         {
             drawable->color = g_ui->config.color_select;
-            drawable_value->text.text = g_ui->frame.state.select.text_input;
             g_ui->text_input_on = true;
             // g_ui->frame.state.select.selected_interact = interact_info.interact;
 
@@ -1155,6 +1154,11 @@ namespace tyon
         }
         else
         {
+            if (interact_info.selected)
+            {
+                // We are actively selected so we can update the input text
+                drawable_value->text.text = g_ui->frame.state.select.text_input;
+            }
             if (interact_info.focused)
             {
                 drawable->color = g_ui->config.color_focus;
