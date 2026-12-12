@@ -357,7 +357,7 @@ namespace tyon
         entity_register_name( arg->id, name );
         entity_register_name( arg->image_.id, name );
 
-        return false;
+        return true;
     }
 
     PROC ui_drawable_destroy( ui_drawable* arg ) -> void
