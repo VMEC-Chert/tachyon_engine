@@ -107,6 +107,8 @@ namespace tyon
         if (ui_action_triggered( g_ui->universal_exit ))
         {   // TODO: This needs to be generalized to any active layers/modes, not just text input
             g_ui->text_input_on = false;
+            g_ui->console.active = false;
+            ui_console_open( &g_ui->console, g_ui->console.active );
         }
 
         if (ui_action_triggered( g_ui->mesh_debug_cycle ))
