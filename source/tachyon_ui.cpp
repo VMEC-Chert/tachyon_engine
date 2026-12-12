@@ -280,16 +280,20 @@ namespace tyon
             pointer console_output =  entity_search_id(
                 &g_ui->drawables, g_ui->console.output_drawable ).match;
             i64 log_size = g_logger->entries.size();
-            if (vector_length( g_ui->frame.input.cursor_scroll ) > 0.1f)
+            if (absolute(g_ui->frame.input.cursor_scroll.y)  > 0.1f)
             {
                 g_ui->console.log_line_follow_on = false;
                 g_ui->console.log_line_current += g_ui->frame.input.cursor_scroll.y;
             }
-            if (g_ui->console.log_line_current > log_size )
+            bool scrolled_past_end = (g_ui->console.log_line_current >= log_size );
+            if (scrolled_past_end || g_ui->console.log_line_follow_on)
             {
+                // Enable follow mode
                 g_ui->console.log_line_follow_on = true;
                 g_ui->console.log_line_current = log_size;
             }
+            g_ui->console.log_line_current = std::clamp<i64>(
+                g_ui->console.log_line_current, 0, log_size );
 
             // Fetch scroll-view range entries from the log
             // NOTE: Simple branchless invariant, both follow mode on and off is the same.

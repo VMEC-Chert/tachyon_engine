@@ -399,7 +399,7 @@ struct ui_console
     fstring input;
     fstring output;
     i64 log_line_current = 0;
-    bool log_line_follow_on = false;
+    bool log_line_follow_on = true;
     bool active = false;
 };
 
