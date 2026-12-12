@@ -605,11 +605,11 @@ namespace tyon
 
     PROC ui_console_init( ui_console* arg ) -> fresult
     {
-        ui_widget* console_widget = entity_allocate( &g_ui->widgets );
-        pointer input_widget = entity_allocate( &g_ui->widgets );
-        pointer input = entity_allocate( &g_ui->drawables );
-        pointer output_widget = entity_allocate( &g_ui->widgets );
-        pointer output_drawable = entity_allocate( &g_ui->drawables );
+        ui_widget* console_widget = entity_allocate( &g_ui->widgets, "ui_widget.ui_console.base" );
+        pointer input_widget = entity_allocate( &g_ui->widgets, "ui_widget.ui_console.input" );
+        pointer input = entity_allocate( &g_ui->drawables, "ui_drawable.ui_console.input" );
+        pointer output_widget = entity_allocate( &g_ui->widgets, "ui_widget.ui_console.output" );
+        pointer output_drawable = entity_allocate( &g_ui->drawables, "ui_drawable.ui_console.output" );
         arg->input_drawable = input->id;
         arg->root_widget = console_widget->id;
         arg->output_widget = output_widget->id;

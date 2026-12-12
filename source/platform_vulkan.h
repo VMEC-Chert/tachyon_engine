@@ -820,6 +820,11 @@ PROC vulkan_start_frame() -> void;
 
 PROC vulkan_command_setup( vulkan_frame* frame ) -> void;
 
+PROC vulkan_command_annotate_begin(
+    VkCommandBuffer command, fstring label, rgba color = rgba_color::white ) -> void;
+
+PROC vulkan_command_annotate_end( VkCommandBuffer command ) -> void;
+
 PROC vulkan_command_draw( vulkan_frame* frame ) -> void;
 
 /** Allocate a new resource (descriptor set) just for this frame */

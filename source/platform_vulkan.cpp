@@ -4057,6 +4057,7 @@ PROC vulkan_start_frame() -> void
     // Start recording commands into the command buffer
 
     VkResult command_ok = vkBeginCommandBuffer( frame->command, &begin_args );
+    vulkan_command_annotate_begin( frame->command, "pre_draw_setup" );
 
     // -- Start recording into first subpass.--
     // This is started after beginning a command buffer.
@@ -4135,6 +4136,7 @@ PROC vulkan_start_frame() -> void
 
 
     TracyCZoneEnd( zone_setup_frame );
+    vulkan_command_annotate_end( frame->command );
     vulkan_command_draw( frame );
 
     /* NOTE: It is important the inflight frame index is incremented and wrapped
@@ -4150,7 +4152,7 @@ PROC vulkan_start_frame() -> void
 
 /** Debug annotation, start of region */
 PROC vulkan_command_annotate_begin(
-    VkCommandBuffer command, fstring label, rgba color = rgba_color::white )
+    VkCommandBuffer command, fstring label, rgba color )
     -> void
 {
     if (! dyn::vkCmdBeginDebugUtilsLabelEXT) { return; }
@@ -4180,6 +4182,7 @@ PROC vulkan_command_draw( vulkan_frame* frame ) -> void
         g_vulkan->config.clear_depth
     };
     // VkClearValue clear_values[] = { clear_value, clear_value };
+    vulkan_command_annotate_begin( frame->command, "begin_render_pass" );
     VkRenderPassBeginInfo render_pass_args{};
     render_pass_args.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
     render_pass_args.renderPass = g_vulkan->render_pass;
@@ -4605,6 +4608,8 @@ PROC vulkan_ui_blit_command_update_data(
 PROC vulkan_command_execute_transfers( vulkan_transfer_context* transfer, vulkan_frame* frame )
     -> fresult
 {
+    vulkan_command_annotate_begin(
+        frame->command, "vulkan_command_execute_transfers", rgba_color::firebrick );
     vulkan_transfer* x_transfer = nullptr;
     vulkan_transfer_buffer* x_transfer_buffer = nullptr;
     for (i64 i=0; i < g_vulkan->transfer.transfer_queue.size(); ++i)
@@ -4761,6 +4766,7 @@ PROC vulkan_command_execute_transfers( vulkan_transfer_context* transfer, vulkan
         }
     }
 
+    vulkan_command_annotate_end( frame->command );
     return false;
 }
 
