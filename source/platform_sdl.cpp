@@ -300,7 +300,7 @@ namespace tyon
                         bool key_ctrl_modifier = (e.mod & SDL_KMOD_CTRL);
                         bool backward_delete_word = (key_backspace && key_ctrl_modifier);
 
-                        fstring& input = g_ui->console.input;
+                        fstring& input = g_ui->frame.state.select.text_input;
                         i64 size = g_ui->console.input.size();
                         constexpr i64 command_size_limit = 500;
                         bool size_valid = (size > 0 && size < command_size_limit);

@@ -214,7 +214,8 @@ struct ui_interact_info
     entity_uid<ui_interactable> interact;
     uid context;
     bool focused = false;
-    bool selected = false;
+    bool select_start = false;
+    bool select_on = false;
 };
 
 using ui_interactable_proc = generic_procedure<void(uid, ui_interact_info)>;

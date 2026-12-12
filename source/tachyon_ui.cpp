@@ -109,6 +109,12 @@ namespace tyon
             g_ui->text_input_on = false;
             g_ui->console.active = false;
             ui_console_open( &g_ui->console, g_ui->console.active );
+            auto& select = g_ui->frame.state.select;
+            select.target_widget = {};
+            select.selected_widget = {};
+            select.selected_interact = {};
+            select.cursor_select_start_position = false;
+            select.text_input = "";
         }
 
         if (ui_action_triggered( g_ui->mesh_debug_cycle ))
@@ -282,8 +288,12 @@ namespace tyon
             {   fstring_view widget_name = entity_lookup_name( collision_widget->id );
                 TYON_LOGF( "Interacted with widget '{}'", widget_name );
                 interact_info.focused = true;
-                interact_info.selected = select_triggered;
+                interact_info.select_start = select_triggered;
+                // Save the selected ui_interact
+                select.selected_interact = x_interact->id;
             }
+            bool interact_currently_selected = (x_interact->id == select.selected_interact);
+            interact_info.select_on = interact_currently_selected;
             // NOTE: Can make this save performance by making it event-driven
             x_interact->tick.invoke( x_interact->tick_context, interact_info );
         }
@@ -1084,9 +1094,9 @@ namespace tyon
         if (! button) { return; }
 
         pointer drawable = entity_search_id( &g_ui->drawables, button->drawable.untyped() ).match;
-        if (interact_info.focused && interact_info.selected)
+        if (interact_info.focused && interact_info.select_start)
         {
-            drawable->color = rgba_color::blue;
+            drawable->color = g_ui->config.color_select;
             // TODO: Testing only
             ui_action_update_state( { .target_name = "exit", .trigger_state = {true, false} } );
         }
@@ -1094,11 +1104,11 @@ namespace tyon
         {
             if (interact_info.focused)
             {
-                drawable->color = rgba_color::white;
+                drawable->color = g_ui->config.color_focus;
             }
             else
             {
-                drawable->color = 0x666666FF;
+                drawable->color = g_ui->config.color_base;
             }
         }
 
@@ -1155,7 +1165,7 @@ namespace tyon
         // NOTE: We mostly only do writes to the drawable at this stage. Just eat it and continue.
         // NOTE: If this assumption changes this NEEDS to be fixed to something proper
         if (drawable == nullptr) { drawable = &_stub; }
-        if (interact_info.focused && interact_info.selected)
+        if (interact_info.focused && interact_info.select_start)
         {
             drawable->color = g_ui->config.color_select;
             g_ui->text_input_on = true;
@@ -1167,7 +1177,7 @@ namespace tyon
         }
         else
         {
-            if (interact_info.selected)
+            if (interact_info.select_on)
             {
                 // We are actively selected so we can update the input text
                 drawable_value->text.text = g_ui->frame.state.select.text_input;
