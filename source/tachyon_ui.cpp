@@ -96,7 +96,7 @@ namespace tyon
         ui_tick_prototyping();
 
         if (ui_action_triggered( g_ui->command_console_open ))
-        {   ui_console_open( &g_ui->console, !g_ui->console_input_on ); }
+        {   ui_console_open( &g_ui->console, !g_ui->console.active ); }
 
         if (ui_action_triggered( g_ui->mesh_debug_cycle ))
         {
@@ -274,25 +274,44 @@ namespace tyon
             // NOTE: Can make this save performance by making it event-driven
             x_interact->tick.invoke( x_interact->tick_context, interact_info );
         }
+
+        if (g_ui->console.active)
+        {
+            pointer console_output =  entity_search_id(
+                &g_ui->drawables, g_ui->console.output_drawable ).match;
+            i64 log_size = g_logger->entries.size();
+            if (vector_length( g_ui->frame.input.cursor_scroll ) > 0.1f)
+            {
+                g_ui->console.log_line_follow_on = false;
+                g_ui->console.log_line_current += g_ui->frame.input.cursor_scroll.y;
+            }
+            if (g_ui->console.log_line_current > log_size )
+            {
+                g_ui->console.log_line_follow_on = true;
+                g_ui->console.log_line_current = log_size;
+            }
+
+            // Fetch scroll-view range entries from the log
+            // NOTE: Simple branchless invariant, both follow mode on and off is the same.
+            i64 i_limit = g_ui->console.log_line_current;
+            // TODO: This is hardcoded to an arbitrary nubmer but it really needs to
+            // be calculated from text height measured metrics
+            i64 console_line_limit = 25;
+            i64 i_first = (i_limit - console_line_limit);
+            i_limit = std::clamp<i64>( i_limit, 0, g_logger->entries.size() );
+            i_first = std::clamp<i64>( i_first, 0, i_limit );
+            bool valid_log_range = (i_limit - i_first > 0) && (i_limit > 0);
+            if (valid_log_range)
+            {   g_ui->console.output = g_logger->entries[i_first].message; }
+            for (i64 i = i_first + 1; i < i_limit; ++i)
+            {
+                g_ui->console.output += "\n";
+                g_ui->console.output += g_logger->entries[i].message;
+            }
+            console_output->text.text = g_ui->console.output;
+        }
         // NOTE We're done with input handling, regenerate processed widgets to list to try
         // to achieve 0 frame input latency
-        pointer console_output =  entity_search_id(
-            &g_ui->drawables, g_ui->console.output_drawable ).match;
-        // Fetch last entries from the log
-        i64 i_limit = g_logger->entries.size();
-        // TODO: This is hardcoded to an arbitrary nubmer but it really needs to
-        // be calculated from text height measured metrics
-        i64 console_line_limit = 25;
-        i64 i_first = (i_limit - console_line_limit);
-        std::clamp<i64>( i_first, 0, i_limit );
-        if (i_limit - i_first > 0)
-        {   g_ui->console.output = g_logger->entries[i_first].message; }
-        for (i64 i = i_first + 1; i < i_limit; ++i)
-        {
-            g_ui->console.output += "\n";
-            g_ui->console.output += g_logger->entries[i].message;
-        }
-        console_output->text.text = g_ui->console.output;
         g_ui->frame.widgets_processed.reset();
         entity_tick_all( &g_ui->widgets, ui_widget_tick );
         entity_tick_all( &g_ui->drawables, ui_drawable_tick );
@@ -679,11 +698,11 @@ namespace tyon
     PROC ui_console_open( ui_console* context, bool open_else_close ) -> void
     {
         auto console_result = entity_search_id( &g_ui->widgets, g_ui->console.root_widget );
-        tyon::g_ui->console_input_on = open_else_close;
+        tyon::g_ui->console.active = open_else_close;
         g_ui->text_input_on = open_else_close;
         if (console_result.match_found)
         {   console_result.match->inactive = (! open_else_close);  }
-        TYON_LOGF( "console_input_on: {}", g_ui->console_input_on );
+        TYON_LOGF( "console_input_on: {}", g_ui->console.active );
     }
 
     PROC ui_drawable_create_box(

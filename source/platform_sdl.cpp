@@ -432,8 +432,10 @@ namespace tyon
                 case SDL_EVENT_MOUSE_WHEEL:
                 {
                     SDL_MouseWheelEvent e = x_event.wheel;
-                    g_ui->frame.input.cursor_scroll = v2_f32 { e.x, e.y };
-                    TYON_LOGF( "SDL 2-Axis Mouse Scroll: {} {}", e.x, e.y );
+                    // Accumulate all scroll events across the entire frame
+                    g_ui->frame.input.cursor_scroll += v2_f32 { e.x, e.y };
+                    // TYON_LOGF( "SDL 2-Axis Mouse Scroll: {} {}", e.x, e.y );
+                    // TYON_LOGF( "Mouse scroll change {}", g_ui->frame.input.cursor_scroll );
                     break;
                 }
                 case SDL_EVENT_MOUSE_MOTION:
@@ -458,7 +460,7 @@ namespace tyon
                 case SDL_EVENT_TEXT_INPUT:
                 {
                     SDL_TextInputEvent e = x_event.text;
-                    if (g_ui->text_input_on && g_ui->console_input_on)
+                    if (g_ui->text_input_on && g_ui->console.active)
                     {
                         g_ui->console.input += e.text;
                     }

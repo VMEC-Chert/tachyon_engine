@@ -395,6 +395,9 @@ struct ui_console
     bool inactive;
     fstring input;
     fstring output;
+    i64 log_line_current = 0;
+    bool log_line_follow_on = false;
+    bool active = false;
 };
 
 struct ui_button
@@ -697,7 +700,6 @@ struct ui_context
     uid tmp_bar;
     render_image test_image;
 
-    bool console_input_on = false;
     bool text_input_on = false;
 
     const f32 depth_constant = 10000.0;
