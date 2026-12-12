@@ -35,6 +35,12 @@ namespace tyon
         command_console_open.action_layer = g_ui->layer_text_input;
         g_ui->command_console_open = ui_action_create( &command_console_open );
 
+        ui_temp_action universal_exit;
+        universal_exit.name = "universal_exit";
+        universal_exit.keyscan = SDL_SCANCODE_ESCAPE;
+        universal_exit.action_layer = g_ui->layer_text_input;
+        g_ui->universal_exit = ui_action_create( &universal_exit );
+
         ui_temp_action custom_cursor;
         custom_cursor.name = "ui_custom_cursor_toggle";
         custom_cursor.keyscan = SDL_SCANCODE_F2;
@@ -97,6 +103,11 @@ namespace tyon
 
         if (ui_action_triggered( g_ui->command_console_open ))
         {   ui_console_open( &g_ui->console, !g_ui->console.active ); }
+
+        if (ui_action_triggered( g_ui->universal_exit ))
+        {   // TODO: This needs to be generalized to any active layers/modes, not just text input
+            g_ui->text_input_on = false;
+        }
 
         if (ui_action_triggered( g_ui->mesh_debug_cycle ))
         {

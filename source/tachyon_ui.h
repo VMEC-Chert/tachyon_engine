@@ -697,6 +697,7 @@ struct ui_context
     uid entity_print_names;
     uid cursor_select;
     uid hide_widget;
+    uid universal_exit;
 
     // SECTION: Other stuff
     window* main_window {};
