@@ -255,7 +255,8 @@ struct ui_property_args
 {
     fstring name;
     uid parent;
-    uid property;
+    uid id;
+    uid interact;
 };
 
 struct ui_slider_args
@@ -595,6 +596,9 @@ struct ui_config
     constexpr static i32 widget_hierarchy_max = 100;
     const f32 depth_constant = 10000.0;
     rgba console_background_color = 0x000000F0;
+    rgba color_focus = rgba_color::blue;
+    rgba color_select = rgba_color::white;
+    rgba color_base = 0x666666FF;
 };
 
 /** Selection related data, hover, target, recent targets, layer/depth. etc */
@@ -604,6 +608,15 @@ struct ui_select_state
     entity_uid<ui_widget> target_widget;
     /** widget actually selected by a selection action like mouse click or joystick select */
     entity_uid<ui_widget> selected_widget;
+
+    /** NOTE: It doesn't make a tonne of sense for a "widget" to be the interact
+     * target, it does determine what is interacted with yes but it does not
+     * store interactables, intentionally so, it overloads the concept of a
+     * widget if I do that. I USED to do that and it caused very spindley code
+     * where a widget had many possible states concepts to store. This forces a
+     * hygienic interface
+     */
+    entity_uid<ui_widget> selected_interact;
     /** NOTE: This is kind of a crude solution to the problem that you might
         have more than 1 widget under the cursor, and you do not *always* want
         the top one. depth_stack of 0 would be the top one, and all others would

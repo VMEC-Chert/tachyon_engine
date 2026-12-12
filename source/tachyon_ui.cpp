@@ -856,7 +856,6 @@ namespace tyon
             .name = "test_status_bar",
             .vertexes = geometry_rectangle( {1920.0, 24.0} )
         };
-        // TODO temporary false
         test_status_bar->name = "test_status_bar";
         test_status_widget->inactive = false;
         test_status_bar->type = e_ui_drawable::mesh;
@@ -1070,6 +1069,7 @@ namespace tyon
         pointer drawable = entity_search_id( &g_ui->drawables, button->drawable.untyped() ).match;
         if (interact_info.focused && interact_info.selected)
         {
+            drawable->color = rgba_color::blue;
             // TODO: Testing only
             ui_action_update_state( { .target_name = "exit", .trigger_state = {true, false} } );
         }
@@ -1125,6 +1125,35 @@ namespace tyon
         // box_widget->depth = 1000;
     }
 
+    PROC ui_property_interact_event( uid property_id, ui_interact_info interact_info ) -> void
+    {
+        pointer property = entity_search_id( &g_ui->properties, property_id ).match;
+        if (! property) { return; }
+
+        ui_drawable _stub;
+        pointer drawable = entity_search_id(
+            &g_ui->drawables, property->drawable_background.untyped() ).match;
+        // NOTE: We mostly only do writes to the drawable at this stage. Just eat it and continue.
+        // NOTE: If this assumption changes this NEEDS to be fixed to something proper
+        if (drawable == nullptr) { drawable = &_stub; }
+        if (interact_info.focused && interact_info.selected)
+        {
+            drawable->color = g_ui->config.color_select;
+        }
+        else
+        {
+            if (interact_info.focused)
+            {
+                drawable->color = g_ui->config.color_focus;
+            }
+            else
+            {
+                drawable->color = g_ui->config.color_base;
+            }
+        }
+
+    }
+
     PROC ui_property_create( ui_property_args args ) -> void
     {
         pointer result = entity_allocate( &g_ui->properties );
@@ -1148,6 +1177,7 @@ namespace tyon
             .id = result->id,
             .property = uid{},
             .widget_root = widget->id,
+            .drawable_background = drawable_background->id,
             .drawable_value = drawable_value->id,
             .drawable_label = drawable_label->id
         };
@@ -1184,8 +1214,7 @@ namespace tyon
         ui_drawable_init( drawable_label );
 
         interact->widget = widget->id;
-        // TODO
-        // interact->tick = ui_property_interact_tick();
+        interact->tick = ui_property_interact_event;
         interact->tick_context = result->id;
     }
 }
