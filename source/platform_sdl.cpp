@@ -464,6 +464,10 @@ namespace tyon
                     {
                         g_ui->console.input += e.text;
                     }
+                    else if (g_ui->text_input_on)
+                    {
+                        g_ui->frame.state.select.text_input += e.text;
+                    }
                     break;
                 }
                 default:

@@ -1133,12 +1133,21 @@ namespace tyon
         ui_drawable _stub;
         pointer drawable = entity_search_id(
             &g_ui->drawables, property->drawable_background.untyped() ).match;
+        pointer drawable_value = entity_search_id(
+            &g_ui->drawables, property->drawable_value.untyped() ).match;
         // NOTE: We mostly only do writes to the drawable at this stage. Just eat it and continue.
         // NOTE: If this assumption changes this NEEDS to be fixed to something proper
         if (drawable == nullptr) { drawable = &_stub; }
         if (interact_info.focused && interact_info.selected)
         {
             drawable->color = g_ui->config.color_select;
+            drawable_value->text.text = g_ui->frame.state.select.text_input;
+            g_ui->text_input_on = true;
+            // g_ui->frame.state.select.selected_interact = interact_info.interact;
+
+            // Well, this was supposed to be a ui_interact id but I suppose it
+            // doesn't matter for now since all uuids are unique
+            g_ui->frame.state.select.selected_interact = property_id;
         }
         else
         {

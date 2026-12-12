@@ -207,15 +207,17 @@ struct text_drawable
     fstring previous_text = "stub";
 };
 
+FORWARD struct ui_interactable;
+// NOTE: uid context; ui_interact_info interact_info
 struct ui_interact_info
 {
+    entity_uid<ui_interactable> interact;
+    uid context;
     bool focused = false;
     bool selected = false;
 };
 
-// uid context; ui_interact_info interact_info
 using ui_interactable_proc = generic_procedure<void(uid, ui_interact_info)>;
-
 struct ui_interactable
 {
     /* NOTE: Any important actions like event signals, hover checks will happen
@@ -616,7 +618,7 @@ struct ui_select_state
      * where a widget had many possible states concepts to store. This forces a
      * hygienic interface
      */
-    entity_uid<ui_widget> selected_interact;
+    entity_uid<ui_interactable> selected_interact;
     /** NOTE: This is kind of a crude solution to the problem that you might
         have more than 1 widget under the cursor, and you do not *always* want
         the top one. depth_stack of 0 would be the top one, and all others would
@@ -648,6 +650,7 @@ struct ui_select_state
     // TODO: Unused
     i64 target_widget_depth = 0;
     v2_f32 cursor_select_start_position;
+    fstring text_input;
 };
 
 /** Temporary data but carried between frames */
