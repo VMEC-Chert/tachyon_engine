@@ -280,13 +280,17 @@ namespace tyon
             &g_ui->drawables, g_ui->console.output_drawable ).match;
         // Fetch last entries from the log
         i64 i_limit = g_logger->entries.size();
-        i64 i_first = (i_limit - 20);
+        // TODO: This is hardcoded to an arbitrary nubmer but it really needs to
+        // be calculated from text height measured metrics
+        i64 console_line_limit = 25;
+        i64 i_first = (i_limit - console_line_limit);
         std::clamp<i64>( i_first, 0, i_limit );
-        g_ui->console.output = "";
-        for (i64 i = i_first; i < i_limit; ++i)
+        if (i_limit - i_first > 0)
+        {   g_ui->console.output = g_logger->entries[i_first].message; }
+        for (i64 i = i_first + 1; i < i_limit; ++i)
         {
-            g_ui->console.output += g_logger->entries[i].message;
             g_ui->console.output += "\n";
+            g_ui->console.output += g_logger->entries[i].message;
         }
         console_output->text.text = g_ui->console.output;
         g_ui->frame.widgets_processed.reset();
