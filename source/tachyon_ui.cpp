@@ -288,7 +288,6 @@ namespace tyon
             g_ui->console.output += g_logger->entries[i].message;
             g_ui->console.output += "\n";
         }
-        TYON_LOG( "i_first: ", i_first );
         console_output->text.text = g_ui->console.output;
         g_ui->frame.widgets_processed.reset();
         entity_tick_all( &g_ui->widgets, ui_widget_tick );
@@ -620,7 +619,7 @@ namespace tyon
         // Start console invisible/inactive
         console_widget->inactive = true;
         // Consoles should generally be above everything
-        console_widget->depth = -1000;
+        console_widget->depth = -10000;
         console_widget->bounding_box.size = { 960.0, 720.0 };
         // Bind drawable to widget
         input_widget->parent = console_widget->id;
@@ -648,7 +647,7 @@ namespace tyon
         auto background = ui_drawable_create_box(
             "console_background", arg->root_widget, {960.0f, 720.0f}, 0, 10 );
         background.drawable->widget = arg->root_widget;
-        background.drawable->color = 0x00000033;
+        background.drawable->color = g_ui->config.console_background_color;
         arg->background_drawable = background.drawable->id;
         ui_drawable_init( input, "ui_drawable_init.ui_console.input" );
         ui_drawable_init( background.drawable, "ui_drawable.ui_console.input" );
