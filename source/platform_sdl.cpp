@@ -408,9 +408,9 @@ namespace tyon
                             else
                             {
                                 ui_action_update_state(
-                                    { .target_name = "exit", .trigger_state = {true, false} } );
+                                    { .target_name = "universal_exit",
+                                      .trigger_state = {true, false} } );
                             }
-                            input.clear();
                         }
                     }
                     break;
