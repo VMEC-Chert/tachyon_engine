@@ -591,7 +591,7 @@ struct ui_config
 {
     constexpr static i32 widget_hierarchy_max = 100;
     const f32 depth_constant = 10000.0;
-    rgba console_background_color = 0x00000070;
+    rgba console_background_color = 0x000000F0;
 };
 
 /** Selection related data, hover, target, recent targets, layer/depth. etc */

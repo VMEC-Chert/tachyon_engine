@@ -351,6 +351,7 @@ namespace tyon
         // important right now?
         arg->image_.id = uuid_generate();
         entity_register_name( arg->id, name );
+        entity_register_name( arg->image_.id, name );
 
         return false;
     }
@@ -625,27 +626,40 @@ namespace tyon
         input_widget->parent = console_widget->id;
         input_widget->depth = -100;
         input_widget->anchor = e_ui_anchor::bottom_center;
-        input_widget->transform.translation.z = -15;
+        input_widget->transform.translation.z = 30;
         input->widget = input_widget->id;
+        f32 margin = 15;
 
         input->text.text = "";
         input->type = e_ui_drawable::text;
         input->name = input->image_.name = "console_input";
         // Beeeeeeg box
         // NOTE: wait why is the surface size determined by bounding box, isn't this dumb?
-        input->text.bounding_box = { 960.0, 30.0 };
+        input->text.bounding_box = { 960.0 - margin, 30.0 };
         input->image_.draw_box.position = { 0.0, 0.0 };
 
         output_widget->parent = arg->root_widget;
-        output_widget->transform.translation.z = -30;
+        output_widget->transform.translation.z = 30;
+        output_widget->depth = -10;
+        output_widget->bounding_box.size = { 960.0 - margin, 720.0 };
+        output_widget->transform.translation.z = -output_widget->bounding_box.size.y / 2;
+        output_widget->anchor = e_ui_anchor::top_center;
         output_drawable->widget = output_widget->id;
         output_drawable->type = e_ui_drawable::text;
         output_drawable->text.wrapped = true;
         output_drawable->text.text = g_logger->entries.tail().message;
-        output_drawable->text.bounding_box = { 960.0, 720.0 };
+        output_drawable->text.bounding_box = { 960.0 - margin, 720.0 };
+
+        auto square = ui_drawable_create_lines(
+            "ui_console_frame", arg->root_widget, { 0, 0 }, -20, 5.0,
+            {{ 0.0, -480, -360 }, { 0.0, 480, -360 },
+             { 0.0, 480, 360 }, { 0.0, -480, 360 },
+             { 0.0, -480, -360 }}
+        );
+        square.drawable->color = rgba_color::tan;
 
         auto background = ui_drawable_create_box(
-            "console_background", arg->root_widget, {960.0f, 720.0f}, 0, 10 );
+            "console_background", arg->root_widget, {960.0f, 720.0f }, 0, 10 );
         background.drawable->widget = arg->root_widget;
         background.drawable->color = g_ui->config.console_background_color;
         arg->background_drawable = background.drawable->id;
@@ -653,6 +667,7 @@ namespace tyon
         ui_drawable_init( background.drawable, "ui_drawable.ui_console.input" );
         ui_drawable_init( output_drawable, "ui_drawable.ui_console.input" );
         // ui_wdiget_init( console_widget );
+
 
         return false;
     }
