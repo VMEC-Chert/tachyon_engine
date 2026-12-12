@@ -301,7 +301,7 @@ namespace tyon
                         bool backward_delete_word = (key_backspace && key_ctrl_modifier);
 
                         fstring& input = g_ui->frame.state.select.text_input;
-                        i64 size = g_ui->console.input.size();
+                        i64 size = input.size();
                         constexpr i64 command_size_limit = 500;
                         bool size_valid = (size > 0 && size < command_size_limit);
                         if (backward_delete_word && size_valid)
@@ -397,7 +397,19 @@ namespace tyon
                         }
                         else if (key_return)
                         {
-                            g_command->command_string_queue.push_tail( input );
+                            /* If command console is open then submit the
+                             * command, if not then exit the text interface. In
+                             * both cases clear the selection input */
+                            bool console_open = g_ui->console.active;
+                            if (console_open)
+                            {
+                                g_command->command_string_queue.push_tail( input );
+                            }
+                            else
+                            {
+                                ui_action_update_state(
+                                    { .target_name = "exit", .trigger_state = {true, false} } );
+                            }
                             input.clear();
                         }
                     }
@@ -460,14 +472,8 @@ namespace tyon
                 case SDL_EVENT_TEXT_INPUT:
                 {
                     SDL_TextInputEvent e = x_event.text;
-                    if (g_ui->text_input_on && g_ui->console.active)
-                    {
-                        g_ui->console.input += e.text;
-                    }
-                    else if (g_ui->text_input_on)
-                    {
-                        g_ui->frame.state.select.text_input += e.text;
-                    }
+                    if (g_ui->text_input_on)
+                    {   g_ui->frame.state.select.text_input += e.text; }
                     break;
                 }
                 default:

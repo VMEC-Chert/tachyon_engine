@@ -645,6 +645,9 @@ struct ui_select_state
         NOTE: An alternative input mechanism is targeting by layer or depth,
         this will be stored separately. target_width_layer
     */
+    /** NOTE: We need to tell the previous interactable that we stopped interacting so
+     * we can clear up its state, so it needs to be stored. */
+    entity_uid<ui_interactable> unselected_interact;
     i64 target_widget_depth_stack_i;
     // TODO: Unused
     i64 target_widget_layer = 0;

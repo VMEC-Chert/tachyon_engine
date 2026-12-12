@@ -112,6 +112,7 @@ namespace tyon
             auto& select = g_ui->frame.state.select;
             select.target_widget = {};
             select.selected_widget = {};
+            select.unselected_interact = select.selected_interact;
             select.selected_interact = {};
             select.cursor_select_start_position = false;
             select.text_input = "";
@@ -284,6 +285,10 @@ namespace tyon
             x_interact = &g_ui->interactables.entities[i];
             bool target_matches_interact = (x_interact->widget == collision_id);
             ui_interact_info interact_info;
+            // Set basic interact info
+            interact_info.interact = x_interact->id;
+            interact_info.context = x_interact->tick_context;
+
             if (target_matches_interact)
             {   fstring_view widget_name = entity_lookup_name( collision_widget->id );
                 TYON_LOGF( "Interacted with widget '{}'", widget_name );
@@ -1173,7 +1178,7 @@ namespace tyon
 
             // Well, this was supposed to be a ui_interact id but I suppose it
             // doesn't matter for now since all uuids are unique
-            g_ui->frame.state.select.selected_interact = property_id;
+            g_ui->frame.state.select.selected_interact = interact_info.interact;
         }
         else
         {
