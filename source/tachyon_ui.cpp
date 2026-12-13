@@ -1169,38 +1169,37 @@ namespace tyon
         ui_drawable _stub;
         pointer drawable = entity_search_id(
             &g_ui->drawables, property->drawable_background.untyped() ).match;
+
+        if (interact_info.focused && interact_info.select_start)
+        {
+            g_ui->text_input_on = true;
+            // We need to copy the current intput into the selection to avoid
+            // clearing the pre-existing text
+            g_ui->frame.state.select.selected_interact = interact_info.interact;
+        }
+
+        // SECTION: Visual state only
         pointer drawable_value = entity_search_id(
             &g_ui->drawables, property->drawable_value.untyped() ).match;
         // NOTE: We mostly only do writes to the drawable at this stage. Just eat it and continue.
         // NOTE: If this assumption changes this NEEDS to be fixed to something proper
         if (drawable == nullptr) { drawable = &_stub; }
         if (interact_info.focused && interact_info.select_start)
-        {
-            drawable->color = g_ui->config.color_select;
-            g_ui->text_input_on = true;
-            // We need to copy the current intput into the selection to avoid
-            // clearing the pre-existing text
-             g_ui->frame.state.select.text_input = drawable_value->text.text;
-            // g_ui->frame.state.select.selected_interact = interact_info.interact;
-
-            g_ui->frame.state.select.selected_interact = interact_info.interact;
+        {   drawable->color = g_ui->config.color_select;
+            g_ui->frame.state.select.text_input = drawable_value->text.text;
         }
         else
-        {
-            if (interact_info.select_on)
-            {
-                // NOTE: If text input is off the selection input is no longer relevant
+        {   if (interact_info.select_on)
+            {   // NOTE: If text input is off the selection input is no longer relevant
                 // We are actively selected so we can update the input text
                 drawable_value->text.text = g_ui->frame.state.select.text_input;
                 drawable->color = g_ui->config.color_select_text_highlight;
             }
             else if (interact_info.focused)
-            {
-                drawable->color = g_ui->config.color_focus;
+            {   drawable->color = g_ui->config.color_focus;
             }
             else
-            {
-                drawable->color = g_ui->config.color_base;
+            {   drawable->color = g_ui->config.color_base;
             }
         }
 
