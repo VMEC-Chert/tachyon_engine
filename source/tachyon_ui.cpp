@@ -1178,20 +1178,23 @@ namespace tyon
         {
             drawable->color = g_ui->config.color_select;
             g_ui->text_input_on = true;
+            // We need to copy the current intput into the selection to avoid
+            // clearing the pre-existing text
+             g_ui->frame.state.select.text_input = drawable_value->text.text;
             // g_ui->frame.state.select.selected_interact = interact_info.interact;
 
-            // Well, this was supposed to be a ui_interact id but I suppose it
-            // doesn't matter for now since all uuids are unique
             g_ui->frame.state.select.selected_interact = interact_info.interact;
         }
         else
         {
             if (interact_info.select_on)
             {
+                // NOTE: If text input is off the selection input is no longer relevant
                 // We are actively selected so we can update the input text
                 drawable_value->text.text = g_ui->frame.state.select.text_input;
+                drawable->color = g_ui->config.color_select_text_highlight;
             }
-            if (interact_info.focused)
+            else if (interact_info.focused)
             {
                 drawable->color = g_ui->config.color_focus;
             }

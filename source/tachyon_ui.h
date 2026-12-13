@@ -601,6 +601,8 @@ struct ui_config
     rgba console_background_color = 0x000000F0;
     rgba color_focus = rgba_color::blue;
     rgba color_select = rgba_color::white;
+    rgba color_select_text_highlight = 0x202020FF;
+    rgba color_select_highlight = 0x808080FF;
     rgba color_base = 0x666666FF;
 };
 
