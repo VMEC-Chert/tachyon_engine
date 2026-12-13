@@ -293,9 +293,13 @@ namespace tyon
             {   fstring_view widget_name = entity_lookup_name( collision_widget->id );
                 TYON_LOGF( "Interacted with widget '{}'", widget_name );
                 interact_info.focused = true;
+                // interact will become the new selection
+                if (select_triggered)
+                {
+                    // Save the selected ui_interact
+                    select.selected_interact = x_interact->id;
+                }
                 interact_info.select_start = select_triggered;
-                // Save the selected ui_interact
-                select.selected_interact = x_interact->id;
             }
             bool interact_currently_selected = (x_interact->id == select.selected_interact);
             interact_info.select_on = interact_currently_selected;
