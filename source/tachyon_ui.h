@@ -208,15 +208,39 @@ struct text_drawable
 };
 
 FORWARD struct ui_interactable;
+FORWARD struct ui_widget;
 // NOTE: uid context; ui_interact_info interact_info
 struct ui_interact_info
 {
     entity_uid<ui_interactable> interact;
     uid context;
+    entity_uid<ui_widget> widget;
     bool focused = false;
     bool select_start = false;
     bool select_on = false;
+    /** Sometimes logic is driven by an unrelated system but needs to update
+     * this interactable widget's visuals as if it were being interacted, ie
+     * accessability, driving animations, tutorials and UI editing. For this we
+     * need to tell the interactable to avoid doing logic processing */
+    bool visual_only_update = false;
 };
+
+/*
+  NOTE: Random self-explanation whilst designing
+                                                      /----> ui_drawable
+  ui_action -->  action_layer_check  ->ui_interact --+
+                                  ^                   \----> ui_widget
+                                  |
+                                  v
+                              action -> interact   /--> input focus
+                              meaning resolution  /
+                             ui_select_state ----+----> input selected
+                                                  \
+                                                   \---> unselect
+                                                    \
+                                                     \-> visual only update
+
+*/
 
 using ui_interactable_proc = generic_procedure<void(uid, ui_interact_info)>;
 struct ui_interactable
@@ -609,7 +633,7 @@ struct ui_config
 /** Selection related data, hover, target, recent targets, layer/depth. etc */
 struct ui_select_state
 {
-    /** widget under being hovered / targeted by selection */
+    /** (focus) widget under being hovered / targeted by selection */
     entity_uid<ui_widget> target_widget;
     /** widget actually selected by a selection action like mouse click or joystick select */
     entity_uid<ui_widget> selected_widget;
@@ -682,6 +706,7 @@ struct ui_frame
 
     array<ui_widget_processed> widgets_processed;
     array<ui_widget_processed> widget_cursor_collisions;
+    array<ui_interact_info> interact_events;
 };
 
 struct ui_context

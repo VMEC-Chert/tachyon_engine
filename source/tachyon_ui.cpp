@@ -179,6 +179,9 @@ namespace tyon
         ui_select_state& select = g_ui->frame.state.select;
         bool widget_move_triggered = false;
         widget_move_triggered = ui_action_triggered( g_ui->widget_move);
+        // This causes an visual interaction change so we need to record that
+        ui_interact_info widget_move_interact;
+        widget_move_interact.visual_only_update = true;
         if (collisions_exist)
         {
             /** NOTE: This is not strictly correct, clampig to size() - 1 may
@@ -191,6 +194,7 @@ namespace tyon
 
             pointer<ui_widget_processed> collision_widget =
                 &frame.widget_cursor_collisions[ select.target_widget_depth_stack_i ];
+            widget_move_interact.widget = collision_widget->id;
 
             bool first_down = select.selected_widget.valid() == false;
             if (widget_move_triggered && first_down)
@@ -224,6 +228,9 @@ namespace tyon
         bool widget_selected_mode = (select.selected_widget.valid()) && real_widget;
         if (widget_move_triggered && widget_selected_mode)
         {
+            widget_move_interact.focused = true;
+            g_ui->frame.interact_events.push_tail( widget_move_interact );
+
             // static auto break_timer = time_periodic{ 2s };
             // if (break_timer) { TYON_BREAK(); }
             pointer<ui_widget> real_widget =
@@ -284,12 +291,14 @@ namespace tyon
         {
             x_interact = &g_ui->interactables.entities[i];
             bool target_matches_interact = (x_interact->widget == collision_id);
+            bool target_matches_selected = (select.selected_widget == collision_id);
             ui_interact_info interact_info;
             // Set basic interact info
             interact_info.interact = x_interact->id;
             interact_info.context = x_interact->tick_context;
 
-            if (target_matches_interact)
+            bool widget_focused_or_selected = (target_matches_interact || target_matches_selected);
+            if (widget_focused_or_selected)
             {   fstring_view widget_name = entity_lookup_name( collision_widget->id );
                 TYON_LOGF( "Interacted with widget '{}'", widget_name );
                 interact_info.focused = true;
@@ -300,7 +309,15 @@ namespace tyon
                     select.selected_interact = x_interact->id;
                 }
                 interact_info.select_start = select_triggered;
+                if (target_matches_interact == false && target_matches_selected)
+                {
+                    // TODO: How does another system tell this interact I need a visual only update?
+                    interact_info.visual_only_update = true;
+                }
             }
+            auto interact_event = g_ui->frame.interact_events.linear_search(
+                [widget_id = x_interact->widget]( auto& foo ) {
+                return foo.widget.untyped() == widget_id; }).match;
             bool interact_currently_selected = (x_interact->id == select.selected_interact);
             interact_info.select_on = interact_currently_selected;
             // NOTE: Can make this save performance by making it event-driven
