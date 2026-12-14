@@ -296,6 +296,7 @@ namespace tyon
             // Set basic interact info
             interact_info.interact = x_interact->id;
             interact_info.context = x_interact->tick_context;
+            interact_info.widget = x_interact->widget;
 
             bool widget_focused = (target_matches_interact);
             if (widget_focused)
@@ -310,15 +311,23 @@ namespace tyon
                 }
                 interact_info.select_start = select_triggered;
             }
+            // Signal selected state if stated
+            bool interact_currently_selected = (x_interact->id == select.selected_interact);
+            interact_info.select_on = interact_currently_selected;
+
             auto interact_event = g_ui->frame.interact_events.linear_search(
                 [widget_id = x_interact->widget]( auto& foo ) {
                 return foo.widget.untyped() == widget_id; }).match;
-            if (interact_event)
+            // NOTE: Overrides must update last to not be overwritten
+            bool interact_event_override = (interact_event != nullptr);
+            if (interact_event_override)
             {
+                // NOTE: We need to selectively override to prevent breaking things
+                interact_info.focused = interact_event->focused;
+                interact_info.select_start = interact_event->select_start;
+                interact_info.select_on = interact_event->select_on;
                 interact_info.visual_only_update = interact_event->visual_only_update;
             }
-            bool interact_currently_selected = (x_interact->id == select.selected_interact);
-            interact_info.select_on = interact_currently_selected;
             // NOTE: Can make this save performance by making it event-driven
             x_interact->tick.invoke( x_interact->tick_context, interact_info );
         }
@@ -1202,7 +1211,12 @@ namespace tyon
             &g_ui->drawables, property->drawable_value.untyped() ).match;
         // NOTE: We mostly only do writes to the drawable at this stage. Just eat it and continue.
         // NOTE: If this assumption changes this NEEDS to be fixed to something proper
-        if (drawable == nullptr) { drawable = &_stub; }
+        entity_uid interact_id { interact_info.interact };
+        if (drawable == nullptr)
+        {   TYON_ERRORF( "No drawable found associated with ui_interact {}",
+                         interact_id.untyped(), entity_lookup_name(interact_id.untyped()) );
+            drawable = &_stub;
+        }
         if (interact_info.focused && interact_info.select_start)
         {   drawable->color = g_ui->config.color_select;
             g_ui->frame.state.select.text_input = drawable_value->text.text;
