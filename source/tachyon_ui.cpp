@@ -297,9 +297,9 @@ namespace tyon
             interact_info.interact = x_interact->id;
             interact_info.context = x_interact->tick_context;
 
-            bool widget_focused_or_selected = (target_matches_interact || target_matches_selected);
-            if (widget_focused_or_selected)
-            {   fstring_view widget_name = entity_lookup_name( collision_widget->id );
+            bool widget_focused = (target_matches_interact);
+            if (widget_focused)
+            {   fstring_view widget_name = entity_lookup_name( collision_id );
                 TYON_LOGF( "Interacted with widget '{}'", widget_name );
                 interact_info.focused = true;
                 // interact will become the new selection
@@ -309,15 +309,14 @@ namespace tyon
                     select.selected_interact = x_interact->id;
                 }
                 interact_info.select_start = select_triggered;
-                if (target_matches_interact == false && target_matches_selected)
-                {
-                    // TODO: How does another system tell this interact I need a visual only update?
-                    interact_info.visual_only_update = true;
-                }
             }
             auto interact_event = g_ui->frame.interact_events.linear_search(
                 [widget_id = x_interact->widget]( auto& foo ) {
                 return foo.widget.untyped() == widget_id; }).match;
+            if (interact_event)
+            {
+                interact_info.visual_only_update = interact_event->visual_only_update;
+            }
             bool interact_currently_selected = (x_interact->id == select.selected_interact);
             interact_info.select_on = interact_currently_selected;
             // NOTE: Can make this save performance by making it event-driven
@@ -1187,12 +1186,15 @@ namespace tyon
         pointer drawable = entity_search_id(
             &g_ui->drawables, property->drawable_background.untyped() ).match;
 
-        if (interact_info.focused && interact_info.select_start)
+        if (interact_info.visual_only_update == false)
         {
-            g_ui->text_input_on = true;
-            // We need to copy the current intput into the selection to avoid
-            // clearing the pre-existing text
-            g_ui->frame.state.select.selected_interact = interact_info.interact;
+            if (interact_info.focused && interact_info.select_start)
+            {
+                g_ui->text_input_on = true;
+                // We need to copy the current intput into the selection to avoid
+                // clearing the pre-existing text
+                g_ui->frame.state.select.selected_interact = interact_info.interact;
+            }
         }
 
         // SECTION: Visual state only
