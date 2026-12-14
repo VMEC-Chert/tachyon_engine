@@ -190,12 +190,10 @@ namespace tyon
              * to be within the collisions_exist branch
              */
             select.target_widget_depth_stack_i =
-                std::clamp<i64>( select.target_widget_depth_stack_i, 0, i_limit_widgets - 1 );
+                std::clamp<i64>( select.target_widget_depth_stack_i, 0, frame.widget_cursor_collisions.size() - 1 );
 
             pointer<ui_widget_processed> collision_widget =
                 &frame.widget_cursor_collisions[ select.target_widget_depth_stack_i ];
-            widget_move_interact.widget = collision_widget->id;
-
             bool first_down = select.selected_widget.valid() == false;
             if (widget_move_triggered && first_down)
             {
@@ -229,6 +227,12 @@ namespace tyon
         if (widget_move_triggered && widget_selected_mode)
         {
             widget_move_interact.focused = true;
+            /** NOTE: Override the selected widgets draw state to reflect what
+             * we're doing. Collisions use previous frame's transforms so the
+             * cursor can be out of sync with the colliding widget's bounding
+             * box and cause flickering as it transitions visuasl in and out of
+             * focus */
+            widget_move_interact.widget = select.selected_widget.untyped();
             g_ui->frame.interact_events.push_tail( widget_move_interact );
 
             // static auto break_timer = time_periodic{ 2s };
