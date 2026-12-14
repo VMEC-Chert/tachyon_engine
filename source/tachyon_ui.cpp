@@ -174,8 +174,8 @@ namespace tyon
         std::sort( frame.widget_cursor_collisions.begin(), frame.widget_cursor_collisions.end(),
                    depth_importance_comparator );
 
-        bool collisions_exist = (frame.widget_cursor_collisions.size() > 0);
-        i64 i_limit_widgets = frame.widgets_processed.size();
+        i64 cursor_collisions_size = frame.widget_cursor_collisions.size();
+        bool collisions_exist = (cursor_collisions_size > 0);
         ui_select_state& select = g_ui->frame.state.select;
         bool widget_move_triggered = false;
         widget_move_triggered = ui_action_triggered( g_ui->widget_move);
@@ -190,7 +190,7 @@ namespace tyon
              * to be within the collisions_exist branch
              */
             select.target_widget_depth_stack_i =
-                std::clamp<i64>( select.target_widget_depth_stack_i, 0, frame.widget_cursor_collisions.size() - 1 );
+                std::clamp<i64>( select.target_widget_depth_stack_i, 0, cursor_collisions_size - 1 );
 
             pointer<ui_widget_processed> collision_widget =
                 &frame.widget_cursor_collisions[ select.target_widget_depth_stack_i ];
@@ -268,6 +268,7 @@ namespace tyon
             // TYON_LOG( "Cleared widget selection state" );
         }
 
+        i64 i_limit_widgets = frame.widgets_processed.size();
         pointer<ui_widget_processed>  x_widget;
         for (i64 i=0; i < i_limit_widgets; ++i)
         {
@@ -378,6 +379,7 @@ namespace tyon
         // NOTE We're done with input handling, regenerate processed widgets to list to try
         // to achieve 0 frame input latency
         g_ui->frame.widgets_processed.reset();
+        g_ui->frame.widget_cursor_collisions.reset();
         entity_tick_all( &g_ui->widgets, ui_widget_tick );
         entity_tick_all( &g_ui->drawables, ui_drawable_tick );
         ui_tick_end();
